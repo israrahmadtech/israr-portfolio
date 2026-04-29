@@ -2,7 +2,6 @@ import { AdminSidebar } from "@/app/components/AdminSidebar/AdminSidebar";
 import CursorEffect from "@/app/components/CursorEffect/CursorEffect";
 import DarkModeToggle from "@/app/components/DarkMode/DarkMode";
 import { cn } from "@/lib/utils";
-import { Toaster } from "react-hot-toast";
 
 export default function AdminLayout({ children }) {
   return (

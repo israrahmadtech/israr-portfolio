@@ -4,9 +4,7 @@ import {
     IconArrowLeft,
     IconBrandTabler,
     IconHighlight,
-    IconHome,
     IconMail,
-    IconMoon,
     IconPhoneCall,
     IconRocket,
 } from "@tabler/icons-react";
