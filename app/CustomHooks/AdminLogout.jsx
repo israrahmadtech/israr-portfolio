@@ -1,19 +1,16 @@
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 export function useLogout() {
-    const router = useRouter();
-
     const handleLogout = async () => {
         try {
-            const res = await fetch("/api/logout", { method: "POST" });
+            const res = await fetch("/api/logout", { method: "POST", cache: "no-store" });
             
             if (!res.ok) throw new Error("Logout failed");
 
-            const data = await res.json();
+            await res.json();
 
             toast.success("Logged out successfully");
-            router.push("/admin/login");
+            window.location.assign("/admin/login");
         } catch (err) {
             toast.error(err.message);
         }

@@ -1,4 +1,4 @@
-import FeaturesSectionDemo from '@/app/components/FeatureSection/features-section-demo-2'
+import FeatureSectionV2 from '@/app/components/FeatureSection/FeatureSectionV2'
 import React from 'react'
 
 function FeatureSection() {
@@ -9,7 +9,7 @@ function FeatureSection() {
         Modern frontend expertise with reusable components, smooth animations,
         API integrations, pixel perfect UIs and complete end-to-end project delivery.
       </p>
-      <FeaturesSectionDemo />
+      <FeatureSectionV2 />
     </section>
   )
 }

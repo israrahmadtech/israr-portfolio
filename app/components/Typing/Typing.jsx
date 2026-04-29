@@ -4,11 +4,11 @@ import React, { useEffect, useState } from "react";
 const Typing = () => {
     // Refined skills
     const words = [
-        "Frontend Dev",
+        "Full Stack Dev",
+        "MERN Stack Dev",
         "Next.js Dev",
         "React Dev",
-        "JavaScript Engr",
-        "Web Developer",
+        "Backend Dev",
     ];
 
     const [text, setText] = useState("");

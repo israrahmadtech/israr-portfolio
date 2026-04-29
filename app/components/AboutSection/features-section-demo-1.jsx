@@ -1,12 +1,13 @@
 import React from "react";
 import { useId } from "react";
+import { aboutHighlights } from "@/app/data/portfolio";
 
 export default function FeaturesSectionDemo() {
   return (
     <div className="py-5 lg:py-10">
       <div
         className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-10 md:gap-2">
-        {aboutGrid.map((feature) => (
+        {aboutHighlights.map((feature) => (
           <div
             key={feature.title}
             className="relative overflow-hidden p-6 rounded-3xl
@@ -28,60 +29,17 @@ export default function FeaturesSectionDemo() {
   );
 }
 
-const aboutGrid = [
-  {
-    title: "Frontend Expertise",
-    description:
-      "Built 20+ real-world projects using React.js, Next.js, Tailwind CSS, and modern frontend tools.",
-  },
-  {
-    title: "Next.js Developer",
-    description:
-      "Experience in building scalable and high-performance Next.js apps with Server Components and API integrations.",
-  },
-  {
-    title: "UI/UX Focused",
-    description:
-      "Pixel-perfect, responsive, and clean UI components following modern design principles.",
-  },
-  {
-    title: "Team Leadership",
-    description:
-      "Led a 13-member web dev team, mentoring juniors and managing end-to-end project delivery.",
-  },
-  {
-    title: "API & Backend Integrations",
-    description:
-      "Integrated Supabase, REST APIs, and other backend services for full-stack web applications.",
-  },
-  {
-    title: "Problem Solving & Hackathons",
-    description:
-      "Participated in multiple hackathons, building innovative solutions under tight deadlines.",
-  },
-  {
-    title: "Version Control & Collaboration",
-    description:
-      "Proficient in Git/GitHub, team workflows, pull requests, and collaborative project management.",
-  },
-  {
-    title: "Clean & Scalable Code",
-    description:
-      "Follow best practices in code structure, reusability, and maintainability across all projects.",
-  },
-];
-
 
 export const Grid = ({
   pattern,
   size
 }) => {
   const p = pattern ?? [
-    [Math.floor(Math.random() * 4) + 7, Math.floor(Math.random() * 6) + 1],
-    [Math.floor(Math.random() * 4) + 7, Math.floor(Math.random() * 6) + 1],
-    [Math.floor(Math.random() * 4) + 7, Math.floor(Math.random() * 6) + 1],
-    [Math.floor(Math.random() * 4) + 7, Math.floor(Math.random() * 6) + 1],
-    [Math.floor(Math.random() * 4) + 7, Math.floor(Math.random() * 6) + 1],
+    [8, 1],
+    [9, 3],
+    [7, 4],
+    [10, 2],
+    [8, 5],
   ];
   return (
     <div

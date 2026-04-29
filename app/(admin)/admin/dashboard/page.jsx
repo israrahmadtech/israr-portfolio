@@ -2,6 +2,7 @@
 import { useRealtimeData } from "@/app/CustomHooks/RealtimeData";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { adminStackHighlights, portfolioProfile, techStackItems } from "@/app/data/portfolio";
 
 export default function Dashboard() {
     const [projects, setProjects] = useState([]);
@@ -38,27 +39,47 @@ export default function Dashboard() {
         { id: 1, title: "Contacts", totalCount: contactsFullResponse?.totalContacts, desc: "Messages from contact form" },
         { id: 2, title: "Newsletter Subscribers", totalCount: emailsFullResponse?.totalEmails, desc: "Email Subscribers" },
         { id: 3, title: "Projects Completed", totalCount: projects?.length, desc: "Web & app projects I've built" },
-        { id: 4, title: "Tech Stack", totalCount: 8, desc: "Technologies & tools I work with" },
+        { id: 4, title: "Tech Stack", totalCount: techStackItems.length, desc: "Technologies & tools I work with" },
     ]
 
     return (
         <div className="flex flex-col gap-8 w-full h-full py-5">
-            {/* Page Header */}
-            <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white">
-                    Portfolio Control Panel
-                </h1>
-                <p className="mt-2 text-violet-500 dark:text-violet-300">
-                    A custom admin dashboard built to manage my personal portfolio dynamically using Supabase.
-                </p>
+            <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+                <div className="rounded-[28px] border border-violet-500/20 bg-gradient-to-br from-violet-500/20 via-white to-white p-6 shadow-[0_24px_80px_-40px_rgba(94,14,192,0.75)] dark:from-violet-500/15 dark:via-[#140c20] dark:to-[#09050f]">
+                    <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white">
+                        Portfolio Control Panel
+                    </h1>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-700 dark:text-violet-200">
+                        {portfolioProfile.adminDescription}
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                        <span className="rounded-full border border-violet-500/20 bg-white/70 px-4 py-2 text-sm text-zinc-700 dark:bg-white/5 dark:text-zinc-200">{portfolioProfile.role}</span>
+                        <span className="rounded-full border border-violet-500/20 bg-white/70 px-4 py-2 text-sm text-zinc-700 dark:bg-white/5 dark:text-zinc-200">{portfolioProfile.company}</span>
+                    </div>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                    {adminStackHighlights.map((item) => (
+                        <div
+                            key={item.title}
+                            className="rounded-2xl border border-violet-500/20 bg-white/70 p-4 backdrop-blur dark:bg-white/5"
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className="rounded-xl bg-violet-500/10 p-2">{item.icon}</div>
+                                <div>
+                                    <p className="text-sm font-medium text-zinc-900 dark:text-white">{item.title}</p>
+                                    <p className="text-xs leading-5 text-zinc-600 dark:text-zinc-300">{item.value}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
 
-            {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {stats?.map((stat) => (
                     <div
                         key={stat?.id}
-                        className="rounded-2xl p-5 bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm"
+                        className="rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/20 to-transparent p-5 backdrop-blur-sm"
                     >
                         <h3 className="text-sm font-medium text-violet-500 dark:text-violet-300">
                             {stat?.title}

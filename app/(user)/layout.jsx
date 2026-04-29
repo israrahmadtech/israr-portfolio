@@ -1,7 +1,7 @@
 import CursorEffect from "../components/CursorEffect/CursorEffect";
 import DarkModeToggle from "../components/DarkMode/DarkMode";
-import Footer from "../components/Footer/Footer";
-import Sidebar from "../components/Sidebar/Sidebar";
+import FooterV2 from "../components/Footer/FooterV2";
+import SidebarV2 from "../components/Sidebar/SidebarV2";
 
 export default function UserLayout({ children }) {
   return (
@@ -10,7 +10,7 @@ export default function UserLayout({ children }) {
         id="root"
         className="relative w-full min-h-screen grid grid-cols-[350px_1fr] max-w-[1920px] mx-auto"
       >
-        <Sidebar />
+        <SidebarV2 />
 
         <main
           id="main"
@@ -18,7 +18,7 @@ export default function UserLayout({ children }) {
         >
           <DarkModeToggle />
           {children}
-          <Footer />
+          <FooterV2 />
         </main>
       </div>
 

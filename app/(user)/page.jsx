@@ -2,9 +2,9 @@ import AboutSection from "../components/AboutSection/AboutSection"
 import CallToAction from "../components/CTA/CTA"
 import FeatureSection from "../components/FeatureSection/FeatureSection"
 import Hero from "../components/Hero/Hero"
-import { ProcessSection } from "../components/ProcessSection/ProcessSection"
+import { ProcessSectionV2 } from "../components/ProcessSection/ProcessSectionV2"
 import ProjectSection from "../components/ProjectSection/ProjectSection"
-import { TechStackSection } from "../components/TechStackSection/TechStackSection"
+import { TechStackSectionV2 } from "../components/TechStackSection/TechStackSectionV2"
 import { TestimonialSection } from "../components/TestimonialSection/TestimonialSection"
 
 
@@ -22,10 +22,10 @@ function Home() {
         <ProjectSection />
       </div>
       <div className="container">
-        <TechStackSection />
+        <TechStackSectionV2 />
       </div>
       <div className="container">
-        <ProcessSection />
+        <ProcessSectionV2 />
       </div>
       <div className="container">
         <TestimonialSection />

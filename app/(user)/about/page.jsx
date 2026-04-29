@@ -1,7 +1,7 @@
 import React from "react";
 import AboutHero from "../../components/AboutHero/AboutHero";
 import { JourneySection } from "../../components/JourneySection/JourneySection";
-import { SkillsSection } from "../../components/SkillsSection/SkillsSection";
+import { SkillsSectionV2 } from "../../components/SkillsSection/SkillsSectionV2";
 import AchievmentsSection from "../../components/AchievmentsSection/AchievmentsSection";
 import CallToAction from "../../components/CTA/CTA";
 import StrengthsSection from "@/app/components/StrengthsSection/StrengthsSection";
@@ -14,7 +14,7 @@ function About() {
         <JourneySection/>
       </div>
       <div className="container">
-        <SkillsSection/>
+        <SkillsSectionV2/>
       </div>
       <div className="container">
         <AchievmentsSection/>

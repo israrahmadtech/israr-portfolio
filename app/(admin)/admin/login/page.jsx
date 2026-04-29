@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
+import { portfolioProfile } from "@/app/data/portfolio";
 
 export default function AdminLogin() {
-    const router = useRouter();
     const [loading, setLoading] = useState(false);
 
     async function handleLogin(e) {
@@ -24,6 +23,7 @@ export default function AdminLogin() {
 
             const res = await fetch("/api/login", {
                 method: "POST",
+                cache: "no-store",
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -37,8 +37,7 @@ export default function AdminLogin() {
             }
 
             toast.success("Welcome Admin 👋");
-            router.refresh();
-            router.push("/admin/dashboard");
+            window.location.assign("/admin/dashboard");
         } catch (err) {
             toast.error(err.message);
         } finally {
@@ -47,16 +46,21 @@ export default function AdminLogin() {
     }
 
     return (
-        <div className="h-screen w-screen flex items-center justify-center p-4 fixed top-0 left-0 bg-zinc-100 dark:bg-[#0a0611] z-5000000001">
+        <div className="fixed left-0 top-0 z-[999999] flex h-screen w-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,rgba(139,92,246,0.22),transparent_30%),linear-gradient(180deg,#f5f1ff,#ede7ff)] p-4 dark:bg-[radial-gradient(circle_at_top,rgba(139,92,246,0.28),transparent_24%),linear-gradient(180deg,#0a0611,#13091f)]">
             <form
                 onSubmit={handleLogin}
-                className="w-full max-w-md rounded-2xl p-6 bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm"
+                className="w-full max-w-md rounded-[28px] border border-violet-500/20 bg-white/75 p-6 shadow-[0_30px_120px_-40px_rgba(94,14,192,0.8)] backdrop-blur-xl dark:bg-black/30"
             >
+                <div className="mb-6">
+                    <span className="inline-flex rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.2em] text-violet-500">
+                        Secure Access
+                    </span>
+                </div>
                 <h1 className="text-2xl font-bold text-violet-600 dark:text-white">
-                    Admin Login
+                    {portfolioProfile.brand} Admin
                 </h1>
-                <p className="mt-1 text-sm text-violet-400 dark:text-violet-300">
-                    Access portfolio control panel
+                <p className="mt-1 text-sm leading-6 text-zinc-600 dark:text-violet-200">
+                    Access the portfolio control panel for projects, leads, highlights, and content updates.
                 </p>
 
                 <div className="mt-6 space-y-4">
@@ -64,19 +68,19 @@ export default function AdminLogin() {
                         name="username"
                         type="text"
                         placeholder="Username"
-                        className="w-full rounded-xl px-4 py-2 bg-white/50 dark:bg-black/30 border border-violet-500/30 text-zinc-900 dark:text-white outline-none focus:border-violet-500/80"
+                        className="w-full rounded-xl border border-violet-500/20 bg-white/80 px-4 py-3 text-zinc-900 outline-none transition focus:border-violet-500/80 dark:bg-black/30 dark:text-white"
                     />
 
                     <input
                         name="password"
                         type="password"
                         placeholder="Password"
-                        className="w-full rounded-xl px-4 py-2 bg-white/50 dark:bg-black/30 border border-violet-500/30 text-zinc-900 dark:text-white outline-none focus:border-violet-500/80"
+                        className="w-full rounded-xl border border-violet-500/20 bg-white/80 px-4 py-3 text-zinc-900 outline-none transition focus:border-violet-500/80 dark:bg-black/30 dark:text-white"
                     />
 
                     <button
                         disabled={loading}
-                        className="w-full rounded-xl py-2 font-medium bg-violet-500 text-white hover:bg-violet-600 transition disabled:opacity-50"
+                        className="w-full rounded-xl bg-violet-500 py-3 font-medium text-white transition hover:bg-violet-600 disabled:opacity-50"
                     >
                         {loading ? "Signing in..." : "Login"}
                     </button>
