@@ -11,7 +11,7 @@ function Hero() {
     return (
         <section id='hero' className='relative flex min-h-screen w-full items-center overflow-y-hidden bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.22),transparent_28%),linear-gradient(180deg,rgba(94,14,192,0.05),transparent_70%)]'>
             <div className="ms-[5vw] me-[5vw] lg:me-0 left-content w-full">
-                <p className="inline-flex rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1 text-sm font-medium tracking-[0.24em] text-violet-500">FULL STACK READY</p>
+                <p className="inline-flex rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1 text-xs sm:text-sm font-medium tracking-[0.24em] text-violet-500">FULL STACK Developer</p>
 
                 <h1 className="my-2.5" style={{ fontSize: "clamp(2rem, 5vw , 5rem)", lineHeight: "clamp(2.5rem, 5vw + 1.5rem, 5.5rem)" }}>
                     I&apos;m <span className="name font-bold">{portfolioProfile.name}</span>
@@ -23,13 +23,13 @@ function Hero() {
                     {portfolioProfile.heroDescription}
                 </p>
 
-                <div className="flex flex-wrap gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+                <div className="flex flex-wrap gap-3 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
                     <span className="rounded-full border border-violet-500/20 bg-white/70 px-4 py-2 backdrop-blur dark:bg-white/5">{portfolioProfile.role}</span>
                     <span className="rounded-full border border-violet-500/20 bg-white/70 px-4 py-2 backdrop-blur dark:bg-white/5">{portfolioProfile.company}</span>
-                    <span className="rounded-full border border-violet-500/20 bg-white/70 px-4 py-2 backdrop-blur dark:bg-white/5">Supabase + Admin Systems</span>
+                    <span className="hidden sm:inline rounded-full border border-violet-500/20 bg-white/70 px-4 py-2 backdrop-blur dark:bg-white/5">Supabase + Admin Systems</span>
                 </div>
 
-                <div className="mt-8 flex flex-wrap gap-4">
+                <div className="mt-5 sm:mt-8 flex flex-wrap gap-4">
                     <Link
                         href="/contact"
                         className="inline-flex items-center gap-2 text-sm sm:text-md rounded-xl bg-violet-500 px-4 sm:px-6 py-3 text-white font-medium

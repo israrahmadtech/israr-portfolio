@@ -31,7 +31,7 @@ export const portfolioProfile = {
   role: "MERN Stack + Next.js Developer",
   company: "Frontend Developer at Apptex Software Solutions",
   heroDescription:
-    "I build fast, conversion-focused products with React, Next.js, TypeScript, Tailwind CSS, and Supabase. My work now goes beyond polished frontend delivery into admin systems, API integrations, realtime features, and production-ready full stack architecture.",
+    "I build fast, conversion-focused products using React, Next.js, TypeScript and Tailwind CSS, backed by scalable backend systems with Node.js, Express, MongoDB and Redis. My work spans admin systems, API design, realtime features and production-ready full stack architecture.",
   aboutDescription:
     "I am currently working as a Frontend Developer at Apptex Software Solutions while actively leveling up backend depth to become a stronger, higher-value MERN stack engineer. My focus is practical product work: scalable UI, maintainable code, clean integrations, and dashboards that solve real business flows.",
   footerDescription:
