@@ -18,13 +18,13 @@ function AdminContacts() {
 
             {/* Page Header */}
             <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white">
+                <h1 className="text-2xl md:text-3xl 2xl:text-4xl font-bold text-zinc-900 dark:text-white">
                     Contact Messages
                 </h1>
-                <p className="mt-2 text-violet-500 dark:text-violet-300">
+                <p className="mt-2 text-violet-500 dark:text-violet-300 2xl:text-lg">
                     Messages received from the portfolio contact form.
                 </p>
-                <p className="mt-2 text-violet-500 dark:text-violet-300">
+                <p className="mt-2 text-violet-500 dark:text-violet-300 2xl:text-lg">
                     Total Contacts: {fullResponse?.totalContacts}
                 </p>
             </div>
@@ -39,28 +39,28 @@ function AdminContacts() {
                         >
                             {/* Top */}
                             <div>
-                                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                                <h3 className="text-lg 2xl:text-2xl font-semibold text-zinc-900 dark:text-white">
                                     {contact?.name}
                                 </h3>
 
-                                <p className="text-sm text-violet-500 mt-1">
+                                <p className="text-sm 2xl:text-lg text-violet-500 mt-1">
                                     {contact?.email}
                                 </p>
 
-                                <p className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
+                                <p className="mt-4 text-sm 2xl:text-lg text-zinc-700 dark:text-zinc-300">
                                     {contact?.message}
                                 </p>
                             </div>
 
                             {/* Bottom */}
                             <div className="mt-6 flex items-center justify-between">
-                                <p className="mt-1 text-sm text-violet-300">
+                                <p className="mt-1 text-sm 2xl:text-lg text-violet-300">
                                     {new Date(contact?.created_at).toLocaleString()}
                                 </p>
 
                                 <button
                                     onClick={() => handleDelete(contact.id)}
-                                    className={`inline-flex items-center gap-2 text-sm sm:text-md rounded-md border border-violet-500/40
+                                    className={`inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-md border border-violet-500/40
                             px-2 sm:px-4 py-1 text-violet-600 dark:text-violet-300 hover:border-violet-500/80
                             bg-violet-500/10 transition`}
                                 >
@@ -80,7 +80,7 @@ function AdminContacts() {
 
             {/* Empty State */}
             {contacts?.length < 1 && (
-                <div className="text-center text-violet-500 text-md italic">
+                <div className="text-center text-violet-500 text-md 2xl:text-xl italic">
                     No contact messages available.
                 </div>
             )}

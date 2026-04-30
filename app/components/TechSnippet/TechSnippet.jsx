@@ -1,5 +1,5 @@
 "use client";
-import { CodeBlock } from "@/app/components/TechSnippet/code-block";
+import { CodeBlock } from "./code-block";
 import { useState, useEffect, useRef } from "react";
 
 /* ── Tab icons (inline SVGs, no extra deps) ── */

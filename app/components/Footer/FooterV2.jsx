@@ -5,7 +5,7 @@ import {
     IconBrandWhatsapp,
     IconMail,
 } from "@tabler/icons-react";
-import { portfolioProfile, socialLinks } from "@/app/data/portfolio";
+import { portfolioProfile, socialLinks } from "../../data/portfolio";
 
 export default function FooterV2() {
     return (

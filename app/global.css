@@ -161,3 +161,9 @@ style{
     }
   }
 }
+
+@layer utilities {
+  .bg-primary-gradient {
+    @apply bg-gradient-to-b from-[#8e51ff26] to-[#8e51ff0d] dark:from-[#8e51ff33] dark:to-[#8e51ff1a];
+  }
+}

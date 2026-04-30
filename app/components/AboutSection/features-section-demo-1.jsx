@@ -1,6 +1,6 @@
 import React from "react";
 import { useId } from "react";
-import { aboutHighlights } from "@/app/data/portfolio";
+import { aboutHighlights } from "../../data/portfolio";
 
 export default function FeaturesSectionDemo() {
   return (
@@ -15,11 +15,11 @@ export default function FeaturesSectionDemo() {
              dark:from-violet-900 dark:to-[#1a112a7e] dark:shadow-[#1a112a]/40">
             <Grid size={20} className="absolute inset-0 opacity-10 dark:opacity-20" />
 
-            <h3 className="text-base font-bold text-neutral-900 dark:text-white relative z-20">
+            <h3 className="text-base 2xl:text-lg font-bold text-neutral-900 dark:text-white relative z-20">
               {feature.title}
             </h3>
 
-            <p className="mt-4 text-base font-normal text-neutral-700 dark:text-neutral-300 relative z-20">
+            <p className="mt-4 text-base 2xl:text-lg font-normal text-neutral-700 dark:text-neutral-300 relative z-20">
               {feature.description}
             </p>
           </div>

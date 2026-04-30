@@ -54,11 +54,11 @@ export default function AdminHighlights() {
     return (
         <div className="p-6">
             {/* Header */}
-            <h1 className="text-3xl font-bold mb-2">Admin Highlights</h1>
+            <h1 className="text-3xl 2xl:text-4xl font-bold mb-2">Admin Highlights</h1>
             <div className="mb-6 flex">
                 <button
                     onClick={handleAdd}
-                    className="w-fit ms-auto px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                    className="w-fit ms-auto px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
                 >
                     Add Highlight
                 </button>
@@ -75,7 +75,7 @@ export default function AdminHighlights() {
                     />
                 ))}
             </div>
-            {highlights?.length < 1 && <p className="text-center">No Highlights Yet!</p>}
+            {highlights?.length < 1 && <p className="text-center 2xl:text-lg">No Highlights Yet!</p>}
 
             {/* Modal */}
             {modalOpen && (

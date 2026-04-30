@@ -8,14 +8,14 @@ export default async function Highlights() {
     return (
         <section id="highlights" className="w-full py-20">
             <div className="container mx-auto sm:px-4">
-                <h2 className="text-center pb-5 text-3xl md:text-4xl font-bold text-zinc-900 dark:text-white">
+                <h2 className="text-center pb-5 text-3xl md:text-4xl 2xl:text-5xl font-bold text-zinc-900 dark:text-white">
                     My{" "}
                     <span className="relative inline-block text-violet-500">
                         Highlights
                         <span className="absolute left-0 -bottom-1 w-full h-[3px] bg-violet-500/40 rounded-full" />
                     </span>
                 </h2>
-                <p className="text-center max-w-2xl mx-auto text-violet-500 dark:text-violet-300">
+                <p className="text-center max-w-2xl mx-auto text-violet-500 dark:text-violet-300 2xl:text-lg">
                     A curated collection of my top achievements, events, and experiences. Here you will find highlights of my projects, hackathons, workshops, and other milestones that showcase my growth and skills in web development and beyond.
                 </p>
 
@@ -29,7 +29,7 @@ export default async function Highlights() {
                             />
                         ))
                     ) : (
-                        <p className="text-center col-span-full">No highlights yet!</p>
+                        <p className="text-center col-span-full 2xl:text-lg">No highlights yet!</p>
                     )}
                 </div>
             </div>

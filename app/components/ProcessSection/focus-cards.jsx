@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils.js";
 
 export const Card = React.memo(({ card, index, hovered, setHovered }) => (
   <div
@@ -21,7 +21,7 @@ export const Card = React.memo(({ card, index, hovered, setHovered }) => (
         {card.title}
       </h3>
 
-      <p className="text-sm leading-relaxed text-zinc-600 dark:text-gray-400">
+      <p className="text-sm 2xl:text-lg leading-relaxed text-zinc-600 dark:text-gray-400">
         {card.description}
       </p>
     </div>

@@ -1,5 +1,5 @@
 "use client"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils.js";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
@@ -62,7 +62,7 @@ export const CardTitle = ({ className, children }) => {
   return (
     <h4
       className={cn(
-        "font-semibold tracking-wide text-zinc-900 dark:text-white",
+        "font-semibold tracking-wide text-zinc-900 dark:text-white text-base 2xl:text-lg",
         className
       )}
     >
@@ -76,7 +76,7 @@ export const CardDescription = ({ className, children }) => {
   return (
     <p
       className={cn(
-        "mt-3 text-sm leading-relaxed text-zinc-600 dark:text-gray-400",
+        "mt-3 text-sm 2xl:text-lg leading-relaxed text-zinc-600 dark:text-gray-400",
         className
       )}
     >

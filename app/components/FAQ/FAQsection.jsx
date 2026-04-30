@@ -48,10 +48,10 @@ export default function FAQSection() {
     return (
         <section id="faq-section" className="w-full py-20 container">
             <div className="max-w-4xl mx-auto space-y-6">
-                <h2 className="text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 mb-2 leading-6">
+                <h2 className="text-violet-500 font-semibold text-lg 2xl:text-2xl inline-block border-s-2 border-violet-500 ps-2 mb-2 leading-6">
                     FAQ
                 </h2>
-                <p className="text-violet-400 dark:text-violet-300 text-sm">
+                <p className="text-violet-400 dark:text-violet-300 text-sm 2xl:text-lg">
                     Frequently Asked Questions about my work and process.
                 </p>
 
@@ -65,7 +65,7 @@ export default function FAQSection() {
                                 onClick={() => toggleFAQ(index)}
                             >
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-sm md:text-base font-medium text-zinc-800 dark:text-zinc-200">
+                                    <h3 className="text-sm md:text-base 2xl:text-xl font-medium text-zinc-800 dark:text-zinc-200">
                                         {faq.question}
                                     </h3>
                                     <span className="text-violet-500">
@@ -86,7 +86,7 @@ export default function FAQSection() {
                                             animate={{ height: "auto", opacity: 1 }}
                                             exit={{ height: 0, opacity: 0 }}
                                             transition={{ duration: 0.2, ease: "easeInOut" }}
-                                            className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 overflow-hidden"
+                                            className="mt-2 text-sm 2xl:text-lg text-zinc-600 dark:text-zinc-400 overflow-hidden"
                                         >
                                             {faq.answer}
                                         </motion.p>

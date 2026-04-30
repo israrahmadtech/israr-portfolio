@@ -23,7 +23,7 @@ export default function Sidebar() {
     ]
 
     const socialMedia = [
-        { name: 'Linkedin', icon: <FaLinkedin className='text-2xl md:text-3xl' />, link: "linkedin.com/in/israr-ahmad-tech-30953b33a/" },
+        { name: 'Linkedin', icon: <FaLinkedin className='text-2xl md:text-3xl' />, link: "linkedin.com/in/israr-ahmad-tech" },
         { name: 'Github', icon: <FaGithub className='text-2xl md:text-3xl' />, link: "https://github.com/israrahmadtech" },
         { name: 'Whatsapp', icon: <FaWhatsapp className='text-2xl md:text-3xl' />, link: "https://wa.me/+923558335803" },
         { name: 'SiFiverr', icon: <IconMail className='text-2xl md:text-3xl' />, link: "mailto:israrahmadtech@gmail.com" },
@@ -79,7 +79,7 @@ export default function Sidebar() {
                             className="bg-[#5e0ec042] object-cover rounded-full border-3 border-violet-300 transition-all group-hover/sidebar:border-violet-500"
                         />
                     </div>
-                    <strong className="mt-2 text-2xl">Israr Ahmad Tech</strong>
+                    <strong className="mt-2 text-2xl">Israr Ahmad</strong>
                 </div>
 
                 {/* Navigation */}

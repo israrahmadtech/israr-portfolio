@@ -49,10 +49,10 @@ export default function NewsletterSection() {
 
                 {/* Left: Email Subscription */}
                 <div className="w-full">
-                    <h2 className="text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 leading-6">
+                    <h2 className="text-violet-500 font-semibold text-lg 2xl:text-2xl inline-block border-s-2 border-violet-500 ps-2 leading-6">
                         SUBSCRIBE TO NEWSLETTER
                     </h2>
-                    <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm">
+                    <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm 2xl:text-lg">
                         Get updates about my latest projects, articles, and resources directly in your inbox.
                     </p>
 
@@ -61,11 +61,11 @@ export default function NewsletterSection() {
                             name="email"
                             type="email"
                             placeholder="Your Email"
-                            className="flex-1 p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                            className="flex-1 p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                         />
                         <button
                             type="submit"
-                            className="w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-md rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                            className="w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
                         >
                             {isLoading ? "Subscribing..." : "Subscribe"}
                         </button>
@@ -79,10 +79,10 @@ export default function NewsletterSection() {
                         className={`relative w-full max-w-md rounded-3xl p-8 border border-violet-500/30 bg-gradient-to-br from-violet-500/20
                                     to-transparent backdrop-blur-sm flex flex-col items-center justify-center space-y-4`}
                     >
-                        <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">
+                        <h3 className="text-xl 2xl:text-2xl font-semibold text-zinc-900 dark:text-white">
                             Connect with me
                         </h3>
-                        <p className="text-sm text-zinc-600 dark:text-gray-400 text-center">
+                        <p className="text-sm 2xl:text-lg text-zinc-600 dark:text-gray-400 text-center">
                             Follow me on my social media accounts to stay updated.
                         </p>
                         <div className="flex gap-4 mt-4">

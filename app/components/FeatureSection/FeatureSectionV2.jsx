@@ -1,5 +1,5 @@
-import { featureHighlights } from "@/app/data/portfolio";
-import { cn } from "@/lib/utils";
+import { featureHighlights } from "../../data/portfolio";
+import { cn } from "@/lib/utils.js";
 
 export default function FeatureSectionV2() {
   return (
@@ -35,7 +35,7 @@ function Feature({ title, description, icon, index }) {
           {title}
         </span>
       </div>
-      <p className="relative z-10 max-w-xs px-10 text-sm text-neutral-600 group-hover/feature:text-black dark:text-neutral-300">
+      <p className="relative z-10 max-w-xs px-10 text-sm 2xl:text-lg text-neutral-600 group-hover/feature:text-black dark:text-neutral-300">
         {description}
       </p>
     </div>

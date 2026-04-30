@@ -20,10 +20,10 @@ export default function ProjectCard({ project, onEdit, onDelete }) {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                    <h3 className="text-lg 2xl:text-2xl font-semibold text-zinc-900 dark:text-white">
                         {project.title}
                     </h3>
-                    <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                    <p className="text-sm 2xl:text-lg text-zinc-700 dark:text-zinc-300">
                         {project.description}
                     </p>
                 </div>
@@ -33,7 +33,7 @@ export default function ProjectCard({ project, onEdit, onDelete }) {
                     {project.tech.map((tech, idx) => (
                         <span
                             key={tech + idx}
-                            className="px-2 py-1 bg-violet-100 dark:bg-violet-900 text-violet-700 dark:text-white rounded-full text-xs font-medium"
+                            className="px-2 py-1 bg-violet-100 dark:bg-violet-900 text-violet-700 dark:text-white rounded-full text-xs 2xl:text-sm font-medium"
                         >
                             {tech}
                         </span>
@@ -43,12 +43,12 @@ export default function ProjectCard({ project, onEdit, onDelete }) {
 
             {/* Bottom Buttons */}
             <div className="mt-4 flex items-center justify-between">
-                <p className="text-sm text-violet-600 dark:text-violet-300">{project.category}</p>
+                <p className="text-sm 2xl:text-lg text-violet-600 dark:text-violet-300">{project.category}</p>
 
                 <div className="flex gap-2">
                     <button
                         onClick={onEdit}
-                        className={`inline-flex items-center gap-2 text-sm sm:text-md rounded-md border border-yellow-500/40
+                        className={`inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-md border border-yellow-500/40
                             px-2 sm:px-4 py-1 text-yellow-600 dark:text-yellow-300 hover:border-yellow-500/80
                             bg-yellow-500/10 transition`}
                     >
@@ -56,7 +56,7 @@ export default function ProjectCard({ project, onEdit, onDelete }) {
                     </button>
                     <button
                         onClick={onDelete}
-                        className={`inline-flex items-center gap-2 text-sm sm:text-md rounded-md border border-red-500/40
+                        className={`inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-md border border-red-500/40
                             px-2 sm:px-4 py-1 text-red-600 dark:text-red-500 hover:border-red-500/80
                             bg-red-500/10 transition`}
                     >

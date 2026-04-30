@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils.js";
 import { IconArrowRight, IconX, IconBrandGithub, IconExternalLink, IconPlayerPlay } from "@tabler/icons-react";
 import { HoverBorderGradient } from "../ProjectSection/hover-border-gradient";
 import Image from "next/image";
@@ -84,7 +84,7 @@ const ImageModal = ({ src, alt, isOpen, onClose }) => {
 };
 
 /* ── Project Card ─────────────────────────────────────────── */
-export const ProjectCard = ({ project }) => {
+export const ProjectCard = ({ project, largeText = false }) => {
   const {
     title,
     description,
@@ -177,7 +177,7 @@ export const ProjectCard = ({ project }) => {
             rel="noopener noreferrer"
             className="group/title inline-flex items-center gap-1.5 w-fit"
           >
-            <h3 className="text-base font-bold text-neutral-900 dark:text-white group-hover/title:text-violet-500 dark:group-hover/title:text-violet-400 transition-colors duration-200 leading-snug">
+            <h3 className={`font-bold text-neutral-900 dark:text-white group-hover/title:text-violet-500 dark:group-hover/title:text-violet-400 transition-colors duration-200 leading-snug ${largeText ? "text-base" : "text-base"}`}>
               {title}
             </h3>
             <IconArrowRight className="w-3.5 h-3.5 text-violet-400 -rotate-45 opacity-0 -translate-x-1 group-hover/title:opacity-100 group-hover/title:translate-x-0 transition-all duration-300 flex-shrink-0" />
@@ -187,13 +187,13 @@ export const ProjectCard = ({ project }) => {
           <div className="h-px w-full bg-gradient-to-r from-violet-500/30 via-violet-300/10 to-transparent" />
 
           {/* Description */}
-          <p className="text-sm leading-relaxed text-neutral-600 dark:text-violet-200/80">
+          <p className={`leading-relaxed text-neutral-600 dark:text-violet-200/80 ${largeText ? "text-sm 2xl:text-lg" : "text-sm 2xl:text-base"}`}>
             {showFullDesc ? description : shortDesc}
             {isLong && !showFullDesc && "…"}
             {isLong && (
               <button
                 onClick={() => setShowFullDesc(!showFullDesc)}
-                className="ml-1 text-violet-500 dark:text-violet-400 font-semibold text-xs hover:underline underline-offset-2"
+                className={`ml-1 text-violet-500 dark:text-violet-400 font-semibold hover:underline underline-offset-2 ${largeText ? "text-xs 2xl:text-base" : "text-xs 2xl:text-sm"}`}
               >
                 {showFullDesc ? "less" : "more"}
               </button>
@@ -206,11 +206,11 @@ export const ProjectCard = ({ project }) => {
               {tech.map((t) => (
                 <span
                   key={t}
-                  className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full
+                  className={`${largeText ? "text-[11px] 2xl:text-base" : "text-[11px] 2xl:text-sm"} font-semibold px-2.5 py-0.5 rounded-full
                     bg-violet-100 dark:bg-violet-500/15
                     text-violet-700 dark:text-violet-300
                     border border-violet-200 dark:border-violet-700/40
-                    tracking-wide"
+                    tracking-wide`}
                 >
                   {t}
                 </span>
@@ -224,7 +224,7 @@ export const ProjectCard = ({ project }) => {
               <a href={preview} target="_blank" rel="noopener noreferrer">
                 <HoverBorderGradient
                   containerClassName="rounded-full"
-                  className="dark:bg-[#0d0a17] group/btn bg-white text-black dark:text-white flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold"
+                  className={`dark:bg-[#0d0a17] group/btn bg-white text-black dark:text-white flex items-center gap-1.5 px-4 py-1.5 font-semibold ${largeText ? "text-xs 2xl:text-base" : "text-xs 2xl:text-sm"}`}
                 >
                   <IconExternalLink className="w-3.5 h-3.5 text-violet-400" />
                   <span>Preview</span>
@@ -235,7 +235,7 @@ export const ProjectCard = ({ project }) => {
               <a href={github} target="_blank" rel="noopener noreferrer">
                 <HoverBorderGradient
                   containerClassName="rounded-full"
-                  className="dark:bg-[#0d0a17] group/btn bg-white text-black dark:text-white flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold"
+                  className={`dark:bg-[#0d0a17] group/btn bg-white text-black dark:text-white flex items-center gap-1.5 px-4 py-1.5 font-semibold ${largeText ? "text-xs 2xl:text-base" : "text-xs 2xl:text-sm"}`}
                 >
                   <IconBrandGithub className="w-3.5 h-3.5 text-violet-400" />
                   <span>GitHub</span>
@@ -246,7 +246,7 @@ export const ProjectCard = ({ project }) => {
               <a href={video} target="_blank" rel="noopener noreferrer">
                 <HoverBorderGradient
                   containerClassName="rounded-full"
-                  className="dark:bg-[#0d0a17] group/btn bg-white text-black dark:text-white flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold"
+                  className={`dark:bg-[#0d0a17] group/btn bg-white text-black dark:text-white flex items-center gap-1.5 px-4 py-1.5 font-semibold ${largeText ? "text-xs 2xl:text-base" : "text-xs 2xl:text-sm"}`}
                 >
                   <IconPlayerPlay className="w-3.5 h-3.5 text-violet-400" />
                   <span>Demo</span>

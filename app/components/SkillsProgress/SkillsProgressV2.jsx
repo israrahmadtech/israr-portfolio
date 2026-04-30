@@ -1,5 +1,5 @@
 "use client";
-import { skillsProgress } from "@/app/data/portfolio";
+import { skillsProgress } from "@/app/data/portfolio.js";
 import { motion } from "framer-motion";
 
 export default function SkillsProgressV2() {
@@ -11,13 +11,13 @@ export default function SkillsProgressV2() {
                         key={skill.name}
                         className="w-full space-y-2"
                     >
-                        <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center justify-between text-sm 2xl:text-lg">
                             <div className="flex items-center gap-2">
                                 <span className="font-medium text-zinc-800 dark:text-zinc-200">
                                     {skill.name}
                                 </span>
                                 {skill.note && (
-                                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-xs text-violet-400">
+                                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-xs 2xl:text-sm text-violet-400">
                                         {skill.note}
                                     </span>
                                 )}

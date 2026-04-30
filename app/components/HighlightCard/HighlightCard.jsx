@@ -20,27 +20,27 @@ export default function HighlightCard({ highlight, onEdit, onDelete }) {
 
             {/* Title & Icon */}
             <div className="flex items-center justify-between gap-5 mt-4">
-                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">{title}</h3>
+                <h3 className="text-lg 2xl:text-2xl font-semibold text-zinc-900 dark:text-white">{title}</h3>
             </div>
 
             {/* Description */}
-            <p className="text-sm text-zinc-600 dark:text-violet-300 mt-2">{description}</p>
+            <p className="text-sm 2xl:text-lg text-zinc-600 dark:text-violet-300 mt-2">{description}</p>
 
             {/* Date */}
-            {date && <p className="text-xs text-violet-400 mt-3">{date}</p>}
+            {date && <p className="text-xs 2xl:text-base text-violet-400 mt-3">{date}</p>}
 
             {/* Optional Edit/Delete buttons for admin */}
             {onEdit && onDelete && (
                 <div className="flex justify-end gap-2 mt-4">
                     <button
                         onClick={onEdit}
-                        className="px-3 py-1 text-sm text-yellow-600 dark:text-yellow-300 border border-yellow-500/40 rounded-md bg-yellow-500/10 hover:border-yellow-500/80 transition"
+                        className="px-3 py-1 text-sm 2xl:text-lg text-yellow-600 dark:text-yellow-300 border border-yellow-500/40 rounded-md bg-yellow-500/10 hover:border-yellow-500/80 transition"
                     >
                         Edit
                     </button>
                     <button
                         onClick={onDelete}
-                        className="px-3 py-1 text-sm text-red-600 dark:text-red-500 border border-red-500/40 rounded-md bg-red-500/10 hover:border-red-500/80 transition"
+                        className="px-3 py-1 text-sm 2xl:text-lg text-red-600 dark:text-red-500 border border-red-500/40 rounded-md bg-red-500/10 hover:border-red-500/80 transition"
                     >
                         Delete
                     </button>

@@ -40,10 +40,10 @@ export default function ContactSection() {
 
                 {/* Left: Contact Form */}
                 <div className="w-full">
-                    <h2 className="text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 leading-6">
+                    <h2 className="text-violet-500 font-semibold text-lg 2xl:text-2xl inline-block border-s-2 border-violet-500 ps-2 leading-6">
                         CONTACT ME
                     </h2>
-                    <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm max-w-md">
+                    <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm 2xl:text-lg max-w-md">
                         Send me a message and I&apos;ll get back to you as soon as possible.
                     </p>
 
@@ -52,23 +52,23 @@ export default function ContactSection() {
                             name="name"
                             type="text"
                             placeholder="Your Name"
-                            className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                            className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                         />
                         <input
                             name="email"
                             type="email"
                             placeholder="Your Email"
-                            className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                            className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                         />
                         <textarea
                             name="message"
                             rows={5}
                             placeholder="Your Message"
-                            className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70 resize-none"
+                            className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70 resize-none"
                         ></textarea>
                         <button
                             type="submit"
-                            className="w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-md rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                            className="w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
                         >
                             {isLoading ? "Sending..." : "Send Message"}
                         </button>
@@ -86,10 +86,10 @@ export default function ContactSection() {
                     >
                         {/* Header */}
                         <div>
-                            <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">
+                            <h3 className="text-xl 2xl:text-2xl font-semibold text-zinc-900 dark:text-white">
                                 Contact Information
                             </h3>
-                            <p className="text-sm text-zinc-600 dark:text-gray-400 mt-2">
+                            <p className="text-sm 2xl:text-lg text-zinc-600 dark:text-gray-400 mt-2">
                                 Feel free to reach out via email, phone, or visit me at my location.
                             </p>
                         </div>
@@ -99,10 +99,10 @@ export default function ContactSection() {
                             <div className="flex items-center gap-3">
                                 <span className="text-xl">📧</span>
                                 <div>
-                                    <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                                    <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         Email
                                     </p>
-                                    <p className="text-md text-zinc-600 dark:text-gray-400">
+                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         israrahmadtech@gmail.com
                                     </p>
                                 </div>
@@ -111,10 +111,10 @@ export default function ContactSection() {
                             <div className="flex items-center gap-3">
                                 <span className="text-xl">📞</span>
                                 <div>
-                                    <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                                    <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         Phone
                                     </p>
-                                    <p className="text-md text-zinc-600 dark:text-gray-400">
+                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         +92 335 8335803
                                     </p>
                                 </div>
@@ -123,10 +123,10 @@ export default function ContactSection() {
                             <div className="flex items-center gap-3">
                                 <span className="text-xl">📍</span>
                                 <div>
-                                    <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                                    <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         Location
                                     </p>
-                                    <p className="text-md text-zinc-600 dark:text-gray-400">
+                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         Peshawar, Pakistan
                                     </p>
                                 </div>
@@ -135,10 +135,10 @@ export default function ContactSection() {
                             <div className="flex items-center gap-3">
                                 <span className="text-xl">💼</span>
                                 <div>
-                                    <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                                    <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         LinkedIn
                                     </p>
-                                    <p className="text-md text-zinc-600 dark:text-gray-400">
+                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         linkedin.com/in/israr-ahmad-tech-30953b33a/
                                     </p>
                                 </div>

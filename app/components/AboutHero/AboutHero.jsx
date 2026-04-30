@@ -21,7 +21,7 @@ function AboutHero() {
 
                     {/* Section Badge */}
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full
-                  bg-violet-500/10 text-violet-500 text-sm font-semibold">
+                  bg-violet-500/10 text-violet-500 text-sm 2xl:text-lg font-semibold">
                         <span className="h-2 w-2 rounded-full bg-violet-500 animate-pulse" />
                         ABOUT ME
                     </div>
@@ -44,7 +44,7 @@ function AboutHero() {
                     <div className="w-20 h-[2px] hidden sm:inline-block bg-gradient-to-r from-violet-500 to-transparent" />
 
                     {/* Description */}
-                    <p className="max-w-xl text-sm sm:text-lg text-zinc-600 dark:text-gray-400 leading-relaxed">
+                    <p className="max-w-xl text-sm sm:text-lg 2xl:text-xl text-zinc-600 dark:text-gray-400 leading-relaxed">
                         I’m <span className="text-zinc-900 dark:text-white font-medium">Israr Ahmad</span>,
                         a frontend-focused web developer specializing in
                         <span className="text-violet-500 font-medium">
@@ -58,7 +58,7 @@ function AboutHero() {
                     </p>
 
                     {/* Highlights */}
-                    <ul className="mb-2 sm:mb-3 space-y-3 text-sm sm:text-lg text-zinc-600 dark:text-gray-400">
+                    <ul className="mb-2 sm:mb-3 space-y-3 text-sm sm:text-lg 2xl:text-xl text-zinc-600 dark:text-gray-400">
                         <li className="flex items-center gap-3">
                             <span className="h-2 w-2 rounded-full bg-violet-500" />
                             20+ real-world production projects
@@ -77,7 +77,7 @@ function AboutHero() {
                     <div className="flex flex-wrap items-center gap-5 pt-6">
                         <Link
                             href="/contact"
-                            className="inline-flex items-center gap-2 text-sm sm:text-md rounded-xl bg-violet-500 px-4 sm:px-6 py-3 text-white font-medium
+                            className="inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-xl bg-violet-500 px-4 sm:px-6 py-3 text-white font-medium
                             hover:bg-violet-600 transition"
                         >
                             Hire Me
@@ -85,7 +85,7 @@ function AboutHero() {
 
                         <Link
                             href="/resume"
-                            className="px-4 sm:px-6 py-3 flex items-center gap-2 text-sm sm:text-md rounded-xl border border-violet-500/40
+                            className="px-4 sm:px-6 py-3 flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-xl border border-violet-500/40
                  text-violet-500 dark:text-violet-400
                  bg-violet-500/10 transition"
                         >

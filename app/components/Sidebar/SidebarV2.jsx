@@ -7,7 +7,7 @@ import { IconHome, IconInfoCircle, IconMenu2, IconX, IconPhoneCall, IconFileText
 import { FaLinkedin, FaWhatsapp, FaGithub } from 'react-icons/fa6'
 import Image from 'next/image'
 import './Sidebar.css'
-import { portfolioProfile, socialLinks } from '@/app/data/portfolio'
+import { portfolioProfile, socialLinks } from '../../data/portfolio'
 
 export default function SidebarV2() {
     const pathname = usePathname()

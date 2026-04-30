@@ -57,15 +57,15 @@ export default function AdminProjects() {
     return (
         <div className="p-6">
             {/* Header */}
-            <h1 className="text-3xl font-bold mb-2 relative">Admin Projects
-                <span className="text-sm md:text-base font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-500 relative -top-5">
+            <h1 className="text-3xl 2xl:text-4xl font-bold mb-2 relative">Admin Projects
+                <span className="text-sm md:text-base 2xl:text-lg font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-500 relative -top-5">
                     {projects?.length}
                 </span>
             </h1>
             <div className="mb-6 flex">
                 <button
                     onClick={handleAdd}
-                    className="w-fit ms-auto px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                    className="w-fit ms-auto px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
                 >
                     Add Project
                 </button>
@@ -82,7 +82,7 @@ export default function AdminProjects() {
                     />
                 ))}
             </div>
-            {projects?.length < 1 && <p className="text-center">No Project Yet!</p>}
+            {projects?.length < 1 && <p className="text-center 2xl:text-lg">No Project Yet!</p>}
 
             {/* Modal */}
             {modalOpen && (

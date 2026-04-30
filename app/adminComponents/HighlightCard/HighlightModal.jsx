@@ -20,14 +20,14 @@ export default function HighlightCard({ highlight, onEdit, onDelete }) {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                    <h3 className="text-lg 2xl:text-2xl font-semibold text-zinc-900 dark:text-white">
                         {highlight.title}
                     </h3>
-                    <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                    <p className="text-sm 2xl:text-lg text-zinc-700 dark:text-zinc-300">
                         {highlight.description}
                     </p>
                     {highlight.date && (
-                        <p className="text-xs text-violet-500 dark:text-violet-300">
+                        <p className="text-xs 2xl:text-base text-violet-500 dark:text-violet-300">
                             {highlight.date}
                         </p>
                     )}
@@ -43,7 +43,7 @@ export default function HighlightCard({ highlight, onEdit, onDelete }) {
             <div className="mt-4 flex items-center justify-end gap-2">
                 <button
                     onClick={onEdit}
-                    className={`inline-flex items-center gap-2 text-sm sm:text-md rounded-md border border-yellow-500/40
+                    className={`inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-md border border-yellow-500/40
                         px-2 sm:px-4 py-1 text-yellow-600 dark:text-yellow-300 hover:border-yellow-500/80
                         bg-yellow-500/10 transition`}
                 >
@@ -51,7 +51,7 @@ export default function HighlightCard({ highlight, onEdit, onDelete }) {
                 </button>
                 <button
                     onClick={onDelete}
-                    className={`inline-flex items-center gap-2 text-sm sm:text-md rounded-md border border-red-500/40
+                    className={`inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-md border border-red-500/40
                         px-2 sm:px-4 py-1 text-red-600 dark:text-red-500 hover:border-red-500/80
                         bg-red-500/10 transition`}
                 >

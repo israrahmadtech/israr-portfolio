@@ -10,19 +10,19 @@ function About() {
   return (
     <div id="about">
       <AboutHero/>
-      <div className="">
+      <div className="container">
         <JourneySection/>
       </div>
-      <div className="container">
+      <div className="container 2xl:py-10">
         <SkillsSectionV2/>
       </div>
-      <div className="container">
+      <div className="container 2xl:py-10">
         <AchievmentsSection/>
       </div>
-      <div className="container">
+      <div className="container 2xl:py-10">
         <StrengthsSection/>
       </div>
-      <CallToAction/>
+      <CallToAction largeText />
     </div>
   );
 }

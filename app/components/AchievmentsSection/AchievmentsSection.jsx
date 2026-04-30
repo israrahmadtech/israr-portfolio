@@ -19,16 +19,16 @@ function Counter({ value }) {
         return () => controls.stop();
     }, [value, count]);
 
-    return <motion.span className="text-2xl md:text-3xl font-bold text-violet-400">{rounded}</motion.span>;
+    return <motion.span className="text-2xl md:text-3xl 2xl:text-4xl font-bold text-violet-400">{rounded}</motion.span>;
 }
 
 export default function AchievmentsSection() {
     return (
         <section id="achievments-section" className="py-[6vw] md:py-[3vw] w-full">
-            <h2 className="text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 leading-6">
+            <h2 className="text-violet-500 font-semibold text-lg 2xl:text-2xl inline-block border-s-2 border-violet-500 ps-2 leading-6">
                 ACHIEVEMENTS
             </h2>
-            <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm">
+            <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm 2xl:text-lg">
                 I build modern, scalable web applications using React.js, Next.js, and Tailwind CSS, backed by strong fundamentals in HTML, CSS, and JavaScript. My skills are shaped by 20+ real-world projects, team leadership, and hands-on mentoring experience.
             </p>
 
@@ -46,12 +46,12 @@ export default function AchievmentsSection() {
                                     <FaPlus className="text-violet-400" size={15} />
                                 </>
                             ) : (
-                                <span className="text-lg md:text-xl font-bold text-violet-400">
+                                <span className="text-lg md:text-xl 2xl:text-2xl font-bold text-violet-400">
                                     {item.value}
                                 </span>
                             )}
                         </div>
-                        <p className="text-sm text-zinc-600 dark:text-zinc-300 text-center">{item.title}</p>
+                        <p className="text-sm 2xl:text-lg text-zinc-600 dark:text-zinc-300 text-center">{item.title}</p>
                     </div>
                 ))}
             </div>

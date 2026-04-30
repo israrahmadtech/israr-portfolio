@@ -123,7 +123,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
     return (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
             <div className="bg-white dark:bg-gray-900 rounded-2xl w-full max-w-2xl p-6 overflow-y-auto max-h-[90vh] border border-violet-500/30 bg-gradient-to-br from-violet-500/20 to-transparent backdrop-blur-sm">
-                <h2 className="text-xl font-bold mb-4">
+                <h2 className="text-xl 2xl:text-3xl font-bold mb-4">
                     {project ? "Edit Project" : "Add Project"}
                 </h2>
 
@@ -135,7 +135,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         onChange={handleChange}
                         placeholder="Project Title"
                         required
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <textarea
@@ -145,7 +145,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         placeholder="Project Description"
                         rows={4}
                         required
-                        className="w-full p-3 rounded-lg outline-none resize-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg resize-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <input
@@ -154,7 +154,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         onChange={handleChange}
                         placeholder="Image URL"
                         required
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <input
@@ -162,7 +162,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         value={form.tech.join(",")}
                         onChange={handleTechChange}
                         placeholder="Tech Stack (comma separated)"
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <input
@@ -170,7 +170,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         value={form.preview}
                         onChange={handleChange}
                         placeholder="Live Preview URL"
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <input
@@ -178,7 +178,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         value={form.github}
                         onChange={handleChange}
                         placeholder="GitHub Repository URL"
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <input
@@ -186,14 +186,14 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         value={form.video}
                         onChange={handleChange}
                         placeholder="Video URL (optional)"
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     <select
                         name="category"
                         value={form.category}
                         onChange={handleChange}
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     >
                         <option value="Top" className="text-zinc-900 dark:text-black">Top</option>
                         <option value="Advance" className="text-zinc-900 dark:text-black">Advance</option>
@@ -205,7 +205,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         type="file"
                         accept="image/*"
                         onChange={handleImageUpload}
-                        className="w-full p-3 rounded-lg outline-none bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                        className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                     />
 
                     {/* Actions */}
@@ -213,7 +213,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md rounded-lg border border-violet-500/30 text-violet-500 hover:border-violet-500/70 transition"
+                            className="px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md 2xl:text-lg rounded-lg border border-violet-500/30 text-violet-500 hover:border-violet-500/70 transition"
                         >
                             Cancel
                         </button>
@@ -221,7 +221,7 @@ export default function ProjectModal({ open, onClose, project, onSave }) {
                         <button
                             type="submit"
                             disabled={uploading}
-                            className="px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                            className="px-3 sm:px-4 py-1 sm:py-2 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
                         >
                             {uploading ? "Uploading..." : project ? "Update Project" : "Add Project"}
                         </button>

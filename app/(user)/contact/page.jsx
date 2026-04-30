@@ -12,8 +12,8 @@ function Contact() {
             <ContactSection />
             <NewsletterSection />
             <FAQSection />
-            <CallToAction />
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-6 text-center">
+            <CallToAction largeText />
+            <p className="text-sm 2xl:text-lg text-zinc-600 dark:text-zinc-400 mt-6 text-center">
                 ⚡ Always here for questions or collaborations.
             </p>
         </div>

@@ -12,11 +12,11 @@ const strengths = [
 export default function StrengthsSection() {
   return (
     <section id="strengths-section" className="py-[6vw] md:py-[3vw] w-full">
-      <h2 className="text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 leading-6">
+      <h2 className="text-violet-500 font-semibold text-lg 2xl:text-2xl inline-block border-s-2 border-violet-500 ps-2 leading-6">
         STRENGTHS
       </h2>
 
-      <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm">
+      <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm 2xl:text-lg">
         Beyond technical skills, I bring strong problem-solving, communication,
         and leadership abilities that help teams build better products.
       </p>
@@ -30,11 +30,11 @@ export default function StrengthsSection() {
           >
             <div className="text-violet-500">{item.icon}</div>
 
-            <h3 className="font-semibold text-zinc-800 dark:text-white">
+            <h3 className="font-semibold text-zinc-800 dark:text-white 2xl:text-xl">
               {item.title}
             </h3>
 
-            <p className="text-sm text-zinc-600 dark:text-zinc-300">
+            <p className="text-sm 2xl:text-lg text-zinc-600 dark:text-zinc-300">
               {item.desc}
             </p>
           </div>

@@ -1,7 +1,7 @@
 import React from "react";
-import { InfiniteMovingCards } from "@/app/components/StackSlide/infinite-moving-cards";
 import { FaHtml5, FaCss3Alt, FaReact } from "react-icons/fa";
 import { SiJavascript, SiNextdotjs, SiBootstrap, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { InfiniteMovingCards } from "./infinite-moving-cards";
 
 
 function StackSlide() {
