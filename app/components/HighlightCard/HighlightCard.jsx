@@ -4,10 +4,10 @@ export default function HighlightCard({ highlight, onEdit, onDelete }) {
     const { title, description, date, image } = highlight;
 
     return (
-        <div className="relative rounded-3xl p-6 bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm">
+        <div className="relative rounded-3xl p-4 sm:p-6 bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm">
             {/* Image */}
             {image && (
-                <div className="relative w-full h-46 rounded-md overflow-hidden">
+                <div className="relative w-full aspect-video rounded-md overflow-hidden">
                     <Image
                         src={image}
                         alt={title}

@@ -46,15 +46,17 @@ function AboutHero() {
                     {/* Description */}
                     <p className="max-w-xl text-sm sm:text-lg 2xl:text-xl text-zinc-600 dark:text-gray-400 leading-relaxed">
                         I’m <span className="text-zinc-900 dark:text-white font-medium">Israr Ahmad</span>,
-                        a frontend-focused web developer specializing in
+                        a{" "}
                         <span className="text-violet-500 font-medium">
-                            {" "}React.js, Next.js
+                            MERN Stack
                         </span>{" "}
-                        and{" "}
+                        developer with{" "}
                         <span className="text-violet-500 font-medium">
-                            Tailwind CSS
-                        </span>.
-                        I build fast, responsive and user-friendly interfaces that solve real business problems.
+                            Next.js
+                        </span>{" "}
+                        expertise. I build full-stack web applications — from scalable REST APIs
+                        with Node.js, Express & MongoDB to fast, responsive React/Next.js
+                        interfaces — that solve real business problems.
                     </p>
 
                     {/* Highlights */}
@@ -65,7 +67,7 @@ function AboutHero() {
                         </li>
                         <li className="flex items-center gap-3">
                             <span className="h-2 w-2 rounded-full bg-violet-500" />
-                            Team collaboration & leadership experience
+                            Full-stack development: React, Next.js, Node.js, Express & MongoDB
                         </li>
                         <li className="flex items-center gap-3">
                             <span className="h-2 w-2 rounded-full bg-violet-500" />

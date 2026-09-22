@@ -138,8 +138,10 @@ export default function ContactSection() {
                                     <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         LinkedIn
                                     </p>
-                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
-                                        linkedin.com/in/israr-ahmad-tech-30953b33a/
+                                    <p className="text-md 2xl:text-xl text-blue-500 dark:text-blue-300/70">
+                                        <a href="https://linkedin.com/in/israrahmadtech" target="_blank">
+                                        linkedin.com/in/israrahmadtech
+                                        </a>
                                     </p>
                                 </div>
                             </div>

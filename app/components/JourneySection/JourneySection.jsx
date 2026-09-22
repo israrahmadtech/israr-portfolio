@@ -2,44 +2,37 @@ import React from "react";
 import JourneyGsapAnimations from "./JourneyGsapAnimations";
 
 export function JourneySection() {
-    const data = [
-        {
-            title: "2023",
-            content: "Started web development after matric. Learned HTML & CSS fundamentals and built small responsive projects."
-        },
-        {
-            title: "2023",
-            content: "Explored JavaScript basics but faced difficulty understanding core concepts at that stage."
-        },
-        {
-            title: "2024",
-            content: "Restarted JavaScript with a better approach. Covered core + advanced concepts with hands-on projects."
-        },
-        {
-            title: "2024",
-            content: "Started learning React.js but paused due to difficulty in understanding deeper concepts."
-        },
-        {
-            title: "2024",
-            content: "Joined SMIT Peshawar and started professional Full Stack Web Development under Sir Muhammad Osama."
-        },
-        {
-            title: "2025",
-            content: "Mastered JavaScript, React.js, Git, GitHub, TypeScript and built multiple real-world projects."
-        },
-        {
-            title: "2025",
-            content: "Learned Tailwind CSS, Supabase, Next.js and worked on advanced full-stack applications."
-        },
-        {
-            title: "2026",
-            content: "Started working as a Frontend Developer at Apptex Software Solutions."
-        },
-    ];
+  const data = [
+    {
+      title: "2023",
+      content:
+        "Started web development journey after matric. Built solid fundamentals in HTML5, CSS3, and core JavaScript logic.",
+    },
+    {
+      title: "2024",
+      content:
+        "Enrolled in SMIT Peshawar (Saylani Mass IT Training) for the 17-Month Web & Mobile App Development Course under Sir Muhammad Osama.",
+    },
+    {
+      title: "2025",
+      content:
+        "Mastered JavaScript (ES6+), TypeScript, React.js, Next.js, Tailwind CSS, Redux Toolkit, and Supabase through real-world applications.",
+    },
+    {
+      title: "2026",
+      content:
+        "Graduated from SMIT Peshawar as a Certified Web Developer after completing the 17-Month intensive training program.",
+    },
+    {
+      title: "2026",
+      content:
+        "Senior Frontend Developer at Apptex Software Solutions (Peshawar, Pakistan). Delivering production SaaS web applications, admin dashboards (CetCars, Penitans, Local Caregiver), GSAP scroll animations, and Supabase integrations.",
+    },
+  ];
 
-    return (
-        <div className="relative w-full">
-            <JourneyGsapAnimations data={data} />
-        </div>
-    );
+  return (
+    <div className="relative w-full">
+      <JourneyGsapAnimations data={data} />
+    </div>
+  );
 }

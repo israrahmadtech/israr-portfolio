@@ -29,72 +29,72 @@ export const portfolioProfile = {
   name: "Israr Ahmad",
   brand: "Israr Ahmad Tech",
   role: "MERN Stack + Next.js Developer",
-  company: "Frontend Developer at Apptex Software Solutions",
+  company: "Senior Frontend Developer at Apptex Software Solutions",
   heroDescription:
-    "I build fast, conversion-focused products using React, Next.js, TypeScript and Tailwind CSS, backed by scalable backend systems with Node.js, Express, MongoDB and Redis. My work spans admin systems, API design, realtime features and production-ready full stack architecture.",
+    "Full Stack Developer (MERN + Next.js) with strong, hands-on frontend expertise and growing backend proficiency. Certified Web Developer (SMIT Peshawar). Currently a Senior Frontend Developer building production-grade React/Next.js applications, with a focus on clean, minimal, and maintainable code.",
   aboutDescription:
-    "I am currently working as a Frontend Developer at Apptex Software Solutions while actively leveling up backend depth to become a stronger, higher-value MERN stack engineer. My focus is practical product work: scalable UI, maintainable code, clean integrations, and dashboards that solve real business flows.",
+    "I am currently working as a Senior Frontend Developer at Apptex Software Solutions and holding a Web Development Certificate from SMIT Peshawar. I specialize in building production-grade SaaS web applications, admin dashboards, and high-performance React/Next.js systems with clean, scalable architecture.",
   footerDescription:
-    "Full stack web developer focused on modern interfaces, admin dashboards, Supabase workflows, and scalable Next.js applications.",
+    "Full-stack MERN developer focused on modern interfaces, admin dashboards, RESTful APIs, and scalable Next.js applications.",
   adminDescription:
     "Manage portfolio content, track inbound leads, and monitor project data powered by Supabase.",
 };
 
 export const typingRoles = [
-  "Next.js Engineer",
+  "Senior Frontend Developer",
+  "Next.js & React Engineer",
   "MERN Stack Developer",
   "Admin Dashboard Builder",
-  "Frontend Specialist",
   "Product-Focused Developer",
 ];
 
 export const socialLinks = {
-  linkedin: "https://linkedin.com/in/israr-ahmad-tech-30953b33a/",
+  linkedin: "https://linkedin.com/in/israrahmadtech",
   github: "https://github.com/israrahmadtech",
-  whatsapp: "https://wa.me/+923558335803",
+  whatsapp: "https://wa.me/+923218572002",
   email: "mailto:israrahmadtech@gmail.com",
 };
 
 export const aboutHighlights = [
   {
-    title: "Production Frontend Delivery",
+    title: "Senior Frontend Developer at Apptex Software Solutions",
     description:
-      "Experienced in shipping responsive, maintainable interfaces with React, Next.js, Tailwind CSS, and modern component patterns.",
+      "Delivered production frontend across client engagements including SaaS web apps, admin dashboards, agency marketing websites, and internal admin panels using React.js, Next.js, and TypeScript.",
   },
   {
-    title: "Current Industry Experience",
+    title: "Certified Web Developer (SMIT Peshawar)",
     description:
-      "Working as a Frontend Developer at Apptex Software Solutions with real project, team, and delivery exposure.",
+      "Successfully completed the intensive 17-month Web and Mobile App Development Program at Saylani Mass IT Training (SMIT Peshawar).",
   },
   {
-    title: "Full Stack Upgrade Path",
+    title: "SaaS & Marketplace Delivery",
     description:
-      "Expanding from frontend strength into Node.js, Express.js, MongoDB, Redis, and scalable backend architecture.",
+      "Built full-scale platforms such as CetCars (Car Rental SaaS with multi-module admin panel & PDF generation), Penitans (Spiritual & Wellness Platform), and Local Caregiver (Caregiver Marketplace UI Redesign).",
   },
   {
-    title: "Admin System Thinking",
+    title: "Interactive UI & GSAP Animations",
     description:
-      "Comfortable building dashboards, CRUD flows, auth-protected panels, and structured content management experiences.",
+      "Experienced in crafting high-performance UI with GSAP animations, scroll-triggered sections, Tailwind CSS, and layered animation components.",
   },
   {
-    title: "Modern Integrations",
+    title: "Supabase & Database Integrations",
     description:
-      "Hands-on with Supabase, Firebase, REST APIs, realtime updates, Cloudinary, and deployment workflows.",
+      "Integrated Supabase-backed features including booking systems, cascading deletions across tables and storage buckets, RLS access control, and admin management flows.",
   },
   {
-    title: "Team Collaboration",
+    title: "Full Stack Growth Path",
     description:
-      "Strong focus on readable code, modular structure, Git workflows, and practical communication inside product teams.",
+      "Expanding frontend strength into Node.js, Express.js, MongoDB, Mongoose, JWT, Redis, and Socket.IO for complete MERN stack architecture.",
   },
   {
-    title: "UI Quality",
+    title: "AI-Assisted Workflow (Antigravity)",
     description:
-      "Focused on polished interfaces, sensible motion, accessible patterns, and clean responsive behavior across devices.",
+      "Following a research-driven workflow using AI-assisted tools (Antigravity) to accelerate development speed while maintaining top code quality.",
   },
   {
-    title: "Continuous Learning",
+    title: "Undergraduate Software Engineering",
     description:
-      "Learning style is project-based and deep-dive driven, with AI-assisted iteration backed by official docs when needed.",
+      "Pursuing BS Software Engineering at Virtual University of Pakistan, strengthening computer science fundamentals alongside industry work.",
   },
 ];
 
@@ -106,31 +106,31 @@ export const featureHighlights = [
     icon: <IconBrandReact />,
   },
   {
-    title: "Intentional UI Polish",
+    title: "Intentional UI & GSAP Polish",
     description:
-      "Layouts, interactions, and styling systems built to feel sharp, modern, and consistent across screens.",
+      "Layouts, scroll-triggered animations, and styling systems built with Tailwind CSS & GSAP to feel sharp and modern.",
     icon: <IconSparkles />,
   },
   {
     title: "Reusable Admin Architecture",
     description:
-      "CRUD screens, content forms, protected routes, and modular UI structures that scale with product needs.",
+      "Multi-module admin dashboards, CRUD screens, role-based access, and structured content management experiences.",
     icon: <IconLayersIntersect />,
   },
   {
     title: "API + Service Integrations",
     description:
-      "REST APIs, Supabase services, and third-party integrations connected with practical, maintainable logic.",
+      "REST APIs, Supabase services, Firebase, and third-party tools connected with practical, maintainable logic.",
     icon: <IconApi />,
   },
   {
     title: "Supabase Workflows",
     description:
-      "Database, storage, realtime subscriptions, and auth-aware application flows for dynamic products.",
+      "Database, storage, realtime subscriptions, cascading deletions, and auth-aware application flows.",
     icon: <IconDatabase />,
   },
   {
-    title: "Figma to Production UI",
+    title: "Design to Production UI",
     description:
       "Designs translated into responsive components with strong spacing, hierarchy, and implementation accuracy.",
     icon: <IconDeviceDesktopCode />,
@@ -144,7 +144,7 @@ export const featureHighlights = [
   {
     title: "End-to-End Ownership",
     description:
-      "From requirements to deployment, I focus on shipping work that is usable, maintainable, and ready for production.",
+      "From requirements to deployment, shipping production-grade applications for real clients and businesses.",
     icon: <IconRocket />,
   },
 ];
@@ -171,101 +171,99 @@ export const techStackItems = [
     icon: <IconBrandJavascript className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Tailwind CSS",
-    description: "Utility-first styling for consistent UI systems and fast implementation.",
+    title: "Tailwind CSS & Shadcn UI",
+    description: "Utility-first styling and component primitives for fast implementation.",
     icon: <IconBrandTailwind className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Shadcn UI",
-    description: "Composable UI primitives for dashboards, forms, and production-ready interfaces.",
-    icon: <IconLayoutDashboard className="h-6 w-6 text-violet-400" />,
+    title: "GSAP Animations",
+    description: "Interactive, high-performance scroll-triggered animations and UI layers.",
+    icon: <IconSparkles className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Node.js + Express",
-    description: "Backend foundations for APIs, auth flows, and full stack application logic.",
+    title: "Node.js + Express.js",
+    description: "Backend foundations for APIs, JWT auth flows, and full stack application logic.",
     icon: <IconBrandNodejs className="h-6 w-6 text-violet-400" />,
   },
   {
     title: "MongoDB + Mongoose",
-    description: "Document database workflows for scalable MERN applications.",
+    description: "Document database workflows and schema design for scalable MERN applications.",
     icon: <IconBrandMongodb className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Supabase + Firebase",
-    description: "Database, storage, auth, and realtime tooling for product delivery.",
+    title: "Supabase & Firebase",
+    description: "Database, storage buckets, auth, and realtime subscriptions for SaaS delivery.",
     icon: <IconBrandSupabase className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Redux Toolkit + TanStack Query",
-    description: "Predictable client state and structured server-state handling.",
+    title: "Zustand, TanStack Query, Custom Hooks",
+    description: "Predictable client state management and structured server-state handling.",
     icon: <IconBrandRedux className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Git + Vercel",
-    description: "Version control, collaboration, and deployment workflows for shipping fast.",
+    title: "Git, GitHub & Vercel",
+    description: "Version control, AI-assisted development (Antigravity), and deployment workflows.",
     icon: <IconBrandVercel className="h-6 w-6 text-violet-400" />,
   },
   {
-    title: "Socket.io + Realtime UX",
-    description: "Live updates and event-driven experiences for richer product behavior.",
-    icon: <IconSparkles className="h-6 w-6 text-violet-400" />,
+    title: "Redis & Socket.IO",
+    description: "In-memory caching and real-time event-driven experiences.",
+    icon: <IconServer className="h-6 w-6 text-violet-400" />,
   },
 ];
 
 export const skillsProgress = [
-  { name: "HTML5 + CSS3", level: 95 },
-  { name: "JavaScript", level: 90 },
-  { name: "React.js", level: 92 },
-  { name: "Next.js", level: 88 },
-  { name: "Tailwind CSS", level: 93 },
-  { name: "TypeScript", level: 82 },
-  { name: "Supabase", level: 86 },
-  { name: "Node.js + Express", level: 74, note: "Growing Fast" },
-  { name: "MongoDB + MERN", level: 72, note: "Current Focus" },
+  { name: "JavaScript & TypeScript", level: 92 },
+  { name: "React.js & Next.js", level: 95 },
+  { name: "Tailwind CSS & Shadcn UI", level: 95 },
+  { name: "GSAP Animations", level: 88 },
+  { name: "Supabase & Firebase", level: 90 },
+  { name: "Node.js & Express.js", level: 82 },
+  { name: "MongoDB & MERN Stack", level: 80 },
 ];
 
 export const skillCards = [
   {
-    title: "Figma to Clean UI",
+    title: "SaaS Web Applications",
     description:
-      "I convert designs into responsive, structured interfaces with strong hierarchy and reusable components.",
-    icon: <IconBrandFigma className="h-4 w-4 text-violet-500" />,
-  },
-  {
-    title: "Portfolio & Personal Branding Sites",
-    description:
-      "I build premium portfolio experiences that present skills, proof of work, and credibility clearly.",
+      "Building full-scale SaaS platforms from scratch with landing pages, multi-module admin dashboards, and payment flows.",
     icon: <IconCode className="h-4 w-4 text-violet-500" />,
   },
   {
-    title: "Business Websites",
+    title: "Admin Dashboard Architecture",
     description:
-      "Fast, practical websites focused on brand presentation, trust, and responsive usability.",
-    icon: <IconBrandNextjs className="h-4 w-4 text-violet-500" />,
-  },
-  {
-    title: "Admin Dashboards",
-    description:
-      "Protected panels with data summaries, CRUD actions, and maintainable UI systems for internal workflows.",
+      "Protected panels with data summaries, CRUD actions, role-based access, and PDF report generation.",
     icon: <IconLayoutDashboard className="h-4 w-4 text-violet-500" />,
   },
   {
-    title: "Modern Styling Systems",
+    title: "GSAP & Scroll Animations",
     description:
-      "Tailwind CSS, shadcn patterns, and scalable utility-first styling for polished product UI.",
+      "Creating interactive UI with scroll-triggered animations and smooth micro-interactions.",
+    icon: <IconSparkles className="h-4 w-4 text-violet-500" />,
+  },
+  {
+    title: "Supabase Backed Workflows",
+    description:
+      "Relational logic, cascading table/storage deletions, auth management, and real-time subscriptions.",
+    icon: <IconBrandSupabase className="h-4 w-4 text-violet-500" />,
+  },
+  {
+    title: "Production UI Polish",
+    description:
+      "Tailwind CSS v4, shadcn primitives, and responsive patterns crafted for clean maintenance.",
     icon: <IconBrandTailwind className="h-4 w-4 text-violet-500" />,
   },
   {
-    title: "Backend Progress with Intent",
+    title: "Backend Growth (MERN)",
     description:
-      "Actively strengthening Node.js, Express.js, MongoDB, Redis, JWT auth, and service-layer thinking.",
+      "Node.js, Express.js, MongoDB Atlas, Mongoose, JWT authentication, and API architecture.",
     icon: <IconServer className="h-4 w-4 text-violet-500" />,
   },
   {
-    title: "GitHub Collaboration",
+    title: "AI-Assisted Dev Workflow",
     description:
-      "Clean commits, branch workflows, readable structure, and team-friendly development habits.",
-    icon: <IconBrandGithub className="h-4 w-4 text-violet-500" />,
+      "Leveraging tools like Antigravity to speed up research-driven development without sacrificing code quality.",
+    icon: <IconBrandGit className="h-4 w-4 text-violet-500" />,
   },
 ];
 
@@ -273,25 +271,25 @@ export const processCards = [
   {
     title: "Understand Product Goals",
     description:
-      "I start by mapping user needs, business outcomes, and the exact problem the interface must solve.",
+      "Mapping user needs, business outcomes, and the exact problem the interface must solve.",
     icon: <IconChecklist className="h-7 w-7 text-violet-400" />,
   },
   {
     title: "Plan UI + Data Flow",
     description:
-      "I break the product into reusable components, pages, API touchpoints, and sensible state boundaries.",
+      "Breaking products into reusable components, pages, API touchpoints, and state boundaries.",
     icon: <IconLayoutDashboard className="h-7 w-7 text-violet-400" />,
   },
   {
     title: "Build with Real Integrations",
     description:
-      "I connect frontend and backend flows using Next.js, Supabase, REST APIs, and practical full stack patterns.",
+      "Connecting frontend and backend flows using Next.js, Supabase, REST APIs, and full stack patterns.",
     icon: <IconApi className="h-7 w-7 text-violet-400" />,
   },
   {
     title: "Optimize and Ship",
     description:
-      "I test, refine UX, fix edge cases, and deploy work that feels stable enough for real users and teams.",
+      "Refining UX, testing edge cases, and deploying stable work ready for production users and teams.",
     icon: <IconRocket className="h-7 w-7 text-violet-400" />,
   },
 ];
@@ -299,22 +297,22 @@ export const processCards = [
 export const adminStackHighlights = [
   {
     title: "Frontend",
-    value: "React, Next.js, Tailwind, TypeScript",
+    value: "React.js, Next.js, Tailwind CSS, TypeScript, GSAP",
     icon: <IconBrandReact className="h-5 w-5 text-violet-300" />,
   },
   {
-    title: "Backend Growth",
-    value: "Node.js, Express.js, JWT, Redis",
+    title: "Backend Experience",
+    value: "Node.js, Express.js, JWT, Redis, Socket.IO",
     icon: <IconServer className="h-5 w-5 text-violet-300" />,
   },
   {
     title: "Data Layer",
-    value: "Supabase, MongoDB, Firebase",
+    value: "Supabase, MongoDB Atlas, Firebase",
     icon: <IconDatabase className="h-5 w-5 text-violet-300" />,
   },
   {
     title: "Workflow",
-    value: "GitHub, Vercel, production delivery",
+    value: "Git, GitHub, Vercel, Antigravity AI",
     icon: <IconBrandGit className="h-5 w-5 text-violet-300" />,
   },
 ];

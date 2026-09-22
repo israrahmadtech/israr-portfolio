@@ -7,7 +7,6 @@ import ProjectSection from "../components/ProjectSection/ProjectSection"
 import { TechStackSectionV2 } from "../components/TechStackSection/TechStackSectionV2"
 import { TestimonialSection } from "../components/TestimonialSection/TestimonialSection"
 
-
 function Home() {
   return (
     <div>

@@ -90,7 +90,7 @@ export default function NewsletterSection() {
                                 className="p-3 rounded-lg bg-gradient-to-br from-green-400 to-green-600 text-white hover:scale-110 transition-transform">
                                 <FaWhatsapp size={20} />
                             </a>
-                            <a href="linkedin.com/in/israr-ahmad-tech-30953b33a/" target="_blank" rel="noreferrer"
+                            <a href="https://linkedin.com/in/israrahmadtech" target="_blank" rel="noreferrer"
                                 className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 text-white hover:scale-110 transition-transform">
                                 <FaLinkedin size={20} />
                             </a>

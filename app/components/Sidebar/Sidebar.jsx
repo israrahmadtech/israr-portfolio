@@ -19,7 +19,7 @@ export default function Sidebar() {
         { name: 'Projects', path: '/projects', icon: <IconRocket className="w-5 h-5" /> },
         { name: 'Contact', path: '/contact', icon: <IconPhoneCall className="w-5 h-5" /> },
         { name: 'Highlights', path: '/highlights', icon: <IconFileText className="w-5 h-5" /> },
-        { name: 'My Resume', path: '/resume', icon: <IconFileText className="w-5 h-5" /> },
+        { name: 'Docs', path: '/resume', icon: <IconFileText className="w-5 h-5" /> },
     ]
 
     const socialMedia = [

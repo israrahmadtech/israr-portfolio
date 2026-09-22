@@ -27,7 +27,10 @@ async function Projects() {
         </span>
       </h2>
       <p className="text-center max-w-2xl mx-auto text-violet-500 dark:text-violet-300 2xl:text-lg">
-        A showcase of my personal and collaborative projects built with modern web technologies like React.js, Next.js, Tailwind CSS, and more. Each project highlights clean UI, smooth interactions, and practical real-world implementations.
+        A showcase of my personal and collaborative projects built with the MERN
+        stack and Next.js — React.js, Node.js, Express, MongoDB, and Tailwind CSS.
+        Each project highlights clean UI, robust APIs, and practical real-world
+        implementations.
       </p>
 
       {/* TOP PROJECTS */}
