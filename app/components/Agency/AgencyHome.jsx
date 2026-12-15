@@ -19,12 +19,21 @@ import {
 import { socialLinks } from "../../data/portfolio";
 
 /*
-  Pinned scrollytelling stage homepage.
-  GSAP ScrollTrigger + CSS 3D + 2D canvas only - no Three.js / WebGL.
+  Pinned scrollytelling stage homepage - v4 continuous-motion pass.
+  GSAP ScrollTrigger + CSS 3D + 2D canvas only, no Three.js / WebGL.
   Lenis provides inertia scrolling, synced to ScrollTrigger.
-  Initial hidden states are set by GSAP, never CSS, so content stays
-  readable without JS; prefers-reduced-motion disables the stage show.
+
+  Dead-scroll rule (the v4 fix): every pinned timeline is short,
+  has NO holds or empty padding, and every tween overlaps its
+  neighbours so something visibly moves on every scroll increment.
+  No stage ever ends blank: each stage's final frame is a complete
+  composition that scrolls away naturally into the next stage.
+  Initial hidden states are set by GSAP, never CSS, so content
+  stays readable without JS; prefers-reduced-motion disables the
+  stage show.
 */
+
+const SCRUB = 0.7;
 
 const ringCards = [
   { index: "01", category: "Live Product - SaaS", title: "CetCars", meta: "Car rental platform, Admin + Super Admin, contract PDFs", href: "https://cetcars.com", domain: "cetcars.com", glow: "from-[#8e51ff] via-[#5e0ec0] to-[#1a112a]" },
@@ -77,16 +86,32 @@ const personCards = [
 ];
 
 const practices = [
-  { index: "01", title: "Frontend", text: "React and Next.js interfaces that feel fast, look sharp and hold up in production.", tags: "React - Next.js - TypeScript - Tailwind" },
-  { index: "02", title: "Motion", text: "Scroll-based GSAP storytelling and micro-interactions - presentation that sells, without lag.", tags: "GSAP - ScrollTrigger - Lenis - Canvas" },
-  { index: "03", title: "Full Stack", text: "Complete product flows with Node, Express and MongoDB - auth, APIs, real-time features.", tags: "Node - Express - MongoDB - Socket.IO" },
+  {
+    index: "01",
+    title: "Frontend",
+    text: "React and Next.js interfaces that feel fast, look sharp and hold up in production.",
+    tags: "React - Next.js - TypeScript - Tailwind",
+    chips: ["React", "Next.js", "TypeScript", "Tailwind"],
+  },
+  {
+    index: "02",
+    title: "Motion",
+    text: "Scroll-based GSAP storytelling and micro-interactions - presentation that sells, without lag.",
+    tags: "GSAP - ScrollTrigger - Lenis - Canvas",
+    chips: ["GSAP", "ScrollTrigger", "Lenis", "Canvas"],
+  },
+  {
+    index: "03",
+    title: "Full Stack",
+    text: "Complete product flows with Node, Express and MongoDB - auth, APIs, real-time features.",
+    tags: "Node - Express - MongoDB - Socket.IO",
+    chips: ["Node.js", "Express", "MongoDB", "JWT"],
+  },
 ];
-
-const satellites = ["React", "Next.js", "TypeScript", "GSAP", "Node.js", "MongoDB"];
 
 function MonoLabel({ children, className = "" }) {
   return (
-    <p className={`font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-[#b388ff] ${className}`}>
+    <p className={`font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-[#c9a7ff] ${className}`}>
       {children}
     </p>
   );
@@ -114,7 +139,7 @@ export default function AgencyHome() {
     const trigger = practiceTriggerRef.current;
     if (!trigger) return;
     const pos = trigger.start + ((i + 0.5) / 3) * (trigger.end - trigger.start);
-    if (lenisRef.current) lenisRef.current.scrollTo(pos, { duration: 1.4 });
+    if (lenisRef.current) lenisRef.current.scrollTo(pos, { duration: 1.2 });
     else window.scrollTo({ top: pos, behavior: "smooth" });
   };
 
@@ -125,7 +150,7 @@ export default function AgencyHome() {
   };
 
   const backToTop = () => {
-    if (lenisRef.current) lenisRef.current.scrollTo(0, { duration: 1.6 });
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { duration: 1.4 });
     else window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -146,7 +171,7 @@ export default function AgencyHome() {
 
     /* ---------- Lenis inertia scrolling, synced to ScrollTrigger ---------- */
     if (window.matchMedia("(pointer: fine)").matches) {
-      const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
+      const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
       lenisRef.current = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const raf = (time) => lenis.raf(time * 1000);
@@ -159,7 +184,7 @@ export default function AgencyHome() {
         const target = id && document.getElementById(id);
         if (target) {
           e.preventDefault();
-          lenis.scrollTo(target, { duration: 1.6 });
+          lenis.scrollTo(target, { duration: 1.4 });
         }
       };
       document.addEventListener("click", anchorClick);
@@ -174,25 +199,26 @@ export default function AgencyHome() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      /* ---------- persistent frame: progress + stage counter ---------- */
+      /* ---------- progress bar: function-based end so pin spacers
+         are always counted, never races ahead of the content ---------- */
       gsap.fromTo(
         "[data-progress]",
         { scaleX: 0 },
-        { scaleX: 1, ease: "none", scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.3 } }
-      );
-      const stageCounter = q("[data-stage-counter]");
-      qa("[data-stage]").forEach((section) => {
-        ScrollTrigger.create({
-          trigger: section,
-          start: "top 55%",
-          end: "bottom 55%",
-          onToggle: (self) => {
-            if (self.isActive && stageCounter) stageCounter.textContent = section.dataset.stage;
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            start: 0,
+            end: () => ScrollTrigger.maxScroll(window),
+            scrub: 0.2,
+            invalidateOnRefresh: true,
           },
-        });
-      });
+        }
+      );
 
-      /* ---------- short preloader, curtain reveal into hero ---------- */
+      /* ---------- short preloader. Hero initial states are SET
+         immediately (below) so the curtain never reveals sliced
+         mid-animation text; intro starts as the curtain lifts. --- */
       let introDelay = 0;
       if (preloader) {
         let seen = false;
@@ -205,13 +231,13 @@ export default function AgencyHome() {
         if (seen) {
           gsap.set(preloader, { display: "none" });
         } else {
-          introDelay = 1.05;
+          introDelay = 0.95;
           const counterEl = preloader.querySelector("[data-preloader-count]");
           const barEl = preloader.querySelector("[data-preloader-bar]");
           const state = { value: 0 };
           gsap.to(state, {
             value: 100,
-            duration: 0.95,
+            duration: 0.8,
             ease: "power2.inOut",
             onUpdate: () => {
               if (counterEl) counterEl.textContent = String(Math.round(state.value)).padStart(3, "0");
@@ -220,9 +246,9 @@ export default function AgencyHome() {
           });
           gsap.to(preloader, {
             yPercent: -100,
-            duration: 0.6,
+            duration: 0.55,
             ease: "power4.inOut",
-            delay: 1.0,
+            delay: 0.85,
             onComplete: () => gsap.set(preloader, { display: "none" }),
           });
           preloader.addEventListener("click", () => {
@@ -237,7 +263,7 @@ export default function AgencyHome() {
         }
       }
 
-      /* ---------- HERO STAGE: 3D ring, pinned, camera dolly ---------- */
+      /* ---------- HERO STAGE: 3D ring, pinned, gentle dolly ---------- */
       const ringState = ringStateRef.current;
       const heroCounter = q("[data-hero-counter]");
       const heroTitle = q("[data-hero-card-title]");
@@ -252,7 +278,7 @@ export default function AgencyHome() {
         if (heroCounter) heroCounter.textContent = `${card.index} / 08`;
         if (heroTitle) heroTitle.textContent = card.title;
         if (heroCategory) heroCategory.textContent = card.category;
-        gsap.fromTo([heroTitle, heroCategory], { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out", overwrite: true });
+        gsap.fromTo([heroTitle, heroCategory], { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out", overwrite: true });
       };
       const applyRing = () => {
         gsap.set("[data-ring]", { rotationY: ringState.scroll + ringState.extra });
@@ -261,27 +287,31 @@ export default function AgencyHome() {
       ringApplyRef.current = applyRing;
       applyRing();
 
+      gsap.set("[data-hero-line]", { yPercent: 115 });
+      gsap.set("[data-hero-fade]", { y: 24, autoAlpha: 0 });
+      gsap.set("[data-ring-scene]", { autoAlpha: 0, scale: 0.9 });
       gsap.timeline({ defaults: { ease: "power4.out" }, delay: introDelay })
-        .from("[data-hero-line]", { yPercent: 115, duration: 1.1, stagger: 0.12 }, 0)
-        .from("[data-hero-fade]", { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 0.45)
-        .from("[data-ring-scene]", { autoAlpha: 0, scale: 0.86, duration: 1.3, ease: "power3.out" }, 0.25);
+        .to("[data-hero-line]", { yPercent: 0, duration: 1, stagger: 0.1 }, 0)
+        .to("[data-hero-fade]", { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.08 }, 0.35)
+        .to("[data-ring-scene]", { autoAlpha: 1, scale: 1, duration: 1.1, ease: "power3.out" }, 0.2);
 
-      const heroTl = gsap.timeline({
+      /* Pin budget +=140%. Ring rotates the WHOLE timeline, camera
+         dollies gently in the second half, UI stays until the last
+         stretch. Final frame still shows the ring - no blank exit. */
+      gsap.timeline({
         scrollTrigger: {
           trigger: "[data-hero]",
           start: "top top",
-          end: "+=220%",
+          end: "+=140%",
           pin: true,
-          scrub: 1,
+          scrub: SCRUB,
           anticipatePin: 1,
         },
-      });
-      heroTl
-        .to(ringState, { scroll: -315, ease: "none", duration: 1, onUpdate: applyRing }, 0)
-        .to("[data-hero-bgtype]", { scale: 1.3, autoAlpha: 0.2, ease: "none", duration: 1 }, 0)
-        .to("[data-hero-camera]", { scale: 2.1, ease: "power1.in", duration: 0.5 }, 0.5)
-        .to("[data-hero-ui]", { autoAlpha: 0, y: -50, ease: "none", duration: 0.22 }, 0.58)
-        .to("[data-ring-scene]", { autoAlpha: 0, ease: "none", duration: 0.16 }, 0.84);
+      })
+        .to(ringState, { scroll: -270, ease: "none", duration: 1, onUpdate: applyRing }, 0)
+        .fromTo("[data-hero-bgtype]", { xPercent: 3, autoAlpha: 1 }, { xPercent: -3, autoAlpha: 0.55, ease: "none", duration: 1 }, 0)
+        .to("[data-hero-camera]", { scale: 1.45, ease: "power1.inOut", duration: 0.55 }, 0.45)
+        .to("[data-hero-ui]", { y: -36, autoAlpha: 0.25, ease: "none", duration: 0.25 }, 0.75);
 
       /* ---------- PARTICLE TEXT: BEHIND THE CODE ---------- */
       const canvas = q("[data-particle-canvas]");
@@ -303,29 +333,28 @@ export default function AgencyHome() {
           canvas.width = cw * dpr;
           canvas.height = ch * dpr;
           ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-          /* sample the words offscreen */
           const off = document.createElement("canvas");
-          off.width = 1000;
-          off.height = 420;
+          off.width = 1100;
+          off.height = 460;
           const octx = off.getContext("2d");
           octx.fillStyle = "#fff";
           octx.textAlign = "center";
-          octx.font = "900 168px Arial, sans-serif";
-          octx.fillText("BEHIND", 500, 168);
-          octx.fillText("THE CODE", 500, 352);
+          octx.font = "900 190px Arial, sans-serif";
+          octx.fillText("BEHIND", 550, 185);
+          octx.fillText("THE CODE", 550, 395);
           const data = octx.getImageData(0, 0, off.width, off.height).data;
           const points = [];
-          const step = 7;
+          const step = 5;
           for (let y = 0; y < off.height; y += step) {
             for (let x = 0; x < off.width; x += step) {
               if (data[(y * off.width + x) * 4 + 3] > 128) points.push([x, y]);
             }
           }
-          const cap = window.innerWidth < 768 ? 380 : 900;
+          const cap = window.innerWidth < 768 ? 700 : 1800;
           const stride = Math.max(1, Math.ceil(points.length / cap));
-          const scale = Math.min((cw * 0.88) / off.width, (ch * 0.62) / off.height);
+          const scale = Math.min((cw * 0.9) / off.width, (ch * 0.66) / off.height);
           const ox = (cw - off.width * scale) / 2;
-          const oy = (ch - off.height * scale) / 2;
+          const oy = (ch - off.height * scale) / 2 - ch * 0.03;
           particles = [];
           for (let i = 0; i < points.length; i += stride) {
             const [px, py] = points[i];
@@ -336,22 +365,24 @@ export default function AgencyHome() {
               sy: Math.random() * ch,
               ex: Math.random() * cw,
               ey: Math.random() * ch,
-              r: 1.1 + Math.random() * 1.7,
-              color: Math.random() > 0.35 ? "rgba(179,136,255," : "rgba(255,255,255,",
+              r: 1.4 + Math.random() * 1.5,
+              color: Math.random() > 0.3 ? "rgba(201,167,255," : "rgba(255,255,255,",
             });
           }
         };
         const drawParticles = () => {
           const p = progress.p;
-          const coalesce = smooth(0.02, 0.45, p);
-          const scatter = smooth(0.66, 0.98, p);
+          /* coalesce across most of the stage, scatter overlaps the
+             solid heading crossfade - movement at every increment */
+          const coalesce = smooth(0, 0.68, p);
+          const scatter = smooth(0.68, 1, p);
           ctx2d.clearRect(0, 0, cw, ch);
           for (const pt of particles) {
             let x = pt.sx + (pt.tx - pt.sx) * coalesce;
             let y = pt.sy + (pt.ty - pt.sy) * coalesce;
             x += (pt.ex - x) * scatter;
             y += (pt.ey - y) * scatter;
-            const alpha = (0.25 + coalesce * 0.75) * (1 - scatter * 0.9);
+            const alpha = (0.5 + coalesce * 0.5) * (1 - scatter * 0.85);
             ctx2d.fillStyle = `${pt.color}${alpha.toFixed(3)})`;
             ctx2d.beginPath();
             ctx2d.arc(x, y, pt.r, 0, Math.PI * 2);
@@ -371,74 +402,70 @@ export default function AgencyHome() {
         window.addEventListener("resize", onResize);
         cleanups.push(() => window.removeEventListener("resize", onResize));
 
-        gsap.set("[data-particle-heading]", { autoAlpha: 0, scale: 0.94 });
+        gsap.set("[data-particle-heading]", { autoAlpha: 0, scale: 0.96 });
         gsap.timeline({
           scrollTrigger: {
             trigger: "[data-particle-stage]",
             start: "top top",
-            end: "+=170%",
+            end: "+=105%",
             pin: true,
-            scrub: 1,
+            scrub: SCRUB,
             anticipatePin: 1,
           },
         })
           .to(progress, { p: 1, ease: "none", duration: 1, onUpdate: drawParticles }, 0)
-          .to("[data-particle-heading]", { autoAlpha: 1, scale: 1, ease: "none", duration: 0.18 }, 0.68)
-          .to(canvas, { autoAlpha: 0, ease: "none", duration: 0.14 }, 0.86);
+          .fromTo("[data-particle-glow]", { xPercent: -18 }, { xPercent: 18, ease: "none", duration: 1 }, 0)
+          .to("[data-particle-heading]", { autoAlpha: 1, scale: 1, ease: "none", duration: 0.3 }, 0.62)
+          .to(canvas, { autoAlpha: 0.25, ease: "none", duration: 0.32 }, 0.68);
       }
 
-      /* ---------- PURPLE WIPE: colour is the transition ---------- */
+      /* ---------- PERSON STAGE with integrated purple wipe ----------
+         One pin instead of two: the wipe panel covers the stage at
+         entry and clips away while the portrait is already
+         revealing underneath. No separate wipe viewport. */
       gsap.timeline({
-        scrollTrigger: {
-          trigger: "[data-wipe]",
-          start: "top top",
-          end: "+=110%",
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-        },
-      })
-        .fromTo("[data-wipe-panel]", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 0.42 }, 0)
-        .fromTo("[data-wipe-title]", { xPercent: 8, autoAlpha: 0.15 }, { xPercent: 0, autoAlpha: 1, ease: "none", duration: 0.42 }, 0)
-        .to("[data-wipe-light]", { autoAlpha: 1, ease: "none", duration: 0.25 }, 0.5)
-        .to("[data-wipe-title]", { yPercent: -35, autoAlpha: 0, ease: "none", duration: 0.22 }, 0.68)
-        .to("[data-wipe-panel]", { clipPath: "inset(0% 0% 100% 0%)", ease: "none", duration: 0.3 }, 0.7);
-
-      /* ---------- PERSON STAGE: portrait + card fan ---------- */
-      const personTl = gsap.timeline({
         scrollTrigger: {
           trigger: "[data-person]",
           start: "top top",
-          end: "+=190%",
+          end: "+=150%",
           pin: true,
-          scrub: 1,
+          scrub: SCRUB,
           anticipatePin: 1,
         },
-      });
-      personTl
-        .fromTo("[data-person-portrait]", { clipPath: "inset(100% 0% 0% 0% round 999px 999px 28px 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)", ease: "none", duration: 0.35 }, 0)
-        .fromTo("[data-person-img]", { scale: 1.35 }, { scale: 1.05, ease: "none", duration: 0.5 }, 0)
-        .fromTo("[data-person-name]", { xPercent: 4, autoAlpha: 0.25 }, { xPercent: -4, autoAlpha: 1, ease: "none", duration: 0.6 }, 0)
+      })
+        .fromTo("[data-wipe-panel]", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", ease: "none", duration: 0.3 }, 0)
+        .fromTo("[data-wipe-title]", { yPercent: 0, autoAlpha: 1 }, { yPercent: -45, autoAlpha: 0, ease: "none", duration: 0.3 }, 0)
+        .fromTo("[data-person-portrait]", { clipPath: "inset(88% 0% 0% 0% round 999px 999px 28px 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)", ease: "none", duration: 0.42 }, 0.08)
+        .fromTo("[data-person-img]", { scale: 1.18 }, { scale: 1, ease: "none", duration: 0.6 }, 0.08)
+        .fromTo("[data-person-copy]", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: "none", duration: 0.35 }, 0.3)
         .fromTo(
           "[data-person-card]",
-          { rotationY: (i) => (i === 1 ? 70 : i === 0 ? 58 : -58), y: 160, autoAlpha: 0.2, transformPerspective: 1200 },
-          { rotationY: 0, y: (i) => (i === 1 ? 0 : 40), rotationZ: (i) => (i === 0 ? -2 : i === 2 ? 2 : 0), autoAlpha: 1, ease: "none", stagger: 0.08, duration: 0.35 },
-          0.42
+          { rotationY: (i) => (i === 1 ? 62 : i === 0 ? 52 : -52), y: 90, autoAlpha: 0, transformPerspective: 1200 },
+          { rotationY: 0, y: (i) => (i === 1 ? 0 : 22), rotationZ: (i) => (i === 0 ? -2 : i === 2 ? 2 : 0), autoAlpha: 1, ease: "none", stagger: 0.06, duration: 0.36 },
+          0.5
         )
-        .to("[data-person-card]", { y: (i) => (i === 1 ? -26 : 6), rotationZ: (i) => (i === 0 ? -4 : i === 2 ? 4 : 0), ease: "none", duration: 0.23 }, 0.77);
+        .to("[data-person-card]", { y: (i) => (i === 1 ? -14 : 8), rotationZ: (i) => (i === 0 ? -3.5 : i === 2 ? 3.5 : 0), ease: "none", duration: 0.2 }, 0.8)
+        .fromTo("[data-person-glow]", { xPercent: 14 }, { xPercent: -14, ease: "none", duration: 1 }, 0);
 
       /* ---------- PRACTICE / ORBIT STAGE ---------- */
       const practicePanels = qa("[data-practice-panel]");
       const practiceTabs = qa("[data-practice-tab]");
-      gsap.set(practicePanels.slice(1), { autoAlpha: 0, y: 40 });
+      const chipSets = qa("[data-orbit-set]");
+      gsap.set(practicePanels.slice(1), { autoAlpha: 0, y: 36, scale: 0.97 });
+      gsap.set(chipSets.slice(1), { autoAlpha: 0, scale: 0.7 });
+      /* chips counter-rotate by their own base angle plus the orbit
+         rotation, so chip text is upright at every scroll position */
+      qa("[data-orbit-chip-inner]").forEach((chip) => {
+        gsap.set(chip, { rotation: -Number(chip.dataset.angle || 0) });
+      });
       let practiceIndex = -1;
       const practiceTl = gsap.timeline({
         scrollTrigger: {
           trigger: "[data-practice]",
           start: "top top",
-          end: "+=190%",
+          end: "+=135%",
           pin: true,
-          scrub: 1,
+          scrub: SCRUB,
           anticipatePin: 1,
           onUpdate: (self) => {
             const idx = Math.min(2, Math.floor(self.progress * 3));
@@ -450,90 +477,109 @@ export default function AgencyHome() {
       });
       practiceTriggerRef.current = practiceTl.scrollTrigger;
       practiceTl
-        .to("[data-orbit]", { rotation: 140, ease: "none", duration: 1 }, 0)
-        .to("[data-orbit-chip-inner]", { rotation: -140, ease: "none", duration: 1 }, 0)
-        .to(practicePanels[0], { autoAlpha: 0, y: -40, ease: "none", duration: 0.12 }, 0.28)
-        .to(practicePanels[1], { autoAlpha: 1, y: 0, ease: "none", duration: 0.12 }, 0.32)
-        .to(practicePanels[1], { autoAlpha: 0, y: -40, ease: "none", duration: 0.12 }, 0.61)
-        .to(practicePanels[2], { autoAlpha: 1, y: 0, ease: "none", duration: 0.12 }, 0.65);
+        .to("[data-orbit]", { rotation: 240, ease: "none", duration: 1 }, 0)
+        .to("[data-orbit-chip-inner]", { rotation: "-=240", ease: "none", duration: 1 }, 0)
+        .fromTo("[data-practice-glow]", { xPercent: -16 }, { xPercent: 16, ease: "none", duration: 1 }, 0)
+        .to(practicePanels[0], { autoAlpha: 0, y: -36, scale: 0.97, ease: "none", duration: 0.14 }, 0.26)
+        .to(chipSets[0], { autoAlpha: 0, scale: 0.7, ease: "none", duration: 0.14 }, 0.26)
+        .to(practicePanels[1], { autoAlpha: 1, y: 0, scale: 1, ease: "none", duration: 0.14 }, 0.3)
+        .to(chipSets[1], { autoAlpha: 1, scale: 1, ease: "none", duration: 0.14 }, 0.3)
+        .to(practicePanels[1], { autoAlpha: 0, y: -36, scale: 0.97, ease: "none", duration: 0.14 }, 0.6)
+        .to(chipSets[1], { autoAlpha: 0, scale: 0.7, ease: "none", duration: 0.14 }, 0.6)
+        .to(practicePanels[2], { autoAlpha: 1, y: 0, scale: 1, ease: "none", duration: 0.14 }, 0.64)
+        .to(chipSets[2], { autoAlpha: 1, scale: 1, ease: "none", duration: 0.14 }, 0.64)
+        .to(practicePanels[2], { scale: 1.03, ease: "none", duration: 0.22 }, 0.78);
 
-      /* ---------- SELECTED WORK CORRIDOR (desktop) ---------- */
+      /* ---------- SELECTED WORK CORRIDOR (desktop) ----------
+         Rebuilt timing: only the 3 project cards, no detail cards.
+         Camera travel ends exactly at the last card. Each card's
+         opacity / side offset / clickability is computed from its
+         live distance to the camera, so the counter, the visible
+         centred card and the clickable VISIT link always agree,
+         and the final frame is Local Caregiver centred + readable. */
       mm.add("(min-width: 1024px)", () => {
         const corridorCards = qa("[data-corridor-card]");
-        const depths = [0, -750, -1500, -2250, -3000];
-        const offsets = [-16, 20, -18, 22, 0];
-        corridorCards.forEach((card, i) => {
-          gsap.set(card, { z: depths[i], xPercent: -50 + offsets[i], yPercent: -50, transformPerspective: 1100 });
-        });
-        gsap.set("[data-corridor-heading]", { z: -1600, transformPerspective: 1100 });
+        const depths = [0, -950, -1900];
+        const sideOffsets = [-14, 14, 0];
         const workCounter = q("[data-work-counter]");
         const workTitle = q("[data-work-title]");
         const workCategory = q("[data-work-category]");
+        const camera = { z: 0 };
         let workIndex = -1;
-        const corridorTl = gsap.timeline({
+        const renderCorridor = () => {
+          corridorCards.forEach((card, i) => {
+            const dist = camera.z + depths[i]; // 0 when centred
+            const closeness = gsap.utils.clamp(0, 1, 1 - Math.abs(dist) / 950);
+            const passed = dist > 0;
+            gsap.set(card, {
+              z: depths[i],
+              xPercent: -50 + sideOffsets[i] * (passed ? Math.min(1, dist / 500) : 0),
+              yPercent: -50,
+              autoAlpha: dist > 620 ? 0 : 0.18 + closeness * 0.82,
+              transformPerspective: 1100,
+            });
+            card.style.pointerEvents = Math.abs(dist) < 300 ? "auto" : "none";
+            card.style.zIndex = String(10 + Math.round(closeness * 10));
+          });
+          const idx = gsap.utils.clamp(0, 2, Math.round(camera.z / 950));
+          if (idx !== workIndex) {
+            workIndex = idx;
+            const project = projects[idx];
+            if (workCounter) workCounter.textContent = `${project.index} / 03`;
+            if (workTitle) workTitle.textContent = project.title;
+            if (workCategory) workCategory.textContent = project.kind;
+            gsap.fromTo([workTitle, workCategory], { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out", overwrite: true });
+          }
+        };
+        renderCorridor();
+        gsap.timeline({
           scrollTrigger: {
             trigger: "[data-corridor]",
             start: "top top",
-            end: "+=320%",
+            end: "+=185%",
             pin: true,
-            scrub: 1,
+            scrub: SCRUB,
             anticipatePin: 1,
-            onUpdate: (self) => {
-              const idx = Math.min(2, Math.floor(self.progress * 3));
-              if (idx !== workIndex) {
-                workIndex = idx;
-                const project = projects[idx];
-                if (workCounter) workCounter.textContent = `${project.index} / 03`;
-                if (workTitle) workTitle.textContent = project.title;
-                if (workCategory) workCategory.textContent = project.kind;
-                gsap.fromTo([workTitle, workCategory], { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out", overwrite: true });
-              }
-              /* only the centred main card is clickable */
-              corridorCards.forEach((card) => {
-                const main = Number(card.dataset.mainIndex);
-                const active = Number.isInteger(main) && main === idx;
-                card.style.pointerEvents = active ? "auto" : "none";
-              });
-            },
           },
-        });
-        corridorTl
-          .to("[data-corridor-camera]", { z: 3050, ease: "none", duration: 1 }, 0)
-          .to(corridorCards[0], { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.2)
-          .to(corridorCards[1], { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.42)
-          .to(corridorCards[2], { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.64)
-          .to(corridorCards[3], { autoAlpha: 0, ease: "none", duration: 0.1 }, 0.84)
-          .to("[data-corridor-heading]", { autoAlpha: 0.15, ease: "none", duration: 0.3 }, 0.7);
+        })
+          .to(camera, { z: 1900, ease: "none", duration: 1, onUpdate: renderCorridor }, 0)
+          .fromTo("[data-corridor-heading]", { xPercent: 4, autoAlpha: 1 }, { xPercent: -4, autoAlpha: 0.7, ease: "none", duration: 1 }, 0)
+          .fromTo("[data-corridor-glow]", { xPercent: -20 }, { xPercent: 20, ease: "none", duration: 1 }, 0);
       });
 
-      /* mobile work: stacked scrub panels */
+      /* mobile work: stacked scrub panels, continuous parallax */
       mm.add("(max-width: 1023px)", () => {
         qa("[data-mobile-panel]").forEach((panel) => {
-          gsap.from(panel, {
-            y: 90,
-            autoAlpha: 0.3,
-            scale: 0.94,
-            ease: "none",
-            scrollTrigger: { trigger: panel, start: "top bottom", end: "top 30%", scrub: 1 },
-          });
+          gsap.fromTo(
+            panel,
+            { y: 80, autoAlpha: 0.35, scale: 0.95 },
+            {
+              y: -20,
+              autoAlpha: 1,
+              scale: 1,
+              ease: "none",
+              scrollTrigger: { trigger: panel, start: "top bottom", end: "top 25%", scrub: SCRUB },
+            }
+          );
         });
       });
 
       /* ---------- FINALE ---------- */
-      gsap.from("[data-finale-line]", {
-        yPercent: 115,
-        duration: 1.1,
-        stagger: 0.12,
+      gsap.set("[data-finale-line]", { yPercent: 115 });
+      gsap.to("[data-finale-line]", {
+        yPercent: 0,
+        duration: 1,
+        stagger: 0.1,
         ease: "power4.out",
-        scrollTrigger: { trigger: "[data-finale]", start: "top 72%" },
+        scrollTrigger: { trigger: "[data-finale]", start: "top 78%" },
       });
       qa("[data-reveal]").forEach((el) => {
         gsap.from(el, {
-          y: 44,
+          y: 36,
           autoAlpha: 0,
-          duration: 1,
+          duration: 0.9,
           ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 90%" },
+          scrollTrigger: { trigger: el, start: "top 92%" },
         });
       });
 
@@ -570,24 +616,24 @@ export default function AgencyHome() {
   return (
     <div ref={rootRef} className="relative overflow-x-clip bg-[#0a0611] text-white">
       {/* scroll progress */}
-      <div data-progress className="fixed left-0 top-0 z-[70] h-[3px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#8e51ff] to-[#b388ff]" />
+      <div data-progress className="fixed left-0 top-0 z-[70] h-[3px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#8e51ff] to-[#c9a7ff]" />
 
       {/* short preloader: CSS auto-hides even without JS, click skips */}
       <div data-preloader className="agency-preloader fixed inset-0 z-[80] flex cursor-pointer flex-col justify-between bg-[#0a0611] px-5 py-8 sm:px-10 lg:px-16" aria-hidden>
-        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.35em] text-white/55">
+        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.35em] text-white/70">
           <span>Israr Ahmad - Portfolio</span>
           <span className="hidden sm:block">Frontend - React - Next.js</span>
           <span>Click to skip</span>
         </div>
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#b388ff]">Loading live products</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#c9a7ff]">Loading live products</p>
             <p className="mt-2 text-[20vw] font-black leading-none tracking-tight sm:text-[14vw] lg:text-[9rem]">
               <span data-preloader-count>000</span>
               <span className="text-[#8e51ff]">%</span>
             </p>
           </div>
-          <p className="hidden pb-4 font-mono text-[11px] uppercase tracking-[0.35em] text-white/45 md:block">
+          <p className="hidden pb-4 font-mono text-[11px] uppercase tracking-[0.35em] text-white/60 md:block">
             CetCars / Penitans / Local Caregiver
           </p>
         </div>
@@ -596,31 +642,24 @@ export default function AgencyHome() {
         </div>
       </div>
 
-      {/* persistent corner furniture */}
-      <div aria-hidden className="pointer-events-none fixed bottom-6 left-5 z-40 hidden font-mono text-[10px] uppercase tracking-[0.35em] text-white/45 lg:block" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>
-        Israr Ahmad - Portfolio - Peshawar PK
-      </div>
-      <div aria-hidden className="pointer-events-none fixed bottom-6 right-6 z-40 hidden text-right font-mono text-[10px] uppercase tracking-[0.35em] text-white/45 lg:block">
-        <span data-stage-counter className="block text-[#b388ff]">00 - Intro</span>
-        <span className="mt-1 block">Scroll story - GSAP</span>
-      </div>
-
-      {/* ================= HERO STAGE: 3D RING ================= */}
-      <section id="hero" data-hero data-stage="00 - Intro" className="relative flex h-[100svh] flex-col overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/20 blur-[150px]" />
-        <h1 aria-hidden data-hero-bgtype className="pointer-events-none absolute inset-x-0 top-[16%] z-0 text-center text-[17vw] font-black uppercase leading-none tracking-tight text-white/[0.07]">
+      {/* ================= HERO STAGE: 3D RING =================
+          Whole composition fits 100svh at rest: title, ring,
+          counter, prev/next and scroll cue all visible. */}
+      <section id="hero" data-hero className="relative flex h-[100svh] flex-col overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/20 blur-[150px]" />
+        <h1 aria-hidden data-hero-bgtype className="pointer-events-none absolute inset-x-0 top-[30%] z-0 whitespace-nowrap text-center text-[13vw] font-black uppercase leading-none tracking-tight text-white/[0.12]">
           Frontend
         </h1>
 
-        <div data-hero-ui className="relative z-20 px-5 pt-28 sm:px-10 lg:px-16">
-          <p data-hero-fade className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-[#b388ff]">
+        <div data-hero-ui className="relative z-20 px-5 pt-24 sm:px-10 lg:px-16">
+          <p data-hero-fade className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-[#c9a7ff]">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8e51ff] opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#b388ff]" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#c9a7ff]" />
             </span>
             Israr Ahmad - Peshawar - Available immediately
           </p>
-          <div className="mt-5 text-[13vw] font-black uppercase leading-[0.92] tracking-tight sm:text-[10vw] lg:text-[7.5rem]">
+          <div className="mt-4 text-[12vw] font-black uppercase leading-[0.92] tracking-tight sm:text-[9vw] lg:text-[5.5rem]">
             <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
               <span data-hero-line className="block">Frontend</span>
             </span>
@@ -628,32 +667,32 @@ export default function AgencyHome() {
               <span data-hero-line className="text-outline-purple block">Developer</span>
             </span>
           </div>
-          <p data-hero-fade className="mt-5 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">
+          <p data-hero-fade className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
             3+ years building production React and Next.js apps. Scroll - the ring is the portfolio.
           </p>
         </div>
 
         {/* ring scene */}
-        <div data-ring-scene className="ring-scene relative z-10 flex flex-1 items-center justify-center">
+        <div data-ring-scene className="ring-scene relative z-10 flex min-h-0 flex-1 items-center justify-center">
           <div data-hero-camera className="preserve-3d relative">
-            <div data-ring className="preserve-3d relative h-[340px] w-[220px] sm:h-[400px] sm:w-[260px]">
+            <div data-ring className="preserve-3d relative h-[300px] w-[205px] sm:h-[330px] sm:w-[230px]">
               {ringCards.map((card, i) => (
                 <article
                   key={card.title}
-                  className="ring-card absolute inset-0 overflow-hidden rounded-[1.6rem] border border-[#8e51ff]/45 bg-[#100a1b]"
+                  className="ring-card absolute inset-0 overflow-hidden rounded-[1.6rem] border border-[#8e51ff]/50 bg-[#100a1b]"
                   style={{ "--i": i }}
                 >
-                  <div className={`flex h-full flex-col justify-between bg-gradient-to-br ${card.glow} p-6`}>
-                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/75">
+                  <div className={`flex h-full flex-col justify-between bg-gradient-to-br ${card.glow} p-5`}>
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-white/85">
                       <span>{card.index} / 08</span>
                       <span>{card.domain || "Stack"}</span>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#e6d5ff]">{card.category}</p>
-                      <h2 className="mt-3 text-4xl font-black uppercase leading-[0.95] tracking-tight">{card.title}</h2>
-                      <p className="mt-3 text-sm leading-relaxed text-white/80">{card.meta}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#e6d5ff]">{card.category}</p>
+                      <h2 className="mt-2 text-[1.7rem] font-black uppercase leading-[0.95] tracking-tight">{card.title}</h2>
+                      <p className="mt-2 text-[13px] leading-relaxed text-white/85">{card.meta}</p>
                       {card.href && (
-                        <a href={card.href} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-white underline decoration-[#b388ff] underline-offset-4">
+                        <a href={card.href} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-white underline decoration-[#c9a7ff] underline-offset-4">
                           Visit live <IconArrowUpRight className="h-4 w-4" />
                         </a>
                       )}
@@ -665,21 +704,21 @@ export default function AgencyHome() {
           </div>
         </div>
 
-        {/* hero bottom furniture */}
-        <div data-hero-ui className="relative z-20 flex items-end justify-between gap-6 px-5 pb-10 sm:px-10 lg:px-16">
+        {/* hero bottom furniture - inside the viewport at rest */}
+        <div data-hero-ui className="relative z-20 flex items-end justify-between gap-6 px-5 pb-7 sm:px-10 lg:px-16">
           <div>
-            <p data-hero-card-category className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#b388ff]">Live Product - SaaS</p>
-            <p data-hero-card-title className="mt-2 text-4xl font-black uppercase tracking-tight sm:text-5xl">CetCars</p>
-            <p className="mt-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/45">
-              Scroll to rotate <IconArrowDown className="h-3.5 w-3.5 animate-bounce text-[#b388ff]" />
+            <p data-hero-card-category className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#c9a7ff]">Live Product - SaaS</p>
+            <p data-hero-card-title className="mt-1.5 text-3xl font-black uppercase tracking-tight sm:text-4xl">CetCars</p>
+            <p className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/65">
+              Scroll to rotate <IconArrowDown className="h-3.5 w-3.5 animate-bounce text-[#c9a7ff]" />
             </p>
           </div>
-          <div className="flex items-center gap-4">
-            <span data-hero-counter className="font-mono text-sm tracking-[0.3em] text-white/70">01 / 08</span>
-            <button type="button" aria-label="Previous card" onClick={() => rotateRing(-1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+          <div className="flex items-center gap-3">
+            <span data-hero-counter className="font-mono text-sm tracking-[0.3em] text-white/80">01 / 08</span>
+            <button type="button" aria-label="Previous card" onClick={() => rotateRing(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
               <IconArrowLeft className="h-5 w-5" />
             </button>
-            <button type="button" aria-label="Next card" onClick={() => rotateRing(1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+            <button type="button" aria-label="Next card" onClick={() => rotateRing(1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
               <IconArrowRight className="h-5 w-5" />
             </button>
           </div>
@@ -687,100 +726,131 @@ export default function AgencyHome() {
       </section>
 
       {/* ================= PARTICLE TEXT STAGE ================= */}
-      <section data-particle-stage data-stage="01 - Behind The Code" className="relative flex h-[100svh] items-center justify-center overflow-hidden">
+      <section data-particle-stage className="relative flex h-[100svh] items-center justify-center overflow-hidden">
+        <div aria-hidden data-particle-glow className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/18 blur-[140px]" />
         <canvas data-particle-canvas className="absolute inset-0 h-full w-full" aria-hidden />
+        <MonoLabel className="absolute left-5 top-28 z-10 sm:left-10 lg:left-16">01 - The Story</MonoLabel>
         <div className="relative z-10 px-5 text-center">
-          <MonoLabel>01 - The Story</MonoLabel>
-          <h2 data-particle-heading className="mt-6 text-[14vw] font-black uppercase leading-[0.92] tracking-tight lg:text-[10rem]">
+          <h2 data-particle-heading className="text-[13vw] font-black uppercase leading-[0.92] tracking-tight lg:text-[9rem]">
             Behind
             <br />
             <span className="text-outline-purple">The Code</span>
           </h2>
-          <p className="mx-auto mt-8 max-w-md text-white/65">
-            Real products, real users - built, shipped and running in production.
-          </p>
         </div>
+        <p className="absolute inset-x-0 bottom-10 z-10 mx-auto max-w-md px-5 text-center text-white/75">
+          Real products, real users - built, shipped and running in production.
+        </p>
       </section>
 
-      {/* ================= PURPLE WIPE ================= */}
-      <section data-wipe aria-hidden className="relative h-[100svh] overflow-hidden">
-        <div data-wipe-panel className="absolute inset-0 bg-gradient-to-br from-[#8e51ff] via-[#5e0ec0] to-[#2b1d46]">
-          <div data-wipe-light className="absolute inset-0 bg-gradient-to-br from-[#b388ff] via-[#8e51ff] to-[#5e0ec0] opacity-0" />
-          <div className="relative flex h-full flex-col justify-between px-5 py-28 sm:px-10 lg:px-16">
-            <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-white/75">02 - The Person</p>
-            <h2 data-wipe-title className="text-[15vw] font-black uppercase leading-[0.9] tracking-tight lg:text-[11rem]">
-              Meet
-              <br />
-              Israr
-            </h2>
-            <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-white/75">Keep scrolling</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= PERSON STAGE ================= */}
-      <section id="about" data-person data-stage="02 - The Person" className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-10 pt-28 sm:px-10 lg:px-16">
-        <h2 aria-hidden data-person-name className="pointer-events-none absolute inset-x-0 top-[13%] z-0 whitespace-nowrap text-center text-[16vw] font-black uppercase leading-none tracking-tight text-white/[0.07]">
-          Israr Ahmad
-        </h2>
+      {/* ================= PERSON STAGE + PURPLE WIPE ================= */}
+      <section id="about" data-person className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-8 pt-24 sm:px-10 lg:px-16">
+        <div aria-hidden data-person-glow className="pointer-events-none absolute left-1/3 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/18 blur-[140px]" />
         <div className="relative z-10 flex items-center justify-between">
           <MonoLabel>02 - The Person</MonoLabel>
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.35em] text-white/45 sm:block">Peshawar, Pakistan</span>
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.35em] text-white/65 sm:block">Peshawar, Pakistan</span>
         </div>
 
-        <div className="relative z-10 mx-auto mt-6 w-full max-w-[320px] flex-1 sm:max-w-[360px]">
-          <div data-person-portrait className="relative h-full max-h-[52svh] overflow-hidden rounded-t-[999px] rounded-b-3xl border border-[#8e51ff]/40 bg-gradient-to-b from-[#2b1d46] to-[#100a1b]">
-            <Image data-person-img src="/israr7.png" alt="Israr Ahmad, Frontend Developer" fill sizes="(max-width: 1024px) 80vw, 360px" className="object-cover object-top" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0611]/70 via-transparent to-transparent" />
+        <div className="relative z-10 mx-auto grid w-full max-w-[1240px] flex-1 items-center gap-6 lg:grid-cols-[360px_1fr] lg:gap-14">
+          {/* portrait - head-safe crop, fits with the fan */}
+          <div className="mx-auto w-full max-w-[240px] sm:max-w-[280px] lg:max-w-none">
+            <div data-person-portrait className="relative h-[34svh] overflow-hidden rounded-t-[999px] rounded-b-3xl border border-[#8e51ff]/45 bg-gradient-to-b from-[#2b1d46] to-[#100a1b] lg:h-[62svh]">
+              <Image data-person-img src="/israr7.png" alt="Israr Ahmad, Frontend Developer" fill sizes="(max-width: 1024px) 60vw, 360px" className="object-cover object-[center_18%]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0611]/60 via-transparent to-transparent" />
+            </div>
+          </div>
+
+          <div>
+            <div data-person-copy className="text-center lg:text-left">
+              <h2 className="whitespace-nowrap text-[11vw] font-black uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
+                Israr <span className="text-outline-purple">Ahmad</span>
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl leading-relaxed text-white/75 lg:mx-0">
+                Frontend Developer currently at Apptex, building live SaaS, wellness and marketplace
+                products with React, Next.js and TypeScript - and the MERN stack behind them.
+              </p>
+            </div>
+
+            <div className="mt-7 grid grid-cols-3 gap-3 [perspective:1200px] sm:gap-4">
+              {personCards.map((card) => (
+                <article key={card.title} data-person-card className="rounded-3xl border border-[#8e51ff]/40 bg-[#1a112a]/95 p-4 backdrop-blur will-change-transform sm:p-6">
+                  <p className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-[#c9a7ff] sm:text-[10px]">
+                    <span>{card.index} / 03</span>
+                    <span className="hidden sm:inline">{card.label}</span>
+                  </p>
+                  <h3 className="mt-3 text-xl font-black uppercase tracking-tight sm:text-3xl">{card.title}</h3>
+                  <p className="mt-2 hidden text-sm leading-relaxed text-white/75 sm:block">{card.text}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="relative z-20 mx-auto grid w-full max-w-[1200px] gap-4 [perspective:1200px] sm:grid-cols-3">
-          {personCards.map((card) => (
-            <article key={card.title} data-person-card className="rounded-3xl border border-[#8e51ff]/35 bg-[#1a112a]/92 p-6 backdrop-blur will-change-transform">
-              <p className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-[#b388ff]">
-                <span>{card.index} / 03</span>
-                <span>{card.label}</span>
+        {/* purple wipe panel: covers stage at entry, clips away
+            while the portrait reveals underneath */}
+        <div data-wipe-panel aria-hidden className="absolute inset-0 z-30 bg-gradient-to-br from-[#a06bff] via-[#8e51ff] to-[#5e0ec0]">
+          <div className="flex h-full flex-col justify-between px-5 pb-10 pt-24 sm:px-10 lg:px-16">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-white/90">02 - The Person</p>
+            <div data-wipe-title className="grid items-end gap-6 lg:grid-cols-2">
+              <h2 className="text-[14vw] font-black uppercase leading-[0.9] tracking-tight lg:text-[9rem]">
+                Meet
+                <br />
+                Israr
+              </h2>
+              <p className="max-w-md pb-3 text-lg leading-relaxed text-white/90 lg:justify-self-end">
+                The developer behind CetCars, Penitans and Local Caregiver -
+                three live products, one scroll away from the person who shipped them.
               </p>
-              <h3 className="mt-4 text-3xl font-black uppercase tracking-tight">{card.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/70">{card.text}</p>
-            </article>
-          ))}
+            </div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-white/90">Keep scrolling</p>
+          </div>
         </div>
       </section>
 
       {/* ================= PRACTICE / ORBIT STAGE ================= */}
-      <section id="services" data-practice data-stage="03 - Practice" className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-10 pt-28 sm:px-10 lg:px-16">
+      <section id="services" data-practice className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-8 pt-24 sm:px-10 lg:px-16">
+        <div aria-hidden data-practice-glow className="pointer-events-none absolute left-1/2 top-1/2 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/18 blur-[140px]" />
         <div className="relative z-20 flex items-center justify-between">
           <MonoLabel>03 - Practice</MonoLabel>
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.35em] text-white/45 sm:block">What I Do</span>
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.35em] text-white/65 sm:block">What I Do</span>
         </div>
 
-        <div className="relative z-10 flex flex-1 items-center justify-center">
-          {/* orbit ring + satellites */}
-          <div aria-hidden className="absolute left-1/2 top-1/2 h-[min(78vw,560px)] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8e51ff]/25" />
-          <div data-orbit aria-hidden className="absolute left-1/2 top-1/2 h-[min(78vw,560px)] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2">
-            {satellites.map((name, i) => (
-              <span
-                key={name}
-                className="absolute left-1/2 top-1/2"
-                style={{ transform: `rotate(${i * 60}deg) translateY(calc(min(78vw, 560px) / -2))` }}
-              >
-                <span data-orbit-chip-inner className="block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#8e51ff]/50 bg-[#1a112a] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#d6bcfa]">
-                  {name}
-                </span>
-              </span>
+        <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center">
+          {/* orbit ring + per-tab satellite chips, diameter fits
+              the viewport height with header/tab safe zones */}
+          <div aria-hidden className="orbit-ring absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8e51ff]/30" />
+          <div data-orbit aria-hidden className="orbit-ring absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            {practices.map((practice, setIndex) => (
+              <div key={practice.title} data-orbit-set className="absolute inset-0">
+                {practice.chips.map((name, i) => {
+                  const angle = 45 + i * 90;
+                  return (
+                    <span
+                      key={name}
+                      className="absolute left-1/2 top-1/2"
+                      style={{ transform: `rotate(${angle}deg) translateY(calc(var(--orbit-r) * -1))` }}
+                    >
+                      <span
+                        data-orbit-chip-inner
+                        data-angle={angle}
+                        className="block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#8e51ff]/60 bg-[#1a112a] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#e6d5ff]"
+                      >
+                        {name}
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
             ))}
           </div>
 
           {/* central crossfading panel */}
-          <div className="relative h-[320px] w-full max-w-xl text-center">
+          <div className="relative h-[300px] w-full max-w-xl text-center">
             {practices.map((practice) => (
               <article key={practice.title} data-practice-panel className="absolute inset-0 flex flex-col items-center justify-center">
-                <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#b388ff]">{practice.index} / 03</p>
-                <h2 className="mt-4 text-6xl font-black uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl">{practice.title}</h2>
-                <p className="mt-6 max-w-md leading-relaxed text-white/70">{practice.text}</p>
-                <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-[#b388ff]">{practice.tags}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#c9a7ff]">{practice.index} / 03</p>
+                <h2 className="mt-4 text-5xl font-black uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl">{practice.title}</h2>
+                <p className="mt-5 max-w-md px-4 leading-relaxed text-white/75">{practice.text}</p>
+                <p className="mt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-[#c9a7ff]">{practice.tags}</p>
               </article>
             ))}
           </div>
@@ -794,7 +864,7 @@ export default function AgencyHome() {
               type="button"
               data-practice-tab
               onClick={() => goPractice(i)}
-              className={`flex-1 border-t-2 border-white/15 px-3 py-4 text-left font-mono text-[11px] uppercase tracking-[0.3em] text-white/55 transition-colors hover:text-white ${i === 0 ? "practice-tab-active" : ""}`}
+              className={`flex-1 border-t-2 border-white/20 px-3 py-4 text-left font-mono text-[11px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-white ${i === 0 ? "practice-tab-active" : ""}`}
             >
               {practice.index} - {practice.title}
             </button>
@@ -803,97 +873,77 @@ export default function AgencyHome() {
       </section>
 
       {/* ================= WORK CORRIDOR (desktop) ================= */}
-      <section id="work" data-corridor data-stage="04 - Selected Work" className="relative hidden h-[100svh] overflow-hidden lg:block">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/18 blur-[140px]" />
+      <section id="work" data-corridor className="relative hidden h-[100svh] overflow-hidden lg:block">
+        <div aria-hidden data-corridor-glow className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/20 blur-[140px]" />
         <div className="corridor-scene absolute inset-0">
-          <div data-corridor-camera className="preserve-3d absolute inset-0">
-            <h2 aria-hidden data-corridor-heading className="pointer-events-none absolute inset-x-0 top-[38%] z-0 text-center text-[11vw] font-black uppercase leading-none tracking-tight text-white/[0.08]">
+          <div className="preserve-3d absolute inset-0">
+            <h2 aria-hidden data-corridor-heading className="pointer-events-none absolute inset-x-0 top-[16%] z-0 whitespace-nowrap text-center text-[9vw] font-black uppercase leading-none tracking-tight text-white/[0.13]">
               Live Products
             </h2>
-            {[
-              { project: projects[0], main: 0 },
-              { detail: { title: "Admin Panels", text: "Role-based access, contract PDFs, Supabase data flows.", label: "CetCars - Inside" }, main: -1 },
-              { project: projects[1], main: 1 },
-              { detail: { title: "100+ Bugs Fixed", text: "Production polish across a live wellness platform.", label: "Penitans - Inside" }, main: -1 },
-              { project: projects[2], main: 2 },
-            ].map((item, i) =>
-              item.project ? (
-                <article
-                  key={item.project.title}
-                  data-corridor-card
-                  data-main-index={item.main}
-                  className="absolute left-1/2 top-1/2 z-10 w-[min(620px,52vw)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[2rem] border border-[#8e51ff]/40 bg-[#100a1b] shadow-[0_40px_120px_rgba(0,0,0,0.6)]"
-                >
-                  <div className={`bg-gradient-to-br ${item.project.glow} p-10`}>
-                    <p className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/75">
-                      <span>{item.project.index} / 03 - {item.project.kind}</span>
-                      <span>{item.project.domain}</span>
-                    </p>
-                    <h3 className="mt-8 text-6xl font-black uppercase leading-none tracking-tight">{item.project.title}</h3>
-                    <p className="mt-5 max-w-md leading-relaxed text-white/85">{item.project.outcome}</p>
-                    <ul className="mt-7 flex flex-wrap gap-2">
-                      {item.project.stack.map((tech) => (
-                        <li key={tech} className="rounded-full border border-white/35 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white">
-                          {tech}
-                        </li>
-                      ))}
-                    </ul>
-                    <a href={item.project.href} target="_blank" rel="noreferrer" className="mt-9 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-[#2b1d46] transition-transform hover:scale-[1.03]">
-                      Visit live site <IconArrowUpRight className="h-4 w-4" />
-                    </a>
-                  </div>
-                </article>
-              ) : (
-                <article
-                  key={item.detail.title}
-                  data-corridor-card
-                  data-main-index={item.main}
-                  className="absolute left-1/2 top-1/2 z-10 w-[min(420px,38vw)] -translate-x-1/2 -translate-y-1/2 rounded-[2rem] border border-[#8e51ff]/30 bg-[#1a112a]/95 p-9"
-                >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#b388ff]">{item.detail.label}</p>
-                  <h3 className="mt-5 text-4xl font-black uppercase leading-none tracking-tight">{item.detail.title}</h3>
-                  <p className="mt-4 leading-relaxed text-white/70">{item.detail.text}</p>
-                </article>
-              )
-            )}
+            {projects.map((project) => (
+              <article
+                key={project.title}
+                data-corridor-card
+                className="absolute left-1/2 top-1/2 z-10 w-[min(600px,50vw)] overflow-hidden rounded-[2rem] border border-[#8e51ff]/45 bg-[#100a1b] shadow-[0_40px_120px_rgba(0,0,0,0.6)] will-change-transform"
+              >
+                <div className={`bg-gradient-to-br ${project.glow} p-10`}>
+                  <p className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/85">
+                    <span>{project.index} / 03 - {project.kind}</span>
+                    <span>{project.domain}</span>
+                  </p>
+                  <h3 className="mt-7 text-6xl font-black uppercase leading-none tracking-tight">{project.title}</h3>
+                  <p className="mt-5 max-w-md leading-relaxed text-white/90">{project.outcome}</p>
+                  <ul className="mt-6 flex flex-wrap gap-2">
+                    {project.stack.map((tech) => (
+                      <li key={tech} className="rounded-full border border-white/40 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white">
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={project.href} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-[#2b1d46] transition-transform hover:scale-[1.03]">
+                    Visit live site <IconArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between px-16 pb-10">
+        <div className="absolute left-16 top-24 z-20">
+          <MonoLabel>04 - Selected Work</MonoLabel>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between px-16 pb-8">
           <div>
-            <p data-work-category className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#b388ff]">Car Rental SaaS</p>
-            <p data-work-title className="mt-2 text-5xl font-black uppercase tracking-tight">CetCars</p>
+            <p data-work-category className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#c9a7ff]">Car Rental SaaS</p>
+            <p data-work-title className="mt-1.5 text-4xl font-black uppercase tracking-tight">CetCars</p>
           </div>
           <div className="text-right">
-            <p data-work-counter className="font-mono text-sm tracking-[0.3em] text-white/70">01 / 03</p>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/45">Scroll through the corridor</p>
+            <p data-work-counter className="font-mono text-sm tracking-[0.3em] text-white/80">01 / 03</p>
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/65">Scroll through the corridor</p>
           </div>
-        </div>
-        <div className="absolute left-16 top-28 z-20">
-          <MonoLabel>04 - Selected Work</MonoLabel>
         </div>
       </section>
 
       {/* ================= WORK (mobile stacked) ================= */}
-      <section data-stage="04 - Selected Work" className="relative px-5 py-24 sm:px-10 lg:hidden">
+      <section className="relative px-5 py-24 sm:px-10 lg:hidden">
         <MonoLabel>04 - Selected Work</MonoLabel>
-        <h2 className="mt-6 text-[14vw] font-black uppercase leading-none tracking-tight sm:text-7xl">
+        <h2 className="mt-6 text-[13vw] font-black uppercase leading-none tracking-tight sm:text-7xl">
           Live <span className="text-outline-purple">Products</span>
         </h2>
-        <div className="mt-14 space-y-8">
+        <div className="mt-12 space-y-8">
           {projects.map((project) => (
-            <article key={project.title} data-mobile-panel className="overflow-hidden rounded-[2rem] border border-[#8e51ff]/35 bg-[#100a1b] will-change-transform">
+            <article key={project.title} data-mobile-panel className="overflow-hidden rounded-[2rem] border border-[#8e51ff]/40 bg-[#100a1b] will-change-transform">
               <div className={`bg-gradient-to-br ${project.glow} p-8`}>
-                <p className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/75">
+                <p className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/85">
                   <span>{project.index} / 03</span>
                   <span>{project.domain}</span>
                 </p>
-                <h3 className="mt-8 text-5xl font-black uppercase leading-none tracking-tight">{project.title}</h3>
+                <h3 className="mt-7 text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">{project.title}</h3>
                 <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[#e6d5ff]">{project.kind}</p>
-                <p className="mt-5 leading-relaxed text-white/85">{project.outcome}</p>
+                <p className="mt-5 leading-relaxed text-white/90">{project.outcome}</p>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {project.stack.map((tech) => (
-                    <li key={tech} className="rounded-full border border-white/35 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em]">
+                    <li key={tech} className="rounded-full border border-white/40 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em]">
                       {tech}
                     </li>
                   ))}
@@ -906,18 +956,18 @@ export default function AgencyHome() {
           ))}
         </div>
         <div className="mt-12 flex justify-center">
-          <Link href="/projects" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-8 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+          <Link href="/projects" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
             All Projects <IconArrowUpRight className="h-4 w-4 text-[#8e51ff]" />
           </Link>
         </div>
       </section>
 
       {/* ================= FINALE ================= */}
-      <section id="contact" data-finale data-stage="05 - Contact" className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 py-28 text-center sm:px-10 lg:px-16">
+      <section id="contact" data-finale className="relative flex min-h-[94svh] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-28 text-center sm:px-10 lg:px-16">
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/25 blur-[150px]" />
         <div className="relative">
           <MonoLabel>05 - Have a role or a product in mind?</MonoLabel>
-          <h2 className="mt-8 text-[14vw] font-black uppercase leading-[0.92] tracking-tight lg:text-[10rem]">
+          <h2 className="mt-7 text-[13vw] font-black uppercase leading-[0.92] tracking-tight lg:text-[9rem]">
             <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
               <span data-finale-line className="block">Let&apos;s Build</span>
             </span>
@@ -926,7 +976,7 @@ export default function AgencyHome() {
             </span>
           </h2>
 
-          <div data-reveal className="mt-14 flex flex-wrap items-center justify-center gap-4">
+          <div data-reveal className="mt-12 flex flex-wrap items-center justify-center gap-4">
             <a
               data-magnetic
               href={socialLinks.email}
@@ -936,24 +986,24 @@ export default function AgencyHome() {
               <IconMail className="relative z-10 h-4 w-4" />
               <span className="relative z-10">israrahmadtech@gmail.com</span>
             </a>
-            <Link data-magnetic href="/contact" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-10 py-5 font-mono text-xs font-bold uppercase tracking-[0.25em] transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+            <Link data-magnetic href="/contact" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-10 py-5 font-mono text-xs font-bold uppercase tracking-[0.25em] transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
               Contact Page <IconArrowUpRight className="h-4 w-4 text-[#8e51ff]" />
             </Link>
           </div>
 
-          <div data-reveal className="mt-12 flex items-center justify-center gap-4">
-            <a href={socialLinks.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+          <div data-reveal className="mt-10 flex items-center justify-center gap-4">
+            <a href={socialLinks.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
               <IconBrandLinkedin className="h-5 w-5" />
             </a>
-            <a href={socialLinks.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+            <a href={socialLinks.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
               <IconBrandGithub className="h-5 w-5" />
             </a>
-            <button type="button" onClick={backToTop} aria-label="Back to top" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-colors hover:border-[#8e51ff] hover:text-[#b388ff]">
+            <button type="button" onClick={backToTop} aria-label="Back to top" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition-colors hover:border-[#8e51ff] hover:text-[#c9a7ff]">
               <IconArrowUp className="h-5 w-5" />
             </button>
           </div>
 
-          <p data-reveal className="mt-14 font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-white/50">
+          <p data-reveal className="mt-12 font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-white/65">
             Available immediately - Can work US hours - Open to relocation
           </p>
         </div>
