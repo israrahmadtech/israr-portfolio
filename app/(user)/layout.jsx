@@ -1,28 +1,20 @@
-import CursorEffect from "../components/CursorEffect/CursorEffect";
-import DarkModeToggle from "../components/DarkMode/DarkMode";
+import AgencyNav from "../components/Agency/AgencyNav";
 import FooterV2 from "../components/Footer/FooterV2";
-import SidebarV2 from "../components/Sidebar/SidebarV2";
 
+/*
+  Agency layout: slim fixed top nav + normal document scroll.
+  The old 350px sidebar and inner scroll container fought the
+  scroll-based GSAP storytelling, so both are gone. ScrollTrigger
+  now works against the window like a standard agency site.
+*/
 export default function UserLayout({ children }) {
   return (
-    <>
-      <div
-        id="root"
-        className="relative w-full min-h-screen grid grid-cols-[350px_1fr] max-w-[1920px] mx-auto"
-      >
-        <SidebarV2 />
-
-        <main
-          id="main"
-          className="w-full h-screen relative z-40 overflow-y-auto"
-        >
-          <DarkModeToggle />
-          {children}
-          <FooterV2 />
-        </main>
-      </div>
-
-      <CursorEffect />
-    </>
+    <div id="root" className="relative min-h-screen w-full bg-[#0a0611]">
+      <AgencyNav />
+      <main id="main" className="relative w-full pt-20">
+        {children}
+      </main>
+      <FooterV2 />
+    </div>
   );
 }

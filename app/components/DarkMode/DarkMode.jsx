@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { IconSun, IconMoon } from '@tabler/icons-react';
 
-export default function DarkModeToggle() {
+export default function DarkModeToggle({ className = "" }) {
     const [dark, setDark] = useState(true);
 
     useEffect(() => {
@@ -16,8 +16,9 @@ export default function DarkModeToggle() {
     return (
         <button
             onClick={() => setDark(!dark)}
-            className={`absolute z-500 top-4 right-4 flex items-center w-12 h-6 md:w-16 md:h-8 p-1 rounded-full transition-colors duration-300
-                        ${dark ? "bg-violet-500" : "bg-gray-300"}`}
+            aria-label="Toggle dark mode"
+            className={`absolute z-500 top-4 right-4 flex shrink-0 items-center w-12 h-6 md:w-16 md:h-8 p-1 rounded-full transition-colors duration-300
+                        ${dark ? "bg-violet-500" : "bg-gray-300"} ${className}`}
         >
             {/* Circle */}
             <span

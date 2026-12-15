@@ -28,20 +28,20 @@ import {
 export const portfolioProfile = {
   name: "Israr Ahmad",
   brand: "Israr Ahmad Tech",
-  role: "MERN Stack + Next.js Developer",
-  company: "Senior Frontend Developer at Apptex Software Solutions",
+  role: "Frontend Developer - React & Next.js",
+  company: "Frontend Developer at Apptex Software Solutions",
   heroDescription:
-    "Full Stack Developer (MERN + Next.js) with strong, hands-on frontend expertise and growing backend proficiency. Certified Web Developer (SMIT Peshawar). Currently a Senior Frontend Developer building production-grade React/Next.js applications, with a focus on clean, minimal, and maintainable code.",
+    "Frontend Developer with 3+ years building React and Next.js apps - SaaS platforms, admin dashboards and production websites. Currently working at Apptex Software Solutions, with MERN stack skills in Node.js, Express and MongoDB. Certified Web Developer (SMIT Peshawar).",
   aboutDescription:
-    "I am currently working as a Senior Frontend Developer at Apptex Software Solutions and holding a Web Development Certificate from SMIT Peshawar. I specialize in building production-grade SaaS web applications, admin dashboards, and high-performance React/Next.js systems with clean, scalable architecture.",
+    "I am currently working as a Frontend Developer at Apptex Software Solutions and holding a Web Development Certificate from SMIT Peshawar. I specialize in building production-grade SaaS web applications, admin dashboards, and high-performance React/Next.js systems with clean, scalable architecture.",
   footerDescription:
-    "Full-stack MERN developer focused on modern interfaces, admin dashboards, RESTful APIs, and scalable Next.js applications.",
+    "Frontend Developer building React and Next.js products - SaaS platforms, admin dashboards and live marketplaces, with MERN stack skills.",
   adminDescription:
     "Manage portfolio content, track inbound leads, and monitor project data powered by Supabase.",
 };
 
 export const typingRoles = [
-  "Senior Frontend Developer",
+  "Frontend Developer",
   "Next.js & React Engineer",
   "MERN Stack Developer",
   "Admin Dashboard Builder",
@@ -51,13 +51,13 @@ export const typingRoles = [
 export const socialLinks = {
   linkedin: "https://linkedin.com/in/israrahmadtech",
   github: "https://github.com/israrahmadtech",
-  whatsapp: "https://wa.me/+923218572002",
+  whatsapp: "https://wa.me/923358335803",
   email: "mailto:israrahmadtech@gmail.com",
 };
 
 export const aboutHighlights = [
   {
-    title: "Senior Frontend Developer at Apptex Software Solutions",
+    title: "Frontend Developer at Apptex Software Solutions",
     description:
       "Delivered production frontend across client engagements including SaaS web apps, admin dashboards, agency marketing websites, and internal admin panels using React.js, Next.js, and TypeScript.",
   },
@@ -82,7 +82,7 @@ export const aboutHighlights = [
       "Integrated Supabase-backed features including booking systems, cascading deletions across tables and storage buckets, RLS access control, and admin management flows.",
   },
   {
-    title: "Full Stack Growth Path",
+    title: "MERN Stack",
     description:
       "Expanding frontend strength into Node.js, Express.js, MongoDB, Mongoose, JWT, Redis, and Socket.IO for complete MERN stack architecture.",
   },
@@ -254,7 +254,7 @@ export const skillCards = [
     icon: <IconBrandTailwind className="h-4 w-4 text-violet-500" />,
   },
   {
-    title: "Backend Growth (MERN)",
+    title: "MERN Backend",
     description:
       "Node.js, Express.js, MongoDB Atlas, Mongoose, JWT authentication, and API architecture.",
     icon: <IconServer className="h-4 w-4 text-violet-500" />,

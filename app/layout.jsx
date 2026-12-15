@@ -3,7 +3,7 @@ import "./global.css";
 import { portfolioProfile } from "./data/portfolio";
 
 export const metadata = {
-  title: portfolioProfile.name,
+  title: `${portfolioProfile.name} - Frontend Developer (React & Next.js)`,
   description: portfolioProfile.footerDescription,
 };
 
