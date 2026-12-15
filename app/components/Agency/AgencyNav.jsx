@@ -7,17 +7,19 @@ import { IconMenu2, IconX } from "@tabler/icons-react";
 import DarkModeToggle from "../DarkMode/DarkMode";
 
 const links = [
-  { label: "Home", href: "/" },
-  { label: "Work", href: "/#work" },
+  { label: "Home", href: "/", section: "hero" },
+  { label: "Work", href: "/#work", section: "work" },
+  { label: "Services", href: "/#services", section: "services" },
   { label: "About", href: "/about" },
   { label: "Projects", href: "/projects" },
-  { label: "Contact", href: "/contact" },
+  { label: "Contact", href: "/#contact", section: "contact" },
 ];
 
 export default function AgencyNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -25,6 +27,30 @@ export default function AgencyNav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /* Active nav state tracks the homepage section in view. */
+  useEffect(() => {
+    if (pathname !== "/") return undefined;
+    const sections = links
+      .map((link) => link.section && document.getElementById(link.section))
+      .filter(Boolean);
+    if (!sections.length) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px" }
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  const isActive = (link) =>
+    pathname === "/"
+      ? link.section === activeSection
+      : pathname === link.href;
 
   return (
     <header
@@ -46,9 +72,10 @@ export default function AgencyNav() {
               key={link.label}
               href={link.href}
               className={`text-xs font-bold uppercase tracking-[0.25em] transition-colors hover:text-[#b388ff] ${
-                pathname === link.href ? "text-[#b388ff]" : "text-white/80"
+                isActive(link) ? "text-[#b388ff]" : "text-white/80"
               }`}
             >
+              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[#8e51ff] align-middle opacity-0 transition-opacity data-[active=true]:opacity-100" data-active={isActive(link)} />
               {link.label}
             </Link>
           ))}
