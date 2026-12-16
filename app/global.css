@@ -177,7 +177,7 @@ html {
 }
 .text-outline-purple {
   color: transparent;
-  -webkit-text-stroke: 2px #c9a7ff;
+  -webkit-text-stroke: 2.5px #e6d5ff;
 }
 @media (max-width: 640px) {
   .text-outline-purple {
@@ -224,7 +224,7 @@ html {
 }
 @media (min-width: 1280px) {
   .ring-scene {
-    --ring-radius: 400px;
+    --ring-radius: 345px;
   }
 }
 .ring-card {
@@ -233,7 +233,7 @@ html {
   -webkit-backface-visibility: hidden;
 }
 .corridor-scene {
-  perspective: 1100px;
+  perspective: 1400px;
 }
 .practice-tab-active {
   border-top-color: #8e51ff !important;
@@ -242,7 +242,7 @@ html {
 /* orbit stage: diameter capped by viewport height so chips
    never touch the header or the bottom tab strip */
 .orbit-ring {
-  --orbit-r: min(29svh, 250px);
+  --orbit-r: min(32svh, 285px);
   width: calc(var(--orbit-r) * 2);
   height: calc(var(--orbit-r) * 2);
 }

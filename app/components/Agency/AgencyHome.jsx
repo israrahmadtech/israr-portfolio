@@ -33,7 +33,7 @@ import { socialLinks } from "../../data/portfolio";
   stage show.
 */
 
-const SCRUB = 0.7;
+const SCRUB = 0.35;
 
 const ringCards = [
   { index: "01", category: "Live Product - SaaS", title: "CetCars", meta: "Car rental platform, Admin + Super Admin, contract PDFs", href: "https://cetcars.com", domain: "cetcars.com", glow: "from-[#8e51ff] via-[#5e0ec0] to-[#1a112a]" },
@@ -199,23 +199,6 @@ export default function AgencyHome() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      /* ---------- progress bar: function-based end so pin spacers
-         are always counted, never races ahead of the content ---------- */
-      gsap.fromTo(
-        "[data-progress]",
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            start: 0,
-            end: () => ScrollTrigger.maxScroll(window),
-            scrub: 0.2,
-            invalidateOnRefresh: true,
-          },
-        }
-      );
-
       /* ---------- short preloader. Hero initial states are SET
          immediately (below) so the curtain never reveals sliced
          mid-animation text; intro starts as the curtain lifts. --- */
@@ -302,16 +285,16 @@ export default function AgencyHome() {
         scrollTrigger: {
           trigger: "[data-hero]",
           start: "top top",
-          end: "+=140%",
+          end: "+=120%",
           pin: true,
           scrub: SCRUB,
           anticipatePin: 1,
         },
       })
         .to(ringState, { scroll: -270, ease: "none", duration: 1, onUpdate: applyRing }, 0)
-        .fromTo("[data-hero-bgtype]", { xPercent: 3, autoAlpha: 1 }, { xPercent: -3, autoAlpha: 0.55, ease: "none", duration: 1 }, 0)
-        .to("[data-hero-camera]", { scale: 1.45, ease: "power1.inOut", duration: 0.55 }, 0.45)
-        .to("[data-hero-ui]", { y: -36, autoAlpha: 0.25, ease: "none", duration: 0.25 }, 0.75);
+        .fromTo("[data-hero-bgtype]", { xPercent: 3, autoAlpha: 1 }, { xPercent: -3, autoAlpha: 0.35, ease: "none", duration: 1 }, 0)
+        .to("[data-hero-camera]", { scale: 1.2, y: 30, ease: "power1.inOut", duration: 0.55 }, 0.45)
+        .to("[data-hero-ui]", { y: -28, autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
 
       /* ---------- PARTICLE TEXT: BEHIND THE CODE ---------- */
       const canvas = q("[data-particle-canvas]");
@@ -361,12 +344,12 @@ export default function AgencyHome() {
             particles.push({
               tx: ox + px * scale,
               ty: oy + py * scale,
-              sx: Math.random() * cw,
-              sy: Math.random() * ch,
-              ex: Math.random() * cw,
-              ey: Math.random() * ch,
-              r: 1.4 + Math.random() * 1.5,
-              color: Math.random() > 0.3 ? "rgba(201,167,255," : "rgba(255,255,255,",
+              sx: ox + px * scale + (Math.random() - 0.5) * cw * 0.55,
+              sy: oy + py * scale + (Math.random() - 0.5) * ch * 0.55,
+              ex: ox + px * scale + (Math.random() - 0.5) * cw * 0.4,
+              ey: oy + py * scale + (Math.random() - 0.5) * ch * 0.4,
+              r: 1.7 + Math.random() * 1.6,
+              color: Math.random() > 0.25 ? "rgba(216,180,254," : "rgba(255,255,255,",
             });
           }
         };
@@ -374,15 +357,15 @@ export default function AgencyHome() {
           const p = progress.p;
           /* coalesce across most of the stage, scatter overlaps the
              solid heading crossfade - movement at every increment */
-          const coalesce = smooth(0, 0.68, p);
-          const scatter = smooth(0.68, 1, p);
+          const coalesce = Math.pow(smooth(0, 0.62, p), 0.75);
+          const scatter = smooth(0.66, 1, p);
           ctx2d.clearRect(0, 0, cw, ch);
           for (const pt of particles) {
             let x = pt.sx + (pt.tx - pt.sx) * coalesce;
             let y = pt.sy + (pt.ty - pt.sy) * coalesce;
             x += (pt.ex - x) * scatter;
             y += (pt.ey - y) * scatter;
-            const alpha = (0.5 + coalesce * 0.5) * (1 - scatter * 0.85);
+            const alpha = (0.75 + coalesce * 0.25) * (1 - scatter * 0.7);
             ctx2d.fillStyle = `${pt.color}${alpha.toFixed(3)})`;
             ctx2d.beginPath();
             ctx2d.arc(x, y, pt.r, 0, Math.PI * 2);
@@ -407,7 +390,7 @@ export default function AgencyHome() {
           scrollTrigger: {
             trigger: "[data-particle-stage]",
             start: "top top",
-            end: "+=105%",
+            end: "+=90%",
             pin: true,
             scrub: SCRUB,
             anticipatePin: 1,
@@ -415,8 +398,8 @@ export default function AgencyHome() {
         })
           .to(progress, { p: 1, ease: "none", duration: 1, onUpdate: drawParticles }, 0)
           .fromTo("[data-particle-glow]", { xPercent: -18 }, { xPercent: 18, ease: "none", duration: 1 }, 0)
-          .to("[data-particle-heading]", { autoAlpha: 1, scale: 1, ease: "none", duration: 0.3 }, 0.62)
-          .to(canvas, { autoAlpha: 0.25, ease: "none", duration: 0.32 }, 0.68);
+          .to("[data-particle-heading]", { autoAlpha: 1, scale: 1, ease: "none", duration: 0.3 }, 0.56)
+          .to(canvas, { autoAlpha: 0.5, ease: "none", duration: 0.34 }, 0.66);
       }
 
       /* ---------- PERSON STAGE with integrated purple wipe ----------
@@ -427,24 +410,24 @@ export default function AgencyHome() {
         scrollTrigger: {
           trigger: "[data-person]",
           start: "top top",
-          end: "+=150%",
+          end: "+=125%",
           pin: true,
           scrub: SCRUB,
           anticipatePin: 1,
         },
       })
-        .fromTo("[data-wipe-panel]", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", ease: "none", duration: 0.3 }, 0)
-        .fromTo("[data-wipe-title]", { yPercent: 0, autoAlpha: 1 }, { yPercent: -45, autoAlpha: 0, ease: "none", duration: 0.3 }, 0)
-        .fromTo("[data-person-portrait]", { clipPath: "inset(88% 0% 0% 0% round 999px 999px 28px 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)", ease: "none", duration: 0.42 }, 0.08)
-        .fromTo("[data-person-img]", { scale: 1.18 }, { scale: 1, ease: "none", duration: 0.6 }, 0.08)
+        .fromTo("[data-wipe-panel]", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", ease: "none", duration: 0.22 }, 0)
+        .fromTo("[data-wipe-title]", { yPercent: 0, autoAlpha: 1 }, { yPercent: -60, autoAlpha: 0, ease: "none", duration: 0.22 }, 0)
+        .fromTo("[data-person-portrait]", { clipPath: "inset(0% 40% 0% 40% round 999px 999px 28px 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)", ease: "none", duration: 0.4 }, 0.04)
+        .fromTo("[data-person-img]", { scale: 1.22 }, { scale: 1, ease: "none", duration: 0.85 }, 0.04)
         .fromTo("[data-person-copy]", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: "none", duration: 0.35 }, 0.3)
         .fromTo(
           "[data-person-card]",
           { rotationY: (i) => (i === 1 ? 62 : i === 0 ? 52 : -52), y: 90, autoAlpha: 0, transformPerspective: 1200 },
-          { rotationY: 0, y: (i) => (i === 1 ? 0 : 22), rotationZ: (i) => (i === 0 ? -2 : i === 2 ? 2 : 0), autoAlpha: 1, ease: "none", stagger: 0.06, duration: 0.36 },
-          0.5
+          { rotationY: 0, y: 0, rotationZ: (i) => (i === 0 ? -2 : i === 2 ? 2 : 0), autoAlpha: 1, ease: "none", stagger: 0.06, duration: 0.36 },
+          0.46
         )
-        .to("[data-person-card]", { y: (i) => (i === 1 ? -14 : 8), rotationZ: (i) => (i === 0 ? -3.5 : i === 2 ? 3.5 : 0), ease: "none", duration: 0.2 }, 0.8)
+        .to("[data-person-card]", { y: -26, rotationZ: (i) => (i === 0 ? -4 : i === 2 ? 4 : 0), ease: "none", duration: 0.24 }, 0.76)
         .fromTo("[data-person-glow]", { xPercent: 14 }, { xPercent: -14, ease: "none", duration: 1 }, 0);
 
       /* ---------- PRACTICE / ORBIT STAGE ---------- */
@@ -456,19 +439,19 @@ export default function AgencyHome() {
       /* chips counter-rotate by their own base angle plus the orbit
          rotation, so chip text is upright at every scroll position */
       qa("[data-orbit-chip-inner]").forEach((chip) => {
-        gsap.set(chip, { rotation: -Number(chip.dataset.angle || 0) });
+        gsap.set(chip, { xPercent: -50, yPercent: -50, rotation: -Number(chip.dataset.angle || 0) });
       });
       let practiceIndex = -1;
       const practiceTl = gsap.timeline({
         scrollTrigger: {
           trigger: "[data-practice]",
           start: "top top",
-          end: "+=135%",
+          end: "+=115%",
           pin: true,
           scrub: SCRUB,
           anticipatePin: 1,
           onUpdate: (self) => {
-            const idx = Math.min(2, Math.floor(self.progress * 3));
+            const idx = self.progress > 0.67 ? 2 : self.progress > 0.34 ? 1 : 0;
             if (idx === practiceIndex) return;
             practiceIndex = idx;
             practiceTabs.forEach((tab, i) => tab.classList.toggle("practice-tab-active", i === idx));
@@ -480,15 +463,15 @@ export default function AgencyHome() {
         .to("[data-orbit]", { rotation: 240, ease: "none", duration: 1 }, 0)
         .to("[data-orbit-chip-inner]", { rotation: "-=240", ease: "none", duration: 1 }, 0)
         .fromTo("[data-practice-glow]", { xPercent: -16 }, { xPercent: 16, ease: "none", duration: 1 }, 0)
-        .to(practicePanels[0], { autoAlpha: 0, y: -36, scale: 0.97, ease: "none", duration: 0.14 }, 0.26)
-        .to(chipSets[0], { autoAlpha: 0, scale: 0.7, ease: "none", duration: 0.14 }, 0.26)
-        .to(practicePanels[1], { autoAlpha: 1, y: 0, scale: 1, ease: "none", duration: 0.14 }, 0.3)
-        .to(chipSets[1], { autoAlpha: 1, scale: 1, ease: "none", duration: 0.14 }, 0.3)
-        .to(practicePanels[1], { autoAlpha: 0, y: -36, scale: 0.97, ease: "none", duration: 0.14 }, 0.6)
-        .to(chipSets[1], { autoAlpha: 0, scale: 0.7, ease: "none", duration: 0.14 }, 0.6)
-        .to(practicePanels[2], { autoAlpha: 1, y: 0, scale: 1, ease: "none", duration: 0.14 }, 0.64)
-        .to(chipSets[2], { autoAlpha: 1, scale: 1, ease: "none", duration: 0.14 }, 0.64)
-        .to(practicePanels[2], { scale: 1.03, ease: "none", duration: 0.22 }, 0.78);
+        .to(practicePanels[0], { autoAlpha: 0, y: -44, scale: 0.96, ease: "none", duration: 0.1 }, 0.24)
+        .to(chipSets[0], { autoAlpha: 0, scale: 0.82, ease: "none", duration: 0.1 }, 0.24)
+        .to(practicePanels[1], { autoAlpha: 1, y: 0, scale: 1, ease: "none", duration: 0.1 }, 0.34)
+        .to(chipSets[1], { autoAlpha: 1, scale: 1, ease: "none", duration: 0.1 }, 0.34)
+        .to(practicePanels[1], { autoAlpha: 0, y: -44, scale: 0.96, ease: "none", duration: 0.1 }, 0.57)
+        .to(chipSets[1], { autoAlpha: 0, scale: 0.82, ease: "none", duration: 0.1 }, 0.57)
+        .to(practicePanels[2], { autoAlpha: 1, y: 0, scale: 1, ease: "none", duration: 0.1 }, 0.67)
+        .to(chipSets[2], { autoAlpha: 1, scale: 1, ease: "none", duration: 0.1 }, 0.67)
+        .to(practicePanels[2], { scale: 1.09, y: -18, ease: "none", duration: 0.23 }, 0.77);
 
       /* ---------- SELECTED WORK CORRIDOR (desktop) ----------
          Rebuilt timing: only the 3 project cards, no detail cards.
@@ -499,8 +482,8 @@ export default function AgencyHome() {
          and the final frame is Local Caregiver centred + readable. */
       mm.add("(min-width: 1024px)", () => {
         const corridorCards = qa("[data-corridor-card]");
-        const depths = [0, -950, -1900];
-        const sideOffsets = [-14, 14, 0];
+        const depths = [0, -460, -920];
+        const sideOffsets = [-16, 16, -16];
         const workCounter = q("[data-work-counter]");
         const workTitle = q("[data-work-title]");
         const workCategory = q("[data-work-category]");
@@ -509,19 +492,19 @@ export default function AgencyHome() {
         const renderCorridor = () => {
           corridorCards.forEach((card, i) => {
             const dist = camera.z + depths[i]; // 0 when centred
-            const closeness = gsap.utils.clamp(0, 1, 1 - Math.abs(dist) / 950);
+            const closeness = gsap.utils.clamp(0, 1, 1 - Math.abs(dist) / 460);
             const passed = dist > 0;
             gsap.set(card, {
               z: depths[i],
-              xPercent: -50 + sideOffsets[i] * (passed ? Math.min(1, dist / 500) : 0),
+              xPercent: -50 + sideOffsets[i] * (passed ? Math.min(1, dist / 220) : (1 - closeness) * 1.5),
               yPercent: -50,
-              autoAlpha: dist > 620 ? 0 : 0.18 + closeness * 0.82,
-              transformPerspective: 1100,
+              autoAlpha: dist > 240 ? 0 : 0.5 + closeness * 0.5,
+              transformPerspective: 1400,
             });
-            card.style.pointerEvents = Math.abs(dist) < 300 ? "auto" : "none";
+            card.style.pointerEvents = Math.abs(dist) < 190 ? "auto" : "none";
             card.style.zIndex = String(10 + Math.round(closeness * 10));
           });
-          const idx = gsap.utils.clamp(0, 2, Math.round(camera.z / 950));
+          const idx = camera.z > 800 ? 2 : camera.z > 340 ? 1 : 0;
           if (idx !== workIndex) {
             workIndex = idx;
             const project = projects[idx];
@@ -536,14 +519,14 @@ export default function AgencyHome() {
           scrollTrigger: {
             trigger: "[data-corridor]",
             start: "top top",
-            end: "+=185%",
+            end: "+=160%",
             pin: true,
             scrub: SCRUB,
             anticipatePin: 1,
           },
         })
-          .to(camera, { z: 1900, ease: "none", duration: 1, onUpdate: renderCorridor }, 0)
-          .fromTo("[data-corridor-heading]", { xPercent: 4, autoAlpha: 1 }, { xPercent: -4, autoAlpha: 0.7, ease: "none", duration: 1 }, 0)
+          .to(camera, { z: 920, ease: "none", duration: 1, onUpdate: renderCorridor }, 0)
+          .fromTo("[data-corridor-heading]", { xPercent: 4, autoAlpha: 1 }, { xPercent: -4, autoAlpha: 0.35, ease: "none", duration: 1 }, 0)
           .fromTo("[data-corridor-glow]", { xPercent: -20 }, { xPercent: 20, ease: "none", duration: 1 }, 0);
       });
 
@@ -582,6 +565,28 @@ export default function AgencyHome() {
           scrollTrigger: { trigger: el, start: "top 92%" },
         });
       });
+
+      /* ---------- progress bar: created LAST, refreshPriority -1
+         so it refreshes after every pin spacer exists; end is the
+         true max scroll including spacers. Creating it first was
+         the v4 bug: it measured the unpinned page height and hit
+         100% halfway through. ---------- */
+      gsap.fromTo(
+        "[data-progress]",
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            start: 0,
+            end: () => ScrollTrigger.maxScroll(window),
+            scrub: 0.15,
+            invalidateOnRefresh: true,
+            refreshPriority: -1,
+          },
+        }
+      );
+      ScrollTrigger.refresh();
 
       /* magnetic buttons, fine pointers only */
       mm.add("(pointer: fine)", () => {
@@ -647,11 +652,11 @@ export default function AgencyHome() {
           counter, prev/next and scroll cue all visible. */}
       <section id="hero" data-hero className="relative flex h-[100svh] flex-col overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/20 blur-[150px]" />
-        <h1 aria-hidden data-hero-bgtype className="pointer-events-none absolute inset-x-0 top-[30%] z-0 whitespace-nowrap text-center text-[13vw] font-black uppercase leading-none tracking-tight text-white/[0.12]">
+        <h1 aria-hidden data-hero-bgtype className="pointer-events-none absolute inset-x-0 top-[34%] z-0 whitespace-nowrap text-center text-[12vw] font-black uppercase leading-none tracking-tight text-white/[0.12]">
           Frontend
         </h1>
 
-        <div data-hero-ui className="relative z-20 px-5 pt-24 sm:px-10 lg:px-16">
+        <div data-hero-ui className="relative z-20 px-5 pt-20 sm:px-10 lg:px-16">
           <p data-hero-fade className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.35em] text-[#c9a7ff]">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8e51ff] opacity-75" />
@@ -659,7 +664,7 @@ export default function AgencyHome() {
             </span>
             Israr Ahmad - Peshawar - Available immediately
           </p>
-          <div className="mt-4 text-[12vw] font-black uppercase leading-[0.92] tracking-tight sm:text-[9vw] lg:text-[5.5rem]">
+          <div className="mt-4 text-[11vw] font-black uppercase leading-[0.92] tracking-tight sm:text-[8vw] lg:text-[4.4rem]">
             <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
               <span data-hero-line className="block">Frontend</span>
             </span>
@@ -667,7 +672,7 @@ export default function AgencyHome() {
               <span data-hero-line className="text-outline-purple block">Developer</span>
             </span>
           </div>
-          <p data-hero-fade className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+          <p data-hero-fade className="mt-3 max-w-[320px] text-sm leading-relaxed text-white/85">
             3+ years building production React and Next.js apps. Scroll - the ring is the portfolio.
           </p>
         </div>
@@ -675,7 +680,7 @@ export default function AgencyHome() {
         {/* ring scene */}
         <div data-ring-scene className="ring-scene relative z-10 flex min-h-0 flex-1 items-center justify-center">
           <div data-hero-camera className="preserve-3d relative">
-            <div data-ring className="preserve-3d relative h-[300px] w-[205px] sm:h-[330px] sm:w-[230px]">
+            <div data-ring className="preserve-3d relative h-[270px] w-[195px] sm:h-[295px] sm:w-[215px]">
               {ringCards.map((card, i) => (
                 <article
                   key={card.title}
@@ -683,10 +688,11 @@ export default function AgencyHome() {
                   style={{ "--i": i }}
                 >
                   <div className={`flex h-full flex-col justify-between bg-gradient-to-br ${card.glow} p-5`}>
-                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-white/85">
+                    <div className="flex items-center justify-between whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.18em] text-white/90">
                       <span>{card.index} / 08</span>
                       <span>{card.domain || "Stack"}</span>
                     </div>
+                    <p aria-hidden className="pointer-events-none absolute -right-2 top-8 text-[7rem] font-black leading-none text-white/15">{card.index}</p>
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#e6d5ff]">{card.category}</p>
                       <h2 className="mt-2 text-[1.7rem] font-black uppercase leading-[0.95] tracking-tight">{card.title}</h2>
@@ -705,10 +711,10 @@ export default function AgencyHome() {
         </div>
 
         {/* hero bottom furniture - inside the viewport at rest */}
-        <div data-hero-ui className="relative z-20 flex items-end justify-between gap-6 px-5 pb-7 sm:px-10 lg:px-16">
+        <div data-hero-ui className="relative z-20 flex items-end justify-between gap-6 px-5 pb-6 sm:px-10 lg:px-16">
           <div>
             <p data-hero-card-category className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#c9a7ff]">Live Product - SaaS</p>
-            <p data-hero-card-title className="mt-1.5 text-3xl font-black uppercase tracking-tight sm:text-4xl">CetCars</p>
+            <p data-hero-card-title className="mt-1.5 text-3xl font-black uppercase tracking-tight text-white sm:text-4xl">CetCars</p>
             <p className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/65">
               Scroll to rotate <IconArrowDown className="h-3.5 w-3.5 animate-bounce text-[#c9a7ff]" />
             </p>
@@ -737,23 +743,23 @@ export default function AgencyHome() {
             <span className="text-outline-purple">The Code</span>
           </h2>
         </div>
-        <p className="absolute inset-x-0 bottom-10 z-10 mx-auto max-w-md px-5 text-center text-white/75">
+        <p className="absolute inset-x-0 bottom-6 z-10 mx-auto max-w-md px-5 text-center text-white/85">
           Real products, real users - built, shipped and running in production.
         </p>
       </section>
 
       {/* ================= PERSON STAGE + PURPLE WIPE ================= */}
-      <section id="about" data-person className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-8 pt-24 sm:px-10 lg:px-16">
+      <section id="about" data-person className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-8 pt-20 sm:px-10 lg:px-16">
         <div aria-hidden data-person-glow className="pointer-events-none absolute left-1/3 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/18 blur-[140px]" />
         <div className="relative z-10 flex items-center justify-between">
           <MonoLabel>02 - The Person</MonoLabel>
           <span className="hidden font-mono text-[11px] uppercase tracking-[0.35em] text-white/65 sm:block">Peshawar, Pakistan</span>
         </div>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1240px] flex-1 items-center gap-6 lg:grid-cols-[360px_1fr] lg:gap-14">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1320px] flex-1 items-center gap-6 lg:grid-cols-[380px_1fr] lg:gap-16">
           {/* portrait - head-safe crop, fits with the fan */}
           <div className="mx-auto w-full max-w-[240px] sm:max-w-[280px] lg:max-w-none">
-            <div data-person-portrait className="relative h-[34svh] overflow-hidden rounded-t-[999px] rounded-b-3xl border border-[#8e51ff]/45 bg-gradient-to-b from-[#2b1d46] to-[#100a1b] lg:h-[62svh]">
+            <div data-person-portrait className="relative h-[32svh] overflow-hidden rounded-t-[999px] rounded-b-3xl border border-[#8e51ff]/45 bg-gradient-to-b from-[#2b1d46] to-[#100a1b] lg:h-[66svh]">
               <Image data-person-img src="/israr7.png" alt="Israr Ahmad, Frontend Developer" fill sizes="(max-width: 1024px) 60vw, 360px" className="object-cover object-[center_18%]" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0611]/60 via-transparent to-transparent" />
             </div>
@@ -764,7 +770,7 @@ export default function AgencyHome() {
               <h2 className="whitespace-nowrap text-[11vw] font-black uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
                 Israr <span className="text-outline-purple">Ahmad</span>
               </h2>
-              <p className="mx-auto mt-4 max-w-xl leading-relaxed text-white/75 lg:mx-0">
+              <p className="mx-auto mt-4 max-w-xl leading-relaxed text-white/90 lg:mx-0">
                 Frontend Developer currently at Apptex, building live SaaS, wellness and marketplace
                 products with React, Next.js and TypeScript - and the MERN stack behind them.
               </p>
@@ -772,13 +778,13 @@ export default function AgencyHome() {
 
             <div className="mt-7 grid grid-cols-3 gap-3 [perspective:1200px] sm:gap-4">
               {personCards.map((card) => (
-                <article key={card.title} data-person-card className="rounded-3xl border border-[#8e51ff]/40 bg-[#1a112a]/95 p-4 backdrop-blur will-change-transform sm:p-6">
+                <article key={card.title} data-person-card className="rounded-3xl border border-[#8e51ff]/50 bg-gradient-to-b from-[#2b1d46] to-[#1a112a] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)] will-change-transform sm:p-7">
                   <p className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-[#c9a7ff] sm:text-[10px]">
                     <span>{card.index} / 03</span>
                     <span className="hidden sm:inline">{card.label}</span>
                   </p>
                   <h3 className="mt-3 text-xl font-black uppercase tracking-tight sm:text-3xl">{card.title}</h3>
-                  <p className="mt-2 hidden text-sm leading-relaxed text-white/75 sm:block">{card.text}</p>
+                  <p className="mt-2 hidden text-sm leading-relaxed text-white/85 sm:block">{card.text}</p>
                 </article>
               ))}
             </div>
@@ -807,7 +813,7 @@ export default function AgencyHome() {
       </section>
 
       {/* ================= PRACTICE / ORBIT STAGE ================= */}
-      <section id="services" data-practice className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-8 pt-24 sm:px-10 lg:px-16">
+      <section id="services" data-practice className="relative flex h-[100svh] flex-col overflow-hidden px-5 pb-8 pt-20 sm:px-10 lg:px-16">
         <div aria-hidden data-practice-glow className="pointer-events-none absolute left-1/2 top-1/2 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/18 blur-[140px]" />
         <div className="relative z-20 flex items-center justify-between">
           <MonoLabel>03 - Practice</MonoLabel>
@@ -844,11 +850,11 @@ export default function AgencyHome() {
           </div>
 
           {/* central crossfading panel */}
-          <div className="relative h-[300px] w-full max-w-xl text-center">
+          <div className="relative h-[330px] w-full max-w-xl text-center">
             {practices.map((practice) => (
               <article key={practice.title} data-practice-panel className="absolute inset-0 flex flex-col items-center justify-center">
                 <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#c9a7ff]">{practice.index} / 03</p>
-                <h2 className="mt-4 text-5xl font-black uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl">{practice.title}</h2>
+                <h2 className="mt-4 text-5xl font-black uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">{practice.title}</h2>
                 <p className="mt-5 max-w-md px-4 leading-relaxed text-white/75">{practice.text}</p>
                 <p className="mt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-[#c9a7ff]">{practice.tags}</p>
               </article>
@@ -877,14 +883,14 @@ export default function AgencyHome() {
         <div aria-hidden data-corridor-glow className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/20 blur-[140px]" />
         <div className="corridor-scene absolute inset-0">
           <div className="preserve-3d absolute inset-0">
-            <h2 aria-hidden data-corridor-heading className="pointer-events-none absolute inset-x-0 top-[16%] z-0 whitespace-nowrap text-center text-[9vw] font-black uppercase leading-none tracking-tight text-white/[0.13]">
+            <h2 aria-hidden data-corridor-heading className="pointer-events-none absolute inset-x-0 top-[13%] z-0 whitespace-nowrap text-center text-[8vw] font-black uppercase leading-none tracking-tight text-white/[0.10]">
               Live Products
             </h2>
             {projects.map((project) => (
               <article
                 key={project.title}
                 data-corridor-card
-                className="absolute left-1/2 top-1/2 z-10 w-[min(600px,50vw)] overflow-hidden rounded-[2rem] border border-[#8e51ff]/45 bg-[#100a1b] shadow-[0_40px_120px_rgba(0,0,0,0.6)] will-change-transform"
+                className="absolute left-1/2 top-1/2 z-10 w-[min(640px,52vw)] overflow-hidden rounded-[2rem] border border-[#8e51ff]/45 bg-[#100a1b] shadow-[0_40px_120px_rgba(0,0,0,0.6)] will-change-transform"
               >
                 <div className={`bg-gradient-to-br ${project.glow} p-10`}>
                   <p className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/85">
@@ -963,7 +969,7 @@ export default function AgencyHome() {
       </section>
 
       {/* ================= FINALE ================= */}
-      <section id="contact" data-finale className="relative flex min-h-[94svh] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-28 text-center sm:px-10 lg:px-16">
+      <section id="contact" data-finale className="relative z-10 flex min-h-[94svh] bg-[#0a0611] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-28 text-center sm:px-10 lg:px-16">
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e51ff]/25 blur-[150px]" />
         <div className="relative">
           <MonoLabel>05 - Have a role or a product in mind?</MonoLabel>
