@@ -215,16 +215,16 @@ html {
 }
 .ring-scene {
   perspective: 1400px;
-  --ring-radius: 250px;
+  --ring-radius: 215px;
 }
 @media (min-width: 640px) {
   .ring-scene {
-    --ring-radius: 340px;
+    --ring-radius: 300px;
   }
 }
 @media (min-width: 1280px) {
   .ring-scene {
-    --ring-radius: 345px;
+    --ring-radius: 300px;
   }
 }
 .ring-card {
@@ -242,7 +242,7 @@ html {
 /* orbit stage: diameter capped by viewport height so chips
    never touch the header or the bottom tab strip */
 .orbit-ring {
-  --orbit-r: min(32svh, 285px);
+  --orbit-r: min(29svh, 252px);
   width: calc(var(--orbit-r) * 2);
   height: calc(var(--orbit-r) * 2);
 }

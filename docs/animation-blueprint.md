@@ -1,4 +1,4 @@
-# Animation Blueprint - Pinned Scrollytelling Homepage (v5)
+# Animation Blueprint - Pinned Scrollytelling Homepage (v6)
 
 Inspiration: https://noa-vale.aura.build/ (observed behaviour; library use inferred).
 Stack: GSAP ScrollTrigger + CSS 3D + 2D canvas + Lenis inertia scrolling.
@@ -35,19 +35,22 @@ Scroll must NEVER feel stopped. Concretely:
 6. Lenis `lerp: 0.1`, ScrollTrigger `scrub: 0.35` - inertia
    without rubberiness.
 
-## Stages and pin budgets (v5)
+## Stages and pin budgets (v6)
 
-Total pinned scroll: 120 + 90 + 125 + 115 + 160 = 610% of
-viewport height (v4 was 715%, v3 1200% plus a separate wipe).
+Total pinned scroll: 100 + 90 + 100 + 100 + 150 = 540% of
+viewport height (v5 610%, v4 715%, v3 1200%). v6 rule: every
+0.25-viewport step must show SUBSTANTIAL motion (position/scale/
+rotation), not just opacity or glow drift; panel/portrait/card
+drift tweens fill every window including stage entry and exit.
 
 | Stage | Pin | Continuous motion |
 | --- | --- | --- |
 | Preloader | ~0.9s | Counter, curtain lifts 0.85s; hero states SET first, intro 0.95s, no sliced text. Once per session, click skips, CSS auto-hide 1.55s. |
-| Hero ring | `+=120%` | Ring rotates -270deg whole timeline; giant FRONTEND drifts; camera scale capped 1.2 + y drift; UI fades out last fifth. Title 4.4rem, ring 295px, radius 250/340/345px so title+controls+counter fit 959px rest height. |
-| Particle | `+=90%` | Particles start near letter targets (+-55% viewport scatter) and coalesce visibly 0-62% (pow 0.75 easing, bright alpha), scatter 66-100% overlapping heading crossfade 56-86%. Cap 1800/700. |
-| Person+wipe | `+=125%` | ONE pin. Wipe clips away 0-22%; portrait reveals HORIZONTALLY (clip inset sides 40%->0, 4-44%) so head is never sliced by a vertical wipe; img scale 1.22->1 across 4-89%. Copy 30-65%, symmetric fan (same baseline) 46-88%, arc lift 76-100%. Nav tracks About section. |
-| Orbit | `+=115%` | Orbit 240deg whole timeline; chips counter-rotate (xPercent/yPercent -50 set in GSAP so labels stay centred+upright, even 90deg spacing); panel/chip crossfades SEQUENTIAL (out 24-34%, in 34-44%; out 57-67%, in 67-77%) so titles never overlap; final panel scale 1.09. Radius `min(32svh,285px)`. |
-| Corridor | `+=160%` | Depths 0/-460/-920, camera ends 920, perspective 1400: next card already 75% scale, centred card full 640px readable, full-size window |dist|<190px clickable. Counter thresholds z>340 / z>800 (next card at 92% scale, previous faded out by dist>240) so counter never runs ahead. Distant cards side-offset x1.5, no ghost overlap. Mobile stacked panels. |
+| Hero ring | `+=100%` | Ring rotates -180deg whole timeline = exactly one 45deg card per 0.25-viewport step; camera scale 1.07; headline stays 0.85 opacity, only bottom furniture fades. Title 3.6rem, ring 250px, radius 215/300/300px, fixed-height ring scene: whole hero ~670px, fits 959px rest height with margin. |
+| Particle | `+=90%` | Particles coalesce 0-62%, scatter 66-100% overlapping heading crossfade. Cap 2600/900, radius 2-3.7, caption drifts full timeline clear of title. |
+| Person+wipe | `+=100%` | ONE pin. Wipe clips 0-18%; portrait reveals horizontally (inset sides 27%->0, 0-36%), img scale 1.18->1 across the WHOLE timeline; copy 16-46% then drifts to -16; symmetric fan 40-72%, arc lift+scale to 100%. Portrait container aspect 3/4 max-h 56svh (image is square; object-cover, no stretch), pt-24 header safe zone. |
+| Orbit | `+=100%` | Orbit 270deg whole timeline, chips counter-rotate upright; EVERY panel drifts (scale/y) in its window including Frontend entry, sequential crossfades 24-44% / 57-77%. Radius `min(29svh,252px)`, small chips so ScrollTrigger/JWT stay inside orbit and clear of tags. |
+| Corridor | `+=150%` | EQUAL-SCALE in-place corridor (v6): phase t 0->2, card i centred at t=i at scale exactly 1.0, full opacity, clickable (|d|<0.3). Crossfade only |d| 0.32-0.5 with 34% side offset + rotationY 16deg; fully hidden outside, zero ghost overlap. Counter = round(t), switches at crossfade midpoint. Replaced perspective ramp: card depth never actually moved, so projects 2-3 stayed miniature. Mobile stacked panels. |
 | Finale | flow | Masked reveal, liquid magnetic CTA, socials, back-to-top. |
 
 Chip sets: Frontend React/Next.js/TypeScript/Tailwind; Motion
@@ -59,7 +62,7 @@ GSAP/ScrollTrigger/Lenis/Canvas; Full Stack Node.js/Express/MongoDB/JWT.
 - [ ] Reverse scroll clean; corridor projects 2-3 centred both ways.
 - [ ] Progress bar 100% only at true bottom.
 - [ ] Hero at rest fully inside viewport, giant type readable.
-- [ ] Each corridor counter matches centred readable clickable card.
+- [ ] Each corridor card reaches scale 1.0 centred (all three EQUAL size), counter matches, VISIT clickable, no ghost cards.
 - [ ] Orbit chips upright; chip set matches active tab.
 - [ ] Portrait head never cropped; portrait + fan together at end.
 - [ ] Reload: no preloader repeat, no sliced hero text.
@@ -70,9 +73,9 @@ GSAP/ScrollTrigger/Lenis/Canvas; Full Stack Node.js/Express/MongoDB/JWT.
 
 - Lenis `lerp` 0.1, `SCRUB` 0.35 top of AgencyHome.jsx.
 - Pin lengths `end: "+=X%"` - lengthen pin = stretch tweens, never add holds.
-- Ring `--ring-radius` 250/340/345px; 8 cards = 45deg steps CSS+JS.
-- Particles caps 1800/700, sample step 5.
-- Corridor depths/camera z equal-opposite; 460px spacing, counter thresholds 340/800.
+- Ring `--ring-radius` 215/300/300px; 8 cards = 45deg steps CSS+JS.
+- Particles caps 2600/900, sample step 5.
+- Corridor phase t 0->2; fade band |d| 0.32-0.5, clickable |d|<0.3, counter round(t).
 - Orbit `--orbit-r` in global.css.
 - Preloader: counter 0.8s, exit 0.85s, introDelay 0.95, CSS 1.55s together.
 
