@@ -1,86 +1,48 @@
 import Link from "next/link";
-import {
-    IconBrandGithub,
-    IconBrandLinkedin,
-    IconBrandWhatsapp,
-    IconMail,
-} from "@tabler/icons-react";
 import { portfolioProfile, socialLinks } from "../../data/portfolio";
 
+/**
+ * Minimal footer: name, four social links, one line. The old footer had
+ * a description paragraph plus Navigation and Socials columns repeating
+ * the top bar.
+ */
 export default function FooterV2() {
-    return (
-        <footer className="mt-[6vw] w-full border-t border-zinc-200 bg-violet-900 text-white dark:border-violet-500/30 dark:bg-violet-900 lg:mt-[4vw]">
-            <div className="container py-14">
-                <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
-                    <div>
-                        <h3 className="text-3xl font-bold">
-                            {portfolioProfile.name}
-                        </h3>
-                        <p className="mt-3 max-w-md text-base leading-relaxed">
-                            {portfolioProfile.footerDescription}
-                        </p>
-                    </div>
+  const socials = [
+    { label: "GitHub", href: socialLinks.github },
+    { label: "LinkedIn", href: socialLinks.linkedin },
+    { label: "WhatsApp", href: socialLinks.whatsapp },
+    { label: "Email", href: socialLinks.email },
+  ];
 
-                    <div className="flex gap-20">
-                        <div>
-                            <h4 className="text-base font-semibold">
-                                Navigation
-                            </h4>
-                            <ul className="mt-4 space-y-3 text-sm">
-                                {["Home", "About", "Projects", "Contact"].map((item) => (
-                                    <li key={item}>
-                                        <Link
-                                            href={item === "Home" ? "/" : `/${item.toLowerCase()}`}
-                                            className="transform transition-colors duration-300 hover:scale-105"
-                                        >
-                                            {item}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h4 className="text-base font-semibold">
-                                Socials
-                            </h4>
-                            <ul className="mt-4 space-y-3 text-sm">
-                                {[
-                                    { icon: <IconBrandGithub size={18} />, label: "GitHub", href: socialLinks.github },
-                                    { icon: <IconBrandLinkedin size={18} />, label: "LinkedIn", href: socialLinks.linkedin },
-                                    { icon: <IconBrandWhatsapp size={18} />, label: "WhatsApp", href: socialLinks.whatsapp },
-                                    { icon: <IconMail size={18} />, label: "Email", href: socialLinks.email },
-                                ].map((social) => (
-                                    <li
-                                        key={social.label}
-                                        className="flex items-center gap-3 transition-colors duration-300 hover:text-violet-400"
-                                    >
-                                        {social.icon}
-                                        <a
-                                            href={social.href}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="hover:underline"
-                                        >
-                                            {social.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-8 dark:border-violet-500/30 md:flex-row">
-                    <p className="text-sm">
-                        © {new Date().getFullYear()} {portfolioProfile.name}. All rights reserved.
-                    </p>
-
-                    <p className="text-sm">
-                        Built with care using Next.js, Tailwind CSS, and Supabase
-                    </p>
-                </div>
-            </div>
-        </footer>
-    );
+  return (
+    <footer className="w-full border-t border-zinc-200 px-[8vw] py-12 dark:border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <p className="font-mono text-sm tracking-[0.25em]">
+          {portfolioProfile.name.toUpperCase()}
+        </p>
+        <nav className="flex gap-8">
+          {socials.map((social) => (
+            <a
+              key={social.label}
+              href={social.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm text-zinc-500 transition-colors hover:text-[var(--story-accent)] dark:text-zinc-400"
+            >
+              {social.label}
+            </a>
+          ))}
+          <Link
+            href="/resume"
+            className="text-sm text-zinc-500 transition-colors hover:text-[var(--story-accent)] dark:text-zinc-400"
+          >
+            Resume
+          </Link>
+        </nav>
+      </div>
+      <p className="mt-10 text-xs text-zinc-400 dark:text-zinc-500">
+        © {new Date().getFullYear()} {portfolioProfile.name}
+      </p>
+    </footer>
+  );
 }

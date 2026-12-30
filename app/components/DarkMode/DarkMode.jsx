@@ -16,7 +16,7 @@ export default function DarkModeToggle() {
     return (
         <button
             onClick={() => setDark(!dark)}
-            className={`absolute z-500 top-4 right-4 flex items-center w-12 h-6 md:w-16 md:h-8 p-1 rounded-full transition-colors duration-300
+            className={`fixed z-50 bottom-5 right-5 flex items-center w-12 h-6 md:w-16 md:h-8 p-1 rounded-full transition-colors duration-300
                         ${dark ? "bg-violet-500" : "bg-gray-300"}`}
         >
             {/* Circle */}

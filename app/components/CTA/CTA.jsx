@@ -1,65 +1,29 @@
 import Link from "next/link";
-import { IconDownload, IconMail, IconBriefcase } from "@tabler/icons-react";
 
-export default function CallToAction({ largeText = false }) {
-    return (
-        <section className="relative w-full py-[10vw] lg:py-[6vw] overflow-hidden container">
-
-            {/* Background Gradient */}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-br from-violet-500/10 via-transparent to-purple-500/10" />
-
-            {/* Glow blobs */}
-            <div className="absolute top-[-100px] left-[-100px] w-[300px] h-[300px] bg-violet-500/20 blur-[100px] rounded-full -z-10" />
-            <div className="absolute bottom-[-100px] right-[-100px] w-[300px] h-[300px] bg-purple-500/20 blur-[100px] rounded-full -z-10" />
-
-            <div className="mx-auto max-w-4xl text-center px-6">
-
-                {/* Heading */}
-                <h2 className={`text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-900 dark:text-white leading-tight ${largeText ? "2xl:text-5xl" : ""}`}>
-                    Let’s Build Something <span className="text-violet-500">Meaningful</span>
-                </h2>
-
-                {/* Description */}
-                <p className={`text-sm sm:text-base mt-4 max-w-xl mx-auto text-zinc-600 dark:text-gray-400 ${largeText ? "2xl:text-xl" : "2xl:text-lg"}`}>
-                    I’m open to freelance work, collaborations, and full-time opportunities.
-                    Let’s turn your ideas into real, scalable products.
-                </p>
-
-                {/* Divider line (unique touch) */}
-                <div className="mt-6 h-[1px] w-24 mx-auto bg-gradient-to-r from-transparent via-violet-500 to-transparent" />
-
-                {/* Buttons */}
-                <div className="mt-8 flex flex-wrap justify-center gap-4">
-
-                    {/* Primary */}
-                    <Link
-                        href="/contact"
-                        className={`inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 text-white font-medium shadow-md hover:bg-violet-600 hover:scale-[1.03] transition-all duration-300 ${largeText ? "text-sm sm:text-base 2xl:text-lg" : "text-sm sm:text-base"}`}
-                    >
-                        <IconBriefcase size={18} />
-                        Hire Me
-                    </Link>
-
-                    {/* Secondary */}
-                    <Link
-                        href="/resume"
-                        className={`inline-flex items-center gap-2 rounded-xl border border-violet-500/40 px-6 py-3 text-violet-600 dark:text-violet-300 hover:bg-violet-500/10 transition-all duration-300 ${largeText ? "text-sm sm:text-base 2xl:text-lg" : "text-sm sm:text-base"}`}
-                    >
-                        <IconDownload size={18} />
-                        Download Resume
-                    </Link>
-
-                    {/* Tertiary */}
-                    <Link
-                        href="/contact"
-                        className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-zinc-700 dark:text-gray-300 hover:text-violet-500 transition-all duration-300 ${largeText ? "text-sm sm:text-base 2xl:text-lg" : "text-sm sm:text-base"}`}
-                    >
-                        <IconMail size={18} />
-                        Contact
-                    </Link>
-
-                </div>
-            </div>
-        </section>
-    );
+/**
+ * Act 4 — Contact. One huge line, one button. The old version had a
+ * paragraph, divider and three competing buttons.
+ */
+export default function CallToAction() {
+  return (
+    <section className="w-full px-[8vw] py-[22vh]">
+      <p className="font-mono text-xs tracking-[0.35em] text-[var(--story-accent)]">
+        NEXT
+      </p>
+      <h2
+        className="mt-10 font-bold leading-[1.02] tracking-tight"
+        style={{ fontSize: "clamp(2.6rem, 7vw, 6.5rem)" }}
+      >
+        Let&apos;s build
+        <br />
+        something real.
+      </h2>
+      <Link
+        href="/contact"
+        className="mt-14 inline-block rounded-full bg-[var(--story-accent)] px-9 py-4 text-sm font-medium text-white transition hover:opacity-90"
+      >
+        Start a project
+      </Link>
+    </section>
+  );
 }

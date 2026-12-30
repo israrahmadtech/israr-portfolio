@@ -1,42 +1,44 @@
 export const dynamic = "force-dynamic";
-import { IconArrowRight } from '@tabler/icons-react';
-import Link from 'next/link';
-import { ProjectCard } from '../ProjectCard/ProjectCard';
-import { HoverBorderGradient } from './hover-border-gradient';
-import { getProjects } from '@/services/projects.js';
+import Link from "next/link";
+import { ProjectCard } from "../ProjectCard/ProjectCard";
+import { getProjects } from "@/services/projects.js";
 
+/**
+ * Act 3 — Proof. Big heading, three projects, one link. No intro
+ * paragraph, no gradient button chrome.
+ */
 async function ProjectSection() {
-    const projects = await getProjects();
+  const projects = await getProjects();
+  const topProjects = projects.filter((p) => p.category === "Top");
 
-    // Filter Featured projects
-    const topProjects = projects.filter(p => p.category === "Top");
-    return (
-        topProjects?.length > 0 && 
-        <section id='features' className='py-[6vw] lg:py-[3vw] w-full'>
-            <h2 className='text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 leading-6'>TOP PROJECTS</h2>
-            <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm 2xl:text-lg">
-                A selection of projects demonstrating my skills and problem-solving approach through complete, end-to-end systems.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                {topProjects?.slice(0, 3).map(project => (
-                    <ProjectCard key={project?.id + "-1"} project={project} />
-                ))}
-            </div>
-            <div className='w-full pt-5 flex justify-end'>
-                <Link href="/projects" className="group inline-flex">
-                    <HoverBorderGradient
-                        containerClassName="rounded-full"
-                        className="dark:bg-black bg-white text-black dark:text-white flex items-center space-x-2 px-4 py-1 text-sm 2xl:text-base font-medium"
-                    >
-                        <span>All Projects</span><span className='text-xs 2xl:text-sm text-violet-500'>{projects?.length}</span>
-                        <IconArrowRight
-                            className="ml-0 w-0 h-4 group-hover:ml-2 group-hover:w-4 text-violet-500 dark:text-violet-300 transform -rotate-45 translate-x-[-6px] opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
-                        />
-                    </HoverBorderGradient>
-                </Link>
-            </div>
-        </section>
-    )
+  if (!topProjects?.length) return null;
+
+  return (
+    <section id="projects" className="w-full px-[8vw] py-[18vh]">
+      <p className="font-mono text-xs tracking-[0.35em] text-[var(--story-accent)]">
+        SELECTED WORK
+      </p>
+      <h2
+        className="mt-10 font-bold leading-[1.05] tracking-tight"
+        style={{ fontSize: "clamp(2.2rem, 5.5vw, 5rem)" }}
+      >
+        Proof, not promises.
+      </h2>
+
+      <div className="mt-20 grid grid-cols-1 gap-14 md:grid-cols-2 lg:grid-cols-3">
+        {topProjects.slice(0, 3).map((project) => (
+          <ProjectCard key={project?.id} project={project} />
+        ))}
+      </div>
+
+      <Link
+        href="/projects"
+        className="mt-16 inline-block font-mono text-sm tracking-[0.25em] text-[var(--story-accent)] transition-opacity hover:opacity-60"
+      >
+        ALL PROJECTS ({projects.length}) →
+      </Link>
+    </section>
+  );
 }
 
-export default ProjectSection
+export default ProjectSection;

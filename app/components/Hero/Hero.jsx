@@ -67,8 +67,7 @@ export default function Hero() {
       </h1>
 
       <p className="hero-role mt-8 max-w-xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-xl">
-        I build production web apps — clean interfaces, real backends,
-        motion that feels alive.
+        I build production web apps with motion that feels alive.
       </p>
 
       <div className="hero-cta mt-12 flex flex-wrap items-center gap-4">
@@ -78,16 +77,10 @@ export default function Hero() {
         >
           See the work
         </Link>
-        <Link
-          href="/contact"
-          className="rounded-full border border-zinc-300 px-7 py-3.5 text-sm font-medium transition hover:border-[var(--story-accent)] hover:text-[var(--story-accent)] dark:border-white/15"
-        >
-          Let&apos;s talk
-        </Link>
       </div>
 
       <p className="hero-scroll-cue absolute bottom-10 left-[8vw] font-mono text-[11px] tracking-[0.3em] text-zinc-400">
-        SCROLL — THE STORY STARTS
+        SCROLL
       </p>
     </section>
   );

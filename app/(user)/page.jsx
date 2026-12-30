@@ -1,39 +1,23 @@
-import AboutSection from "../components/AboutSection/AboutSection"
-import CallToAction from "../components/CTA/CTA"
-import FeatureSection from "../components/FeatureSection/FeatureSection"
-import Hero from "../components/Hero/Hero"
-import { ProcessSectionV2 } from "../components/ProcessSection/ProcessSectionV2"
-import ProjectSection from "../components/ProjectSection/ProjectSection"
-import { TechStackSectionV2 } from "../components/TechStackSection/TechStackSectionV2"
-import { TestimonialSection } from "../components/TestimonialSection/TestimonialSection"
+import AboutSection from "../components/AboutSection/AboutSection";
+import CallToAction from "../components/CTA/CTA";
+import Hero from "../components/Hero/Hero";
+import ProjectSection from "../components/ProjectSection/ProjectSection";
 
+/**
+ * One story, four beats: who I am -> what I build -> proof -> contact.
+ * Feature / TechStack / Process / Testimonial sections were cut from the
+ * home page: they repeated the same claims in dense grids and made the
+ * page read congested. Their components and data remain in the codebase.
+ */
 function Home() {
   return (
     <div>
       <Hero />
-      <div className="container">
-        <AboutSection />
-      </div>
-      <div className="container">
-        <FeatureSection />
-      </div>
-      <div className="container">
-        <ProjectSection />
-      </div>
-      <div className="container">
-        <TechStackSectionV2 />
-      </div>
-      <div className="container">
-        <ProcessSectionV2 />
-      </div>
-      <div className="container">
-        <TestimonialSection />
-      </div>
-      <div className="container">
-        <CallToAction />
-      </div>
+      <AboutSection />
+      <ProjectSection />
+      <CallToAction />
     </div>
-  )
+  );
 }
 
-export default Home
+export default Home;

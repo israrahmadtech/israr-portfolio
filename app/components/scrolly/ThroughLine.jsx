@@ -46,7 +46,7 @@ export default function ThroughLine() {
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none fixed left-[4vw] top-0 z-0 hidden h-full w-6 md:block"
+      className="pointer-events-none fixed left-[2.5vw] top-0 z-0 hidden opacity-50 h-full w-6 md:block"
       viewBox="0 0 24 1000"
       preserveAspectRatio="none"
       fill="none"

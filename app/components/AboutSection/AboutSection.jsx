@@ -1,17 +1,34 @@
-import React from 'react'
-import FeaturesSectionDemo from './features-section-demo-1'
-import { portfolioProfile } from '../../data/portfolio'
+import React from "react";
 
+/**
+ * Act 2 — What I build. Three big lines, nothing else. The old version
+ * stacked a paragraph over a six-card feature grid; the grid and its
+ * copy still live in features-section-demo-1.jsx if ever needed again.
+ */
 function AboutSection() {
   return (
-    <section id='about-section' className='pt-[8vw] md:pt-[5vw] pb-[3vw] w-full'>
-      <h2 className='text-violet-500 font-semibold text-lg inline-block border-s-2 border-violet-500 ps-2 leading-6'>ABOUT ME</h2>
-      <p className="text-violet-400 dark:text-violet-300 mt-2 text-sm 2xl:text-lg">
-        {portfolioProfile.aboutDescription}
+    <section id="about-section" className="w-full px-[8vw] py-[18vh]">
+      <p className="font-mono text-xs tracking-[0.35em] text-[var(--story-accent)]">
+        WHAT I BUILD
       </p>
-      <FeaturesSectionDemo />
+      <h2
+        className="mt-10 font-bold leading-[1.05] tracking-tight"
+        style={{ fontSize: "clamp(2.2rem, 5.5vw, 5rem)" }}
+      >
+        Production web apps.
+        <br />
+        Admin dashboards.
+        <br />
+        <span className="text-zinc-400 dark:text-zinc-500">
+          Interfaces that move.
+        </span>
+      </h2>
+      <p className="mt-10 max-w-xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Senior Frontend Developer at Apptex Software Solutions. MERN +
+        Next.js, end to end — database to deployment.
+      </p>
     </section>
-  )
+  );
 }
 
-export default AboutSection
+export default AboutSection;
