@@ -7,9 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioProfile, socialLinks } from "../../data/portfolio";
 
 /**
- * Typographic footer: links row, then the name cropped by the bottom
- * edge at monumental scale. No columns, no description paragraph.
- * The name rises into its cropped resting place as the page reaches
+ * Typographic footer: links row, then the name at monumental scale,
+ * fully in view at max scroll. No columns, no description paragraph.
+ * The name rises into its resting place as the page reaches
  * the bottom — scrubbed, so scrolling back up sinks it again.
  */
 export default function FooterV2() {
@@ -32,12 +32,12 @@ export default function FooterV2() {
       // which side crops more; no edge is ever exposed.
       gsap.fromTo(
         ".footer-name",
-        { yPercent: 68, xPercent: 3.5, scale: 1.14, rotate: 1.2, opacity: 0.04, transformOrigin: "50% 100%" },
-        { yPercent: 16, xPercent: -3.5, scale: 1, rotate: 0, opacity: 0.38, ease: "none", scrollTrigger: pass() }
+        { yPercent: 34, xPercent: 2, scale: 1.06, rotate: 0.8, opacity: 0.12, transformOrigin: "50% 100%" },
+        { yPercent: 0, xPercent: -2, scale: 1, rotate: 0, opacity: 0.5, ease: "none", scrollTrigger: pass() }
       );
       gsap.fromTo(
         ".footer-links",
-        { y: 44, opacity: 0.25 },
+        { y: 32, opacity: 0.4 },
         { y: 0, opacity: 1, ease: "none", scrollTrigger: pass() }
       );
     }, rootRef);
@@ -45,8 +45,8 @@ export default function FooterV2() {
   }, []);
 
   return (
-    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pt-24">
-      <div className="footer-links flex flex-wrap items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/60">
+    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pb-10 pt-14">
+      <div className="footer-links flex flex-wrap items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/75">
         <p>© {new Date().getFullYear()} {portfolioProfile.name}</p>
         <nav className="flex flex-wrap gap-x-7 gap-y-1">
           {socials.map((social) => {
@@ -73,8 +73,8 @@ export default function FooterV2() {
 
       <p
         aria-hidden="true"
-        className="footer-name text-outline pointer-events-none mt-16 translate-y-[16%] whitespace-nowrap text-center font-display font-black uppercase leading-[0.8] opacity-30"
-        style={{ fontSize: "19vw" }}
+        className="footer-name text-outline pointer-events-none mt-10 whitespace-nowrap text-center font-display font-black uppercase leading-[0.85] opacity-50"
+        style={{ fontSize: "13.5vw" }}
       >
         Israr Ahmad
       </p>

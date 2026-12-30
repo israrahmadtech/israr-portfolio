@@ -7,7 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Act 1 — Who I am, a long opening scene (no pin, ~250vh runway).
+ * Act 1 — Who I am, an opening scene (no pin, first viewport + ~72vh runway).
  * First viewport: monumental name + portrait. As scroll develops the
  * scene, the name letters scatter apart, the portrait travels down
  * into the runway, a giant outlined DEVELOPER crosses behind, and
@@ -16,9 +16,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * reassembles the hero exactly. Text is labels and beats only.
  */
 const BEATS = [
-  { word: "Fast.", className: "left-[var(--story-gutter)] top-[6%]", serif: false },
-  { word: "clean,", className: "right-[8vw] top-[38%] font-serif font-normal normal-case italic text-[var(--story-accent)]", serif: true },
-  { word: "alive.", className: "left-[14vw] top-[70%]", serif: false },
+  { word: "Fast.", className: "left-[var(--story-gutter)] top-[10%]", serif: false },
+  { word: "clean,", className: "right-[8vw] top-[42%] font-serif font-normal normal-case italic text-[var(--story-accent)]", serif: true },
+  { word: "alive.", className: "left-[14vw] top-[72%]", serif: false },
 ];
 
 function Letters({ text, className }) {
@@ -72,16 +72,16 @@ export default function Hero() {
         defaults: { ease: "none" },
         scrollTrigger: { trigger: rootRef.current, start: "top top", end: "bottom top", scrub: 0.7 },
       })
-        .to(".hero-portrait-wrap", { yPercent: 165, xPercent: -18, rotate: 3, scale: 0.9, duration: 0.75 }, 0)
-        .to(".hero-portrait-img", { scale: 1.28, duration: 0.75 }, 0)
-        .to(".hero-portrait-glow", { opacity: 0, scale: 1.6, duration: 0.6 }, 0)
-        .to(".hero-portrait-wrap", { opacity: 0, duration: 0.2 }, 0.78);
+        .to(".hero-portrait-wrap", { yPercent: 58, xPercent: -10, rotate: 2, scale: 0.94, duration: 0.55 }, 0)
+        .to(".hero-portrait-img", { scale: 1.16, duration: 0.55 }, 0)
+        .to(".hero-portrait-glow", { opacity: 0, scale: 1.35, duration: 0.45 }, 0)
+        .to(".hero-portrait-wrap", { opacity: 0, duration: 0.18 }, 0.58);
 
       // Giant outlined DEVELOPER crosses the runway behind the beats.
       gsap.fromTo(".hero-bg-word",
-        { xPercent: 6, opacity: 0.5 },
+        { xPercent: 3, opacity: 0.3 },
         {
-          xPercent: -42, opacity: 0.5, ease: "none",
+          xPercent: -30, opacity: 0.3, ease: "none",
           scrollTrigger: { trigger: ".hero-beats", start: "top bottom", end: "bottom top", scrub: 0.7 },
         });
 
@@ -94,9 +94,9 @@ export default function Hero() {
           scrollTrigger: { trigger: beat, start: "top bottom", end: "bottom top", scrub: 0.6 },
         })
           .fromTo(beat,
-            { x: `${-14 * dir}vw`, yPercent: 55, rotate: -3 * dir, opacity: 0.08, scale: 0.88 },
+            { x: `${-8 * dir}vw`, yPercent: 34, rotate: -2 * dir, opacity: 0.15, scale: 0.94 },
             { x: "0vw", yPercent: 0, rotate: 0, opacity: 1, scale: 1, duration: 0.5 })
-          .to(beat, { x: `${10 * dir}vw`, yPercent: -55, rotate: 2 * dir, opacity: 0.12, scale: 1.06, duration: 0.5 });
+          .to(beat, { x: `${6 * dir}vw`, yPercent: -34, rotate: 1.5 * dir, opacity: 0.2, scale: 1.03, duration: 0.5 });
       });
 
       // Marquee: scrubbed one full copy, stars turn a full circle.
@@ -113,6 +113,18 @@ export default function Hero() {
       };
       gsap.to(".marquee-track", { xPercent: -33.333, ease: "none", scrollTrigger: marqueeTrigger });
       gsap.to(".marquee-star", { rotate: 360, ease: "none", scrollTrigger: { trigger: ".hero-marquee", start: "top bottom", end: "bottom top", scrub: 0.6 } });
+      // Words ride a wave as the strip crosses: alternate words rise
+      // and sink with a stagger, so the marquee undulates instead of
+      // sliding flat. Scrubbed — scroll up runs the wave backwards.
+      gsap.fromTo(".marquee-word",
+        { yPercent: (i) => (i % 2 ? 18 : -18), rotate: (i) => (i % 2 ? 2 : -2) },
+        {
+          yPercent: (i) => (i % 2 ? -18 : 18),
+          rotate: (i) => (i % 2 ? -2 : 2),
+          ease: "none",
+          stagger: { each: 0.035, from: "start" },
+          scrollTrigger: { trigger: ".hero-marquee", start: "top bottom", end: "bottom top", scrub: 0.6 },
+        });
     }, rootRef);
 
     return () => ctx.revert();
@@ -120,9 +132,9 @@ export default function Hero() {
 
   return (
     <section ref={rootRef} id="hero" className="relative w-full overflow-hidden">
-      <div className="hero-first relative flex min-h-svh flex-col px-[var(--story-gutter)] pt-24">
+      <div className="hero-first relative flex min-h-svh flex-col px-[var(--story-gutter)] pt-20">
         {/* Corner metadata — labels only */}
-        <div className="story-eyebrow flex items-start justify-between leading-relaxed text-[#ede9f7]/60">
+        <div className="story-eyebrow flex items-start justify-between leading-relaxed text-[#ede9f7]/75">
           <p className="hero-meta">
             MERN + Next.js
             <br />
@@ -139,7 +151,7 @@ export default function Hero() {
         </div>
 
         {/* Portrait fills the upper field, name overlaps it */}
-        <div className="hero-portrait-wrap pointer-events-none absolute right-[7vw] top-[12svh] z-0 w-[min(33vw,410px)] max-md:right-[5vw] max-md:top-[16svh] max-md:w-[46vw]">
+        <div className="hero-portrait-wrap pointer-events-none absolute right-[4vw] top-[11svh] z-0 w-[min(25vw,370px)] max-md:right-[6vw] max-md:top-[13svh] max-md:w-[38vw]">
           <div
             aria-hidden="true"
             className="hero-portrait-glow absolute -inset-[20%] rounded-full"
@@ -151,7 +163,7 @@ export default function Hero() {
               alt="Portrait of Israr Ahmad"
               width={1000}
               height={1000}
-              sizes="(max-width: 768px) 46vw, 410px"
+              sizes="(max-width: 768px) 38vw, 370px"
               priority
               className="hero-portrait-img aspect-[4/5] w-full object-cover object-top grayscale contrast-[1.05]"
             />
@@ -160,19 +172,19 @@ export default function Hero() {
         </div>
 
         <div className="relative z-10 mt-auto">
-          <p className="hero-hello mb-4 font-serif text-[clamp(1.4rem,3vw,2.4rem)] italic text-[var(--story-accent)]">
+          <p className="hero-hello mb-3 font-serif text-[clamp(1.4rem,3vw,2.4rem)] italic text-[var(--story-accent)]">
             hello, I&apos;m
           </p>
           <h1 aria-label="Israr Ahmad" className="hero-name font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ede9f7]">
-            <span className="block text-[19.5vw] max-md:text-[18vw]">
+            <span className="block whitespace-nowrap text-[15vw] max-md:text-[16.5vw]">
               <Letters text="Israr" className="hero-letter-1" />
             </span>
-            <span className="text-outline block pl-[16vw] text-[19.5vw] max-md:text-[18vw]">
+            <span className="text-outline block whitespace-nowrap pl-[9vw] text-[15vw] max-md:pl-[6vw] max-md:text-[16.5vw]">
               <Letters text="Ahmad" className="hero-letter-2" />
             </span>
           </h1>
 
-          <div className="hero-bottom mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-[#ede9f7]/15 pb-8 pt-6">
+          <div className="hero-bottom mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-[#ede9f7]/15 pb-6 pt-5">
             <p className="font-serif text-xl italic text-[#ede9f7]/75 sm:text-2xl">
               Production web apps, alive with motion.
             </p>
@@ -196,20 +208,20 @@ export default function Hero() {
 
       {/* Runway: the scene develops — beats travel, portrait passes,
           giant outlined word crosses behind. Length is animation. */}
-      <div className="hero-beats story-grid relative h-[125svh] md:h-[155vh]">
+      <div className="hero-beats story-grid relative h-[62svh] md:h-[72vh]">
         <p aria-hidden="true" className="absolute left-[var(--story-gutter)] top-[2%] font-mono text-[10px] uppercase tracking-[0.3em] text-[#ede9f7]/40">
           {"// scene_01 — gsap.timeline({ scrub: true })"}
         </p>
         <p
           aria-hidden="true"
-          className="hero-bg-word text-outline pointer-events-none absolute left-0 top-[30%] whitespace-nowrap font-display text-[24vw] font-black uppercase leading-none opacity-50"
+          className="hero-bg-word text-outline pointer-events-none absolute left-0 top-[2%] whitespace-nowrap font-display text-[13vw] font-black uppercase leading-none opacity-30"
         >
           Developer
         </p>
         {BEATS.map((beat) => (
           <p
             key={beat.word}
-            className={`hero-beat absolute font-display text-[15vw] font-black uppercase leading-[0.9] text-[#ede9f7] md:text-[12.5vw] ${beat.className}`}
+            className={`hero-beat absolute font-display text-[13vw] font-black uppercase leading-[0.9] text-[#ede9f7] md:text-[10vw] ${beat.className}`}
           >
             {beat.word}
           </p>
@@ -217,13 +229,13 @@ export default function Hero() {
       </div>
 
       {/* Marquee: the signature strip into Act 2, bigger and tilted */}
-      <div aria-hidden="true" className="hero-marquee -rotate-[1.2deg] scale-[1.03] overflow-hidden border-y border-[#ede9f7]/12 py-4">
+      <div aria-hidden="true" className="hero-marquee -rotate-[1.2deg] scale-[1.03] overflow-hidden border-y border-[#ede9f7]/12 py-5">
         <div className="marquee-track flex w-max whitespace-nowrap font-display text-lg font-bold uppercase tracking-[0.2em] text-[#ede9f7]/55 md:text-2xl">
           {[0, 1, 2].map((copy) => (
             <span key={copy} className="flex">
               {["Next.js", "React", "Node.js", "MongoDB", "GSAP", "TypeScript", "Tailwind", "Supabase"].map((skill) => (
                 <span key={skill} className="mx-6 flex items-center gap-12">
-                  {skill}
+                  <span className="marquee-word inline-block">{skill}</span>
                   <span className="marquee-star inline-block text-[var(--story-accent)]">✦</span>
                 </span>
               ))}

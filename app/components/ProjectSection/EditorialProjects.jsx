@@ -9,7 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 /**
  * Act 3 — Proof, as long scenes (no pin). The heading is a scene of
  * its own: PROOF letters spread and grow with scroll. Each project
- * then owns a full runway (~135vh): media swings in rotated and
+ * then owns a runway (~90vh): media swings in rotated and
  * small, settles huge mid-viewport, recedes turned the other way;
  * the index numeral scales up behind it, text counter-travels.
  * Copy is one line per project — detail lives on /projects.
@@ -19,7 +19,7 @@ const ACCENTS = ["#a678ff", "#c4b5fd", "#8e51ff", "#ddd6fe"];
 
 function Meta({ items }) {
   return (
-    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/50">
+    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/70">
       {items.filter(Boolean).join("  ·  ")}
     </p>
   );
@@ -40,14 +40,18 @@ export default function EditorialProjects({ featured, projects, count }) {
         scrollTrigger: { trigger: ".proj-head", start: "top bottom", end: "bottom top", scrub: 0.7 },
       })
         .fromTo(".proj-head-letter",
-          { xPercent: (i) => (2 - i) * 26, yPercent: 46, rotate: (i) => (i - 2) * 5, opacity: 0.25 },
-          { xPercent: (i) => (i - 2) * 10, yPercent: -30, rotate: (i) => (2 - i) * 2, opacity: 1, stagger: 0.05, duration: 1 }, 0)
+          { xPercent: (i) => (2 - i) * 13, yPercent: 34, rotate: (i) => (i - 2) * 3, opacity: 0.3 },
+          { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, stagger: 0.04, duration: 0.45 }, 0)
+        .to(".proj-head-letter",
+          { xPercent: (i) => (i - 2) * 7, yPercent: -16, rotate: (i) => (2 - i) * 1.5, opacity: 1, stagger: 0.04, duration: 0.55 }, 0.45)
         .fromTo(".proj-head-sub",
-          { x: "10vw", opacity: 0.2 },
-          { x: "-6vw", opacity: 1, duration: 1 }, 0)
+          { x: "7vw", opacity: 0.3 },
+          { x: "0vw", opacity: 1, duration: 0.45 }, 0)
+        .to(".proj-head-sub", { x: "-4vw", opacity: 1, duration: 0.55 }, 0.45)
         .fromTo(".proj-head-eyebrow",
           { x: -32, opacity: 0 },
-          { x: "5vw", opacity: 1, duration: 1 }, 0);
+          { x: "0vw", opacity: 1, duration: 0.3 }, 0)
+        .to(".proj-head-eyebrow", { x: "3vw", opacity: 1, duration: 0.7 }, 0.3);
 
       gsap.utils.toArray(".proj").forEach((el, i) => {
         const dir = i % 2 === 1 ? 1 : -1;
@@ -56,21 +60,21 @@ export default function EditorialProjects({ featured, projects, count }) {
         // mid-runway, recedes turned the opposite way. Never frozen.
         gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
           .fromTo(el.querySelector(".proj-media"),
-            { scale: 0.82, rotate: -2.6 * dir, x: `${-5 * dir}vw`, y: 90 },
+            { scale: 0.9, rotate: -1.6 * dir, x: `${-3 * dir}vw`, y: 56 },
             { scale: 1, rotate: 0, x: "0vw", y: 0, duration: 0.45 })
           .to(el.querySelector(".proj-media"),
-            { scale: 0.92, rotate: 1.8 * dir, x: `${4 * dir}vw`, y: -70, duration: 0.55 });
+            { scale: 0.97, rotate: 1 * dir, x: `${2 * dir}vw`, y: -44, duration: 0.55 });
         // Image inside parallaxes deep against the frame.
         gsap.fromTo(el.querySelector(".proj-img"),
-          { yPercent: -11, scale: 1.3 },
-          { yPercent: 11, scale: 1.3, ease: "none", scrollTrigger: pass });
+          { yPercent: -4, scale: 1.1 },
+          { yPercent: 4, scale: 1.1, ease: "none", scrollTrigger: pass });
         // Index numeral grows behind the media, travelling across.
         gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
           .fromTo(el.querySelector(".proj-index"),
-            { scale: 0.6, xPercent: -22 * dir, yPercent: 30, opacity: 0.08 },
-            { scale: 1.05, xPercent: 0, yPercent: 0, opacity: 0.5, duration: 0.5 })
+            { scale: 0.8, xPercent: -12 * dir, yPercent: 18, opacity: 0 },
+            { scale: 1, xPercent: 0, yPercent: 0, opacity: 0.38, duration: 0.5 })
           .to(el.querySelector(".proj-index"),
-            { scale: 1.3, xPercent: 22 * dir, yPercent: -30, opacity: 0.1, duration: 0.5 });
+            { scale: 1.08, xPercent: 12 * dir, yPercent: -18, opacity: 0.12, duration: 0.5 });
         // Accent glow breathes behind the scene.
         gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
           .fromTo(el.querySelector(".proj-glow"),
@@ -79,18 +83,20 @@ export default function EditorialProjects({ featured, projects, count }) {
           .to(el.querySelector(".proj-glow"),
             { scale: 1.4, opacity: 0.15, duration: 0.5 });
         // Text counter-travels; title grows slightly as it passes.
-        gsap.fromTo(el.querySelector(".proj-text"),
-          { y: 110, opacity: 0.35 },
-          { y: -110, opacity: 1, ease: "none", scrollTrigger: pass });
+        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
+          .fromTo(el.querySelector(".proj-text"),
+            { y: 72, opacity: 0.4 },
+            { y: 0, opacity: 1, duration: 0.45 })
+          .to(el.querySelector(".proj-text"), { y: -52, opacity: 1, duration: 0.55 });
         gsap.fromTo(el.querySelector(".proj-title"),
-          { scale: 0.92, transformOrigin: "left bottom" },
-          { scale: 1.05, ease: "none", scrollTrigger: pass });
+          { scale: 0.96, transformOrigin: "left bottom" },
+          { scale: 1.02, ease: "none", scrollTrigger: pass });
         // Featured typographic panel: title scales inside the frame.
         const panelTitle = el.querySelector(".proj-panel-title");
         if (panelTitle) {
           gsap.fromTo(panelTitle,
-            { yPercent: 14, scale: 0.92 },
-            { yPercent: -14, scale: 1.08, ease: "none", scrollTrigger: pass });
+            { yPercent: 7, scale: 0.98 },
+            { yPercent: -7, scale: 1.02, ease: "none", scrollTrigger: pass });
         }
       });
     }, rootRef);
@@ -105,7 +111,7 @@ export default function EditorialProjects({ featured, projects, count }) {
       {/* Heading scene */}
       <div className="proj-head relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <p className="proj-head-eyebrow story-eyebrow text-[#ede9f7]/50">
+          <p className="proj-head-eyebrow story-eyebrow text-[#ede9f7]/70">
             <span className="text-[var(--story-accent)]">02</span> — Selected work
           </p>
           <Link
@@ -116,26 +122,29 @@ export default function EditorialProjects({ featured, projects, count }) {
             <span className="mt-2 block h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] transition-transform duration-500 group-hover:scale-x-50 group-focus-visible:scale-x-50" />
           </Link>
         </div>
-        <h2 aria-label="Proof, not promises." className="mt-10 font-display font-black uppercase leading-[0.85] text-[#ede9f7]">
-          <span aria-hidden="true" className="block text-[19vw] md:text-[16.5vw]">
+        <h2 aria-label="Proof, not promises." className="mt-8 font-display font-black uppercase leading-[0.85] text-[#ede9f7]">
+          <span aria-hidden="true" className="block whitespace-nowrap text-[17vw] md:text-[14vw]">
             {"Proof".split("").map((ch, i) => (
               <span key={i} className="proj-head-letter inline-block">{ch}</span>
             ))}
           </span>
-          <span aria-hidden="true" className="proj-head-sub block pl-[22vw] font-serif text-[9vw] font-normal normal-case italic leading-[1] text-[var(--story-accent)] md:text-[7.5vw]">
+          <span aria-hidden="true" className="proj-head-sub block pl-[18vw] font-serif text-[8vw] font-normal normal-case italic leading-[1] text-[var(--story-accent)] md:text-[6.5vw]">
             not promises.
           </span>
         </h2>
       </div>
 
-      <div className="mt-[6svh] flex flex-col gap-[14svh] md:mt-[4vh] md:gap-[20vh]">
+      <div className="mt-[4svh] flex flex-col gap-[8svh] md:mt-[3vh] md:gap-[9vh]">
         {all.map((project, i) => {
           const accent = project.accent || ACCENTS[i % ACCENTS.length];
           const flip = i % 2 === 1;
           const href = project.preview || project.github;
-          const outcome = project.outcome || (project.description || "").slice(0, 110);
+          const rawOutcome = project.outcome || project.description || "";
+          const outcome = rawOutcome.length > 118
+            ? `${rawOutcome.slice(0, 118).replace(/\s+\S*$/, "")}…`
+            : rawOutcome;
           return (
-            <article key={project.id || project.title} className="proj relative flex min-h-[92svh] items-center md:min-h-[132vh]">
+            <article key={project.id || project.title} className="proj relative flex min-h-[80svh] items-center md:min-h-[90vh]">
               <div
                 aria-hidden="true"
                 className="proj-glow pointer-events-none absolute top-[calc(50%-30vw)] h-[60vw] w-[60vw] rounded-full opacity-10"
@@ -146,7 +155,7 @@ export default function EditorialProjects({ featured, projects, count }) {
               />
               <span
                 aria-hidden="true"
-                className="proj-index text-outline pointer-events-none absolute -top-[0.1em] z-0 font-display text-[clamp(5rem,17vw,17rem)] font-black leading-none opacity-40"
+                className="proj-index text-outline pointer-events-none absolute -top-[0.05em] z-0 font-display text-[clamp(4.5rem,13vw,13rem)] font-black leading-none opacity-0"
                 style={flip ? { right: "-1vw" } : { left: "-1vw" }}
               >
                 {String(i + 1).padStart(2, "0")}
@@ -166,26 +175,45 @@ export default function EditorialProjects({ featured, projects, count }) {
                         src={project.image}
                         alt={project.title}
                         fill
-                        sizes="(max-width: 768px) 100vw, 70vw"
-                        className="proj-img object-cover grayscale-[30%] transition-[filter] duration-700 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+                        sizes="(max-width: 768px) 92vw, 58vw"
+                        className="proj-img object-contain grayscale-[15%] transition-[filter] duration-700 group-hover:grayscale-0 group-focus-visible:grayscale-0"
                       />
                     </div>
                   ) : (
                     <div
-                      className="relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden p-[4vw]"
-                      style={{ background: `linear-gradient(140deg, ${accent}26, #120d1f 62%)` }}
+                      className="story-grid relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden p-[3.5vw]"
+                      style={{ background: `linear-gradient(140deg, ${accent}30, #120d1f 62%)` }}
                     >
-                      <Meta items={[project.role, project.year]} />
-                      <p className="proj-panel-title font-display text-[clamp(2.4rem,6vw,5.5rem)] font-black uppercase leading-[0.9] text-[#ede9f7]">
+                      <span
+                        aria-hidden="true"
+                        className="text-outline pointer-events-none absolute -right-[2%] top-[4%] font-display text-[11vw] font-black uppercase leading-none opacity-35"
+                      >
+                        SN
+                      </span>
+                      <div className="relative flex items-start justify-between gap-6">
+                        <Meta items={[project.role, project.year]} />
+                        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/75">
+                          <span className="pulse-dot mr-2.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: accent }} />
+                          Live in production
+                        </p>
+                      </div>
+                      <p className="proj-panel-title relative font-display text-[clamp(2.4rem,6vw,5.5rem)] font-black uppercase leading-[0.9] text-[#ede9f7]">
                         Shark
                         <br />
                         <span className="font-serif font-normal normal-case italic" style={{ color: accent }}>
                           Nutrition
                         </span>
                       </p>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/60">
-                        www.sharknutrition.pk
-                      </p>
+                      <div className="relative">
+                        <ul className="grid grid-cols-3 gap-4 border-t border-[#ede9f7]/15 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#ede9f7]/75 md:text-[11px]">
+                          <li>Storefront<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/55">Next.js, live orders</span></li>
+                          <li>Admin<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/55">Its own Next.js server</span></li>
+                          <li>Email<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/55">Brevo confirmations</span></li>
+                        </ul>
+                        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/70">
+                          www.sharknutrition.pk
+                        </p>
+                      </div>
                     </div>
                   )}
                   <span
@@ -197,15 +225,15 @@ export default function EditorialProjects({ featured, projects, count }) {
                 </a>
 
                 <div className={`proj-text ${i === 0 ? "md:col-span-3" : "md:col-span-4"} ${flip ? "md:order-1 md:col-start-1" : i === 0 ? "" : "md:col-start-9"}`}>
-                  <Meta items={[project.role || project.category, project.year]} />
+                  <Meta items={[project.role || (project.category !== "Top" ? project.category : null), project.year]} />
                   <h3 className="proj-title mt-4 font-display text-[clamp(2.1rem,4.2vw,4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
                     {project.title}
                   </h3>
                   {outcome && (
-                    <p className="mt-4 max-w-md leading-relaxed text-[#ede9f7]/65">{outcome}</p>
+                    <p className="mt-4 max-w-md leading-relaxed text-[#ede9f7]/80">{outcome}</p>
                   )}
                   {project.tech?.length > 0 && (
-                    <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ede9f7]/45">
+                    <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ede9f7]/65">
                       {project.tech.slice(0, 3).join(" · ")}
                     </p>
                   )}
