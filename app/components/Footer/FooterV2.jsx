@@ -26,14 +26,18 @@ export default function FooterV2() {
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       const pass = () => ({ trigger: rootRef.current, start: "top bottom", end: "bottom bottom", scrub: 0.8 });
+      // The name rises, travels sideways against the scroll, and
+      // settles from a slight overscale — the text is wider than its
+      // box on every viewport, so the sideways travel only changes
+      // which side crops more; no edge is ever exposed.
       gsap.fromTo(
         ".footer-name",
-        { yPercent: 46, opacity: 0.06 },
-        { yPercent: 18, opacity: 0.3, ease: "none", scrollTrigger: pass() }
+        { yPercent: 68, xPercent: 3.5, scale: 1.14, rotate: 1.2, opacity: 0.04, transformOrigin: "50% 100%" },
+        { yPercent: 16, xPercent: -3.5, scale: 1, rotate: 0, opacity: 0.38, ease: "none", scrollTrigger: pass() }
       );
       gsap.fromTo(
         ".footer-links",
-        { y: 16, opacity: 0.6 },
+        { y: 44, opacity: 0.25 },
         { y: 0, opacity: 1, ease: "none", scrollTrigger: pass() }
       );
     }, rootRef);
@@ -41,7 +45,7 @@ export default function FooterV2() {
   }, []);
 
   return (
-    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pt-14">
+    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pt-24">
       <div className="footer-links flex flex-wrap items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/60">
         <p>© {new Date().getFullYear()} {portfolioProfile.name}</p>
         <nav className="flex flex-wrap gap-x-7 gap-y-1">
@@ -69,8 +73,8 @@ export default function FooterV2() {
 
       <p
         aria-hidden="true"
-        className="footer-name text-outline pointer-events-none mt-10 translate-y-[18%] whitespace-nowrap text-center font-display font-black uppercase leading-[0.8] opacity-30"
-        style={{ fontSize: "17.5vw" }}
+        className="footer-name text-outline pointer-events-none mt-16 translate-y-[16%] whitespace-nowrap text-center font-display font-black uppercase leading-[0.8] opacity-30"
+        style={{ fontSize: "19vw" }}
       >
         Israr Ahmad
       </p>

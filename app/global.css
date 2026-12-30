@@ -173,7 +173,7 @@ button{
   --story-line-track:rgba(237,233,247,.14);
   /* Type + rhythm tokens: one eyebrow voice, one section breath */
   --story-eyebrow-tracking:.32em;
-  --story-section-y:16vh;
+  --story-section-y:20vh;
   --story-gutter:5vw;
 }
 .dark{--background:#0a0812;--foreground:#ede9f7}
@@ -201,7 +201,10 @@ p{text-wrap:pretty}
 @media (max-width:768px){.text-outline{-webkit-text-stroke-width:1.2px}}
 /* Mobile breathes shorter: same tokens, tighter values — less empty
    scroll between acts, wider gutter, eyebrow tracking that fits 320px */
-@media (max-width:768px){:root{--story-section-y:10svh;--story-gutter:6vw;--story-eyebrow-tracking:.24em}}
+@media (max-width:768px){:root{--story-section-y:13svh;--story-gutter:6vw;--story-eyebrow-tracking:.24em}}
+/* Developer grid/ruler backdrop for runway scenes: faint violet
+   columns like an editor canvas, static (motion comes from type) */
+.story-grid{background-image:linear-gradient(to right,rgba(167,120,255,.055) 1px,transparent 1px);background-size:12.5% 100%}
 /* Availability marker — static ring, no autoplay (scroll-based rule) */
 .pulse-dot{position:relative}
 .pulse-dot::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px solid var(--story-accent);opacity:.45}

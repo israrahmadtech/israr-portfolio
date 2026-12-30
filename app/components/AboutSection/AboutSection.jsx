@@ -5,20 +5,24 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Act 2 — What I build. One statement, full width, revealed word by
- * word as scroll progresses; the last line carries the accent colour
- * and reveals last — it is the payoff, not the least legible line.
- * Lines drift against each other and a violet glow swells as the
- * section crosses the viewport. Nothing settles after entry: each
- * line also parallaxes vertically at its own rate (accent line
- * nearest, moves most), the glow peaks mid-pass and dissolves on
- * exit, and eyebrow/side copy keep drifting after they arrive.
- * Transform/opacity only, scrubbed both directions, no pin.
+ * Act 2 — What I build, a long statement scene (no pin).
+ * Biography/detail lives on the About page; here the statement IS
+ * the content. Words rise and un-rotate one by one with scroll,
+ * lines travel across the viewport against each other, the accent
+ * line grows toward the viewer, then three giant outlined rows —
+ * STOREFRONTS / DASHBOARDS / MOTION — cross in opposite directions
+ * over the runway. All scroll progress, both directions.
  */
 const LINES = [
   { words: ["Production", "web", "apps."], accent: false },
   { words: ["Admin", "dashboards."], accent: false },
   { words: ["Interfaces", "that", "move."], accent: true },
+];
+
+const ROWS = [
+  { word: "Storefronts", outline: true },
+  { word: "Dashboards", outline: false },
+  { word: "Motion", outline: true },
 ];
 
 export default function AboutSection() {
@@ -29,68 +33,78 @@ export default function AboutSection() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
+      // Words build the statement: each rises, un-rotates and gains
+      // full opacity in sequence as scroll progresses — and sinks
+      // back in reverse order on scroll up.
       gsap.fromTo(
         ".about-word",
-        { opacity: 0.16 },
+        { opacity: 0.08, yPercent: 70, rotate: 5, scale: 0.9 },
         {
-          opacity: 1,
-          ease: "none",
-          stagger: 0.6,
-          scrollTrigger: { trigger: ".about-statement", start: "top 78%", end: "bottom 42%", scrub: 0.5 },
+          opacity: 1, yPercent: 0, rotate: 0, scale: 1,
+          ease: "none", stagger: 0.55,
+          scrollTrigger: { trigger: ".about-statement", start: "top 88%", end: "bottom 30%", scrub: 0.6 },
         }
       );
-      // Lines drift in opposite directions across the whole pass, so
-      // the statement keeps moving with scroll instead of settling
-      // once revealed. xPercent of the full-width line ≈ vw drift.
-      // Each line also parallaxes vertically at its own rate —
-      // yPercent of the line's own height, so the gap change scales
-      // with the type and never overlaps on mobile. The accent line
-      // is the nearest layer and moves most.
+      // Lines travel boldly against each other across the whole
+      // pass; the accent line also grows — nearest layer.
       gsap.utils.toArray(".about-line").forEach((line, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
-        const depth = 6 * (i + 1);
-        gsap.fromTo(
-          line,
-          { xPercent: -1.6 * dir, yPercent: depth },
+        gsap.fromTo(line,
+          { x: `${-5 * dir}vw`, yPercent: 10 * (i + 1), ...(i === 2 ? { scale: 0.96, transformOrigin: "left center" } : {}) },
           {
-            xPercent: 1.6 * dir,
-            yPercent: -depth,
+            x: `${5 * dir}vw`, yPercent: -10 * (i + 1),
+            ...(i === 2 ? { scale: 1.1 } : {}),
             ease: "none",
-            scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.5 },
-          }
-        );
+            scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.6 },
+          });
       });
-      // Glow swells to a mid-pass peak, then dissolves as the act
-      // leaves instead of staying at full strength into the exit.
-      gsap
-        .timeline({
-          scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.5 },
+      // Violet mood swells mid-act, dissolves on exit.
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      })
+        .fromTo(".about-glow", { opacity: 0.1, scale: 0.85 }, { opacity: 1, scale: 1.15, duration: 0.5 }, 0)
+        .to(".about-glow", { opacity: 0.25, scale: 1.3, duration: 0.5 }, 0.5);
+      // Eyebrow arrives, then keeps travelling right.
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: rootRef.current, start: "top 85%", end: "bottom top", scrub: 0.5 },
+      })
+        .fromTo(".about-eyebrow", { x: -32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.15 }, 0)
+        .to(".about-eyebrow", { x: "6vw", duration: 0.85 }, 0.15);
+      // The one-line beat + rule draw themselves with scroll.
+      gsap.fromTo(".about-beat",
+        { x: "-6vw", opacity: 0.15 },
+        {
+          x: "4vw", opacity: 1, ease: "none",
+          scrollTrigger: { trigger: ".about-beat", start: "top bottom", end: "bottom 35%", scrub: 0.6 },
+        });
+      gsap.fromTo(".about-rule",
+        { scaleX: 0 },
+        {
+          scaleX: 1, ease: "none",
+          scrollTrigger: { trigger: ".about-rule", start: "top bottom", end: "top 40%", scrub: 0.6 },
+        });
+      // Giant rows cross the runway in opposite directions, each
+      // peaking in opacity mid-viewport.
+      gsap.utils.toArray(".about-row").forEach((row, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.7 },
         })
-        .fromTo(".about-glow", { opacity: 0.15, scale: 0.92 }, { opacity: 1, scale: 1.06, ease: "none", duration: 0.5 }, 0)
-        .to(".about-glow", { opacity: 0.35, scale: 1.12, ease: "none", duration: 0.5 }, 0.5);
-      // Eyebrow arrives early, then keeps drifting right across the
-      // rest of the pass rather than freezing once visible.
-      gsap
-        .timeline({
-          scrollTrigger: { trigger: rootRef.current, start: "top 85%", end: "bottom top", scrub: 0.5 },
-        })
-        .fromTo(".about-eyebrow", { x: -24, opacity: 0 }, { x: 0, opacity: 1, ease: "none", duration: 0.18 }, 0)
-        .to(".about-eyebrow", { x: 14, ease: "none", duration: 0.82 }, 0.18);
-      // Side copy rises in, then parallaxes upward against the
-      // statement on the way out — a nearer layer, still readable.
-      gsap
-        .timeline({
-          scrollTrigger: { trigger: rootRef.current, start: "top 70%", end: "bottom top", scrub: 0.5 },
-        })
-        .fromTo(".about-side", { y: 60, opacity: 0 }, { y: 0, opacity: 1, ease: "none", duration: 0.25 }, 0)
-        .to(".about-side", { y: -28, ease: "none", duration: 0.75 }, 0.25);
+          .fromTo(row,
+            { x: `${16 * dir}vw`, opacity: 0.15, rotate: 1.5 * dir },
+            { x: "0vw", opacity: 0.95, rotate: 0, duration: 0.5 })
+          .to(row, { x: `${-16 * dir}vw`, opacity: 0.15, rotate: -1.5 * dir, duration: 0.5 });
+      });
     }, rootRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={rootRef} id="about-section" className="relative w-full bg-gradient-to-b from-[#0a0812] via-[#120d1f] to-[#0a0812] px-[var(--story-gutter)] py-[var(--story-section-y)]">
+    <section ref={rootRef} id="about-section" className="relative w-full overflow-hidden bg-gradient-to-b from-[#0a0812] via-[#120d1f] to-[#0a0812] px-[var(--story-gutter)] py-[var(--story-section-y)]">
       <div
         aria-hidden="true"
         className="about-glow pointer-events-none absolute inset-0"
@@ -100,38 +114,34 @@ export default function AboutSection() {
         <span className="text-[var(--story-accent)]">01</span> — What I build
       </p>
 
-      <h2 className="about-statement relative mt-12 font-display font-extrabold uppercase leading-[0.98] tracking-[-0.01em] text-[#ede9f7]" style={{ fontSize: "clamp(1.6rem, 7.2vw, 7rem)" }}>
+      <h2 className="about-statement relative mt-14 font-display font-extrabold uppercase leading-[0.98] tracking-[-0.01em] text-[#ede9f7]" style={{ fontSize: "clamp(1.7rem, 7.6vw, 7.5rem)" }}>
         {LINES.map((line, i) => (
-          <span key={i} className={`about-line block ${i === 1 ? "pl-[10vw]" : ""} ${i === 2 ? "pl-[4vw] font-serif font-normal normal-case italic tracking-normal" : ""} ${line.accent ? "text-[var(--story-accent)]" : ""}`}>
+          <span key={i} className={`about-line block ${i === 1 ? "pl-[6vw]" : ""} ${i === 2 ? "pl-[3vw] font-serif font-normal normal-case italic tracking-normal" : ""} ${line.accent ? "text-[var(--story-accent)]" : ""}`}>
             {line.words.map((word, j) => (
-              <span key={j} className="about-word">
-                {word}{" "}
+              <span key={j} className="about-word inline-block">
+                {word}
+                {j < line.words.length - 1 ? "\u00A0" : ""}
               </span>
             ))}
           </span>
         ))}
       </h2>
 
-      <div className="about-side relative mt-16 grid gap-10 border-t border-[#ede9f7]/12 pt-10 md:grid-cols-12">
-        <p className="max-w-xl text-lg leading-relaxed text-[#ede9f7]/70 md:col-span-6 md:col-start-7">
-          Senior Frontend Developer at Apptex Software Solutions. MERN +
-          Next.js end to end — database to deployment, with GSAP motion
-          that earns its place.
-        </p>
-        <dl className="grid grid-cols-2 gap-6 sm:grid-cols-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ede9f7]/50 md:col-span-6 md:col-start-7 [&>div]:border-t [&>div]:border-[var(--story-accent)]/30 [&>div]:pt-4">
-          <div>
-            <dt>Base</dt>
-            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ede9f7]">Peshawar, PK</dd>
-          </div>
-          <div>
-            <dt>Certified</dt>
-            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ede9f7]">SMIT Web Dev</dd>
-          </div>
-          <div className="max-sm:col-span-2">
-            <dt>Focus</dt>
-            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ede9f7]">SaaS + Ecommerce</dd>
-          </div>
-        </dl>
+      <p className="about-beat relative mt-[10vh] font-serif text-[clamp(1.5rem,3.4vw,2.8rem)] italic text-[#ede9f7]/80">
+        Database to <span className="text-[var(--story-accent)]">deployment.</span>
+      </p>
+      <div aria-hidden="true" className="about-rule relative mt-8 h-[2px] origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-transparent" />
+
+      {/* Runway rows: what he builds, as travelling type, not prose */}
+      <div aria-hidden="true" className="story-grid relative mt-[16vh] flex flex-col gap-[7vh] py-[6vh] md:gap-[10vh]">
+        {ROWS.map((row) => (
+          <p
+            key={row.word}
+            className={`about-row whitespace-nowrap text-center font-display text-[13.5vw] font-black uppercase leading-[0.9] md:text-[11.5vw] ${row.outline ? "text-outline" : "text-[#ede9f7]"}`}
+          >
+            {row.word}
+          </p>
+        ))}
       </div>
     </section>
   );

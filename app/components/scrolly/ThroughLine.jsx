@@ -19,16 +19,19 @@ export default function ThroughLine() {
   const svgRef = useRef(null);
   const pathRef = useRef(null);
   const dotRef = useRef(null);
+  const readoutRef = useRef(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
+    gsap.set(readoutRef.current, { opacity: 1 });
 
     const path = pathRef.current;
     const length = path.getTotalLength();
-    gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+    const echo = svgRef.current.querySelector(".story-line-echo");
+    gsap.set([path, echo], { strokeDasharray: length, strokeDashoffset: length });
 
-    const draw = gsap.to(path, {
+    const draw = gsap.to([path, echo], {
       strokeDashoffset: 0,
       ease: "none",
       scrollTrigger: {
@@ -37,16 +40,32 @@ export default function ThroughLine() {
         end: "bottom bottom",
         scrub: 0.6,
         onUpdate: (self) => {
+          // Developer readout: exact scroll progress + current act,
+          // updated only when the rounded percent changes.
+          const pct = Math.round(self.progress * 100);
+          if (readoutRef.current && readoutRef.current.dataset.pct !== String(pct)) {
+            readoutRef.current.dataset.pct = String(pct);
+            const act =
+              self.progress < 0.2 ? "act_01 // who" :
+              self.progress < 0.44 ? "act_02 // build" :
+              self.progress < 0.82 ? "act_03 // proof" : "act_04 // next";
+            readoutRef.current.textContent =
+              `scroll: ${String(pct).padStart(3, "0")}%  ·  ${act}`;
+          }
           const point = path.getPointAtLength(length * self.progress);
+          // Dot swells through the middle acts, settles at the ends.
+          const s = 1 + 0.9 * Math.sin(self.progress * Math.PI);
           dotRef.current?.setAttribute(
             "transform",
-            `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)})`
+            `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) scale(${s.toFixed(3)})`
           );
         },
       },
     });
 
-    // Presence follows the story arc, scrubbed both directions.
+    // The thread morphs with the story arc: it thickens (scaleX,
+    // transform only), drifts right and gains presence through the
+    // middle acts, then thins back for the finale. Both directions.
     const presence = gsap
       .timeline({
         defaults: { ease: "none" },
@@ -57,8 +76,9 @@ export default function ThroughLine() {
           scrub: 0.6,
         },
       })
-      .to(svgRef.current, { opacity: 0.6 })
-      .to(svgRef.current, { opacity: 0.38 });
+      .to(svgRef.current, { opacity: 0.75, scaleX: 2.4, x: 10, transformOrigin: "left center" }, 0)
+      .to(svgRef.current, { opacity: 0.42, scaleX: 1, x: 0 }, 1)
+      .to(readoutRef.current, { opacity: 0.35 }, 1);
 
     return () => {
       draw.scrollTrigger?.kill();
@@ -69,6 +89,14 @@ export default function ThroughLine() {
   }, []);
 
   return (
+    <>
+    <p
+      ref={readoutRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed bottom-5 left-[var(--story-gutter)] z-40 hidden font-mono text-[10px] uppercase tracking-[0.25em] text-[#ede9f7]/45 opacity-0 md:block"
+    >
+      scroll: 000% · act_01 // who
+    </p>
     <svg
       ref={svgRef}
       aria-hidden="true"
@@ -91,6 +119,15 @@ export default function ThroughLine() {
         strokeLinecap="round"
       />
       <path
+        className="story-line-echo"
+        d="M12 0 C 20 180, 4 340, 12 520 C 20 700, 4 860, 12 1000"
+        transform="translate(5 0)"
+        stroke="var(--story-accent)"
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity="0.22"
+      />
+      <path
         ref={pathRef}
         d="M12 0 C 20 180, 4 340, 12 520 C 20 700, 4 860, 12 1000"
         stroke="url(#story-line-gradient)"
@@ -103,5 +140,6 @@ export default function ThroughLine() {
         <circle r="2.6" fill="var(--story-accent-soft)" />
       </g>
     </svg>
+    </>
   );
 }
