@@ -1,6 +1,8 @@
 import { Toaster } from "react-hot-toast";
 import "./global.css";
 import { portfolioProfile } from "./data/portfolio";
+import SmoothScroll from "./components/scrolly/SmoothScroll";
+import ThroughLine from "./components/scrolly/ThroughLine";
 
 export const metadata = {
   title: portfolioProfile.name,
@@ -15,7 +17,8 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Toaster position="top-right" />
-        {children}
+        <ThroughLine />
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

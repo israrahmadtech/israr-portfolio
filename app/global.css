@@ -167,3 +167,6 @@ style{
     @apply bg-gradient-to-b from-[#8e51ff26] to-[#8e51ff0d] dark:from-[#8e51ff33] dark:to-[#8e51ff1a];
   }
 }
+/* Scrollytelling story tokens */
+:root{--story-accent:#8e51ff;--story-glow:rgba(142,81,255,.28);--story-line-track:rgba(142,81,255,.18)}
+.dark{--story-accent:#a678ff;--story-glow:rgba(142,81,255,.4);--story-line-track:rgba(255,255,255,.12)}
