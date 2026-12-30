@@ -10,13 +10,13 @@ import { portfolioProfile } from "../data/portfolio";
 export default function UserLayout({ children }) {
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#0b0a08]/90 via-[#0b0a08]/55 to-transparent px-[5vw] pb-8 pt-5 backdrop-blur-[2px]">
-        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.3em] text-[#ece7dd]">
+      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#0a0812]/92 via-[#0a0812]/60 to-transparent px-[5vw] pb-8 pt-5 backdrop-blur-[3px]">
+        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.3em] text-[#ede9f7]">
           <Link href="/" className="transition-opacity hover:opacity-60">
             {portfolioProfile.name}
             <span className="text-[var(--story-accent)]">.</span>
           </Link>
-          <nav className="flex items-center gap-8">
+          <nav aria-label="Primary" className="flex items-center gap-8">
             <Link href="/projects" className="hidden transition-opacity hover:opacity-60 sm:block">
               Work
             </Link>

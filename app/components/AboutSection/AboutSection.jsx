@@ -25,7 +25,7 @@ export default function AboutSection() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".about-word",
-        { opacity: 0.13 },
+        { opacity: 0.16 },
         {
           opacity: 1,
           ease: "none",
@@ -35,7 +35,7 @@ export default function AboutSection() {
       );
       gsap.fromTo(
         ".about-accent-word",
-        { color: "rgba(236,231,221,0.25)" },
+        { color: "rgba(237,233,247,0.28)" },
         {
           color: "var(--story-accent)",
           ease: "none",
@@ -59,12 +59,12 @@ export default function AboutSection() {
   }, []);
 
   return (
-    <section ref={rootRef} id="about-section" className="relative w-full bg-[#100e0a] px-[5vw] py-[16vh]">
-      <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ece7dd]/50">
+    <section ref={rootRef} id="about-section" className="relative w-full bg-gradient-to-b from-[#0a0812] via-[#120d1f] to-[#0a0812] px-[5vw] py-[15vh]">
+      <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ede9f7]/50">
         <span className="text-[var(--story-accent)]">01</span> — What I build
       </p>
 
-      <h2 className="about-statement mt-12 font-display font-extrabold uppercase leading-[0.98] tracking-[-0.01em] text-[#ece7dd]" style={{ fontSize: "clamp(2.6rem, 7.2vw, 7rem)" }}>
+      <h2 className="about-statement mt-12 font-display font-extrabold uppercase leading-[0.98] tracking-[-0.01em] text-[#ede9f7]" style={{ fontSize: "clamp(2.6rem, 7.2vw, 7rem)" }}>
         {LINES.map((line, i) => (
           <span key={i} className={`block ${i === 1 ? "pl-[10vw]" : ""} ${i === 2 ? "pl-[4vw] font-serif font-normal normal-case italic tracking-normal" : ""}`}>
             {line.words.map((word, j) => (
@@ -76,24 +76,24 @@ export default function AboutSection() {
         ))}
       </h2>
 
-      <div className="about-side mt-16 grid gap-10 border-t border-[#ece7dd]/12 pt-10 md:grid-cols-12">
-        <p className="max-w-xl text-lg leading-relaxed text-[#ece7dd]/70 md:col-span-6 md:col-start-7">
+      <div className="about-side mt-16 grid gap-10 border-t border-[#ede9f7]/12 pt-10 md:grid-cols-12">
+        <p className="max-w-xl text-lg leading-relaxed text-[#ede9f7]/70 md:col-span-6 md:col-start-7">
           Senior Frontend Developer at Apptex Software Solutions. MERN +
           Next.js end to end — database to deployment, with GSAP motion
           that earns its place.
         </p>
-        <dl className="grid grid-cols-3 gap-6 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ece7dd]/50 md:col-span-6 md:col-start-7">
+        <dl className="grid grid-cols-3 gap-6 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ede9f7]/50 md:col-span-6 md:col-start-7 [&>div]:border-t [&>div]:border-[var(--story-accent)]/30 [&>div]:pt-4">
           <div>
             <dt>Base</dt>
-            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ece7dd]">Peshawar, PK</dd>
+            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ede9f7]">Peshawar, PK</dd>
           </div>
           <div>
             <dt>Certified</dt>
-            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ece7dd]">SMIT Web Dev</dd>
+            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ede9f7]">SMIT Web Dev</dd>
           </div>
           <div>
             <dt>Focus</dt>
-            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ece7dd]">SaaS + Ecommerce</dd>
+            <dd className="mt-2 text-sm normal-case tracking-normal text-[#ede9f7]">SaaS + Ecommerce</dd>
           </div>
         </dl>
       </div>

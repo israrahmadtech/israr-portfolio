@@ -34,10 +34,10 @@ async function ProjectSection() {
     <section id="projects" className="relative w-full overflow-hidden px-[5vw] py-[16vh]">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ece7dd]/50">
+          <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ede9f7]/50">
             <span className="text-[var(--story-accent)]">02</span> — Selected work
           </p>
-          <h2 className="mt-8 font-display font-extrabold uppercase leading-[0.95] text-[#ece7dd]" style={{ fontSize: "clamp(2.6rem, 7vw, 6.5rem)" }}>
+          <h2 className="mt-8 font-display font-extrabold uppercase leading-[0.95] text-[#ede9f7]" style={{ fontSize: "clamp(2.6rem, 7vw, 6.5rem)" }}>
             Proof,{" "}
             <span className="font-serif font-normal normal-case italic text-[var(--story-accent)]">not</span>{" "}
             promises.
@@ -45,10 +45,10 @@ async function ProjectSection() {
         </div>
         <Link
           href="/projects"
-          className="group font-mono text-xs uppercase tracking-[0.3em] text-[#ece7dd]"
+          className="group py-2 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
         >
           All projects ({projects.length}) →
-          <span className="mt-2 block h-px w-full origin-left bg-[var(--story-accent)] transition-transform duration-500 group-hover:scale-x-50" />
+          <span className="mt-2 block h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] transition-transform duration-500 group-hover:scale-x-50" />
         </Link>
       </div>
 

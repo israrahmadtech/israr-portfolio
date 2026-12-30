@@ -58,12 +58,12 @@ export default function CallToAction() {
   const email = socialLinks.email.replace("mailto:", "");
 
   return (
-    <section ref={rootRef} className="relative w-full overflow-hidden bg-[#100e0a] px-[5vw] py-[18vh]">
-      <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ece7dd]/50">
+    <section ref={rootRef} className="relative w-full overflow-hidden bg-gradient-to-b from-[#0a0812] via-[#140e26] to-[#0a0812] px-[5vw] py-[17vh]">
+      <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ede9f7]/50">
         <span className="text-[var(--story-accent)]">03</span> — Next
       </p>
 
-      <h2 className="mt-10 font-display font-black uppercase leading-[0.88] text-[#ece7dd]" style={{ fontSize: "clamp(3rem, 10.5vw, 10rem)" }}>
+      <h2 className="mt-10 font-display font-black uppercase leading-[0.88] text-[#ede9f7]" style={{ fontSize: "clamp(3rem, 10.5vw, 10rem)" }}>
         <span className="block overflow-hidden">
           <span className="cta-line-inner block">Have an</span>
         </span>
@@ -76,20 +76,20 @@ export default function CallToAction() {
 
       <a
         href={socialLinks.email}
-        className="cta-email group mt-[8vh] block w-fit max-w-full break-all font-display font-extrabold leading-none tracking-tight text-[#ece7dd] transition-colors hover:text-[var(--story-accent)]"
+        className="cta-email group mt-[8vh] block w-fit max-w-full break-all font-display font-extrabold leading-none tracking-tight text-[#ede9f7] transition-colors hover:text-[var(--story-accent)]"
         style={{ fontSize: "clamp(1.5rem, 5.2vw, 5rem)" }}
       >
         {email}
-        <span className="mt-3 block h-[3px] w-full origin-left bg-[var(--story-accent)] transition-transform duration-500 group-hover:scale-x-[0.35]" />
+        <span className="mt-3 block h-[3px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-soft)] transition-transform duration-500 group-hover:scale-x-[0.35]" />
       </a>
 
-      <div className="mt-[8vh] flex flex-wrap gap-x-14 gap-y-4 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ece7dd]/55">
+      <div className="mt-[8vh] flex flex-wrap gap-x-14 gap-y-4 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/55">
         <p>
-          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--story-accent)] align-middle" />
+          <span className="pulse-dot mr-2.5 inline-block h-1.5 w-1.5 rounded-full bg-[var(--story-accent)] align-middle" />
           Available for new projects
         </p>
         <p>Peshawar, Pakistan{time ? ` — ${time} PKT` : ""}</p>
-        <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer" className="text-[#ece7dd] transition-opacity hover:opacity-60">
+        <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer" className="py-2 text-[#ede9f7] transition-colors hover:text-[var(--story-accent-soft)]">
           WhatsApp ↗
         </a>
       </div>

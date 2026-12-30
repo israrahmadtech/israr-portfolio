@@ -14,8 +14,8 @@ export default function FooterV2() {
   ];
 
   return (
-    <footer className="relative w-full overflow-hidden border-t border-[#ece7dd]/12 px-[5vw] pt-14">
-      <div className="flex flex-wrap items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ece7dd]/60">
+    <footer className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[5vw] pt-14">
+      <div className="flex flex-wrap items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/60">
         <p>© {new Date().getFullYear()} {portfolioProfile.name}</p>
         <nav className="flex flex-wrap gap-8">
           {socials.map((social) => (
@@ -24,23 +24,23 @@ export default function FooterV2() {
               href={social.href}
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-[var(--story-accent)]"
+              className="py-2 transition-colors hover:text-[var(--story-accent-soft)]"
             >
               {social.label} ↗
             </a>
           ))}
-          <Link href="/resume" className="transition-colors hover:text-[var(--story-accent)]">
+          <Link href="/resume" className="py-2 transition-colors hover:text-[var(--story-accent-soft)]">
             Resume
           </Link>
         </nav>
-        <a href="#hero" className="transition-colors hover:text-[var(--story-accent)]">
+        <a href="#hero" className="py-2 transition-colors hover:text-[var(--story-accent-soft)]">
           Back to top ↑
         </a>
       </div>
 
       <p
         aria-hidden="true"
-        className="text-outline pointer-events-none mt-10 translate-y-[18%] whitespace-nowrap text-center font-display font-black uppercase leading-[0.8] opacity-35"
+        className="text-outline pointer-events-none mt-10 translate-y-[18%] whitespace-nowrap text-center font-display font-black uppercase leading-[0.8] opacity-30"
         style={{ fontSize: "17.5vw" }}
       >
         Israr Ahmad

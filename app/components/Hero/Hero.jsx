@@ -25,6 +25,7 @@ export default function Hero() {
       gsap.timeline({ defaults: { ease: "power4.out" } })
         .from(".hero-line-inner", { yPercent: 115, duration: 1.15, stagger: 0.12 }, 0.1)
         .from(".hero-portrait", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.3, ease: "power4.inOut" }, 0.15)
+        .from(".hero-portrait-img", { scale: 1.18, duration: 1.6, ease: "power3.out" }, 0.15)
         .from(".hero-meta", { y: 18, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.55);
 
       // Scroll: layers separate — name lines drift apart, portrait lags.
@@ -46,7 +47,7 @@ export default function Hero() {
     <section ref={rootRef} id="hero" className="relative w-full overflow-hidden">
       <div className="relative flex min-h-svh flex-col px-[5vw] pt-24">
         {/* Corner metadata */}
-        <div className="flex items-start justify-between font-mono text-[11px] uppercase leading-relaxed tracking-[0.25em] text-[#ece7dd]/60">
+        <div className="flex items-start justify-between font-mono text-[11px] uppercase leading-relaxed tracking-[0.25em] text-[#ede9f7]/60">
           <p className="hero-meta">
             MERN + Next.js
             <br />
@@ -60,24 +61,26 @@ export default function Hero() {
           <p className="hero-meta text-right">
             Peshawar, PK
             <br />
-            <span className="text-[#ece7dd]">
-              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--story-accent)] align-middle" />
+            <span className="text-[#ede9f7]">
+              <span className="pulse-dot mr-2.5 inline-block h-1.5 w-1.5 rounded-full bg-[var(--story-accent)] align-middle" />
               Open to work
             </span>
           </p>
         </div>
 
         {/* Portrait fills the upper field, name overlaps it */}
-        <div className="hero-portrait-wrap pointer-events-none absolute right-[7vw] top-[13svh] w-[min(34vw,420px)] max-md:right-[5vw] max-md:top-[15svh] max-md:w-[52vw]">
-          <div className="hero-portrait overflow-hidden rounded-t-[999px]">
+        <div className="hero-portrait-wrap pointer-events-none absolute right-[7vw] top-[12svh] w-[min(33vw,410px)] max-md:right-[5vw] max-md:top-[16svh] max-md:w-[46vw]">
+          <div className="hero-portrait relative overflow-hidden rounded-t-[999px] ring-1 ring-[var(--story-accent)]/35">
             <Image
               src="/israr7.png"
-              alt="Israr Ahmad"
+              alt="Portrait of Israr Ahmad"
               width={1000}
               height={1000}
               priority
-              className="aspect-[4/5] w-full object-cover object-top grayscale contrast-[1.05]"
+              className="hero-portrait-img aspect-[4/5] w-full object-cover object-top grayscale contrast-[1.05]"
             />
+            {/* Violet duotone wash so the portrait belongs to the brand */}
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#2a1650]/55 via-transparent to-[#8e51ff]/15 mix-blend-multiply" />
           </div>
         </div>
 
@@ -85,31 +88,32 @@ export default function Hero() {
           <p className="hero-meta mb-4 font-serif text-[clamp(1.4rem,3vw,2.4rem)] italic text-[var(--story-accent)]">
             hello, I&apos;m
           </p>
-          <h1 className="font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ece7dd]">
+          <h1 className="font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ede9f7]">
             <span className="hero-line-1 block overflow-hidden">
-              <span className="hero-line-inner block text-[19.5vw]">Israr</span>
+              <span className="hero-line-inner block text-[19.5vw] max-md:text-[18vw]">Israr</span>
             </span>
             <span className="hero-line-2 block overflow-hidden pl-[16vw]">
-              <span className="hero-line-inner text-outline block text-[19.5vw]">Ahmad</span>
+              <span className="hero-line-inner text-outline block text-[19.5vw] max-md:text-[18vw]">Ahmad</span>
             </span>
           </h1>
 
-          <div className="hero-bottom mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-[#ece7dd]/15 pb-8 pt-6">
-            <p className="max-w-md text-base leading-relaxed text-[#ece7dd]/70 sm:text-lg">
+          <div className="hero-bottom mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-[#ede9f7]/15 pb-8 pt-6">
+            <p className="max-w-md text-base leading-relaxed text-[#ede9f7]/70 sm:text-lg">
               I build production web apps —{" "}
-              <span className="font-serif text-xl italic text-[#ece7dd]">fast, clean,</span>{" "}
+              <span className="font-serif text-xl italic text-[#ede9f7]">fast, clean,</span>{" "}
               and alive with motion.
             </p>
             <div className="flex items-center gap-10">
               <Link
                 href="/projects"
-                className="group font-mono text-xs uppercase tracking-[0.3em] text-[#ece7dd]"
+                className="group py-2 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
               >
-                See the work
-                <span className="mt-2 block h-px w-full origin-left bg-[var(--story-accent)] transition-transform duration-500 group-hover:scale-x-50" />
+                See the work{" "}
+                <span aria-hidden="true" className="inline-block text-[var(--story-accent)] transition-transform duration-300 group-hover:translate-x-1">→</span>
+                <span className="mt-2 block h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] transition-transform duration-500 group-hover:scale-x-50" />
               </Link>
-              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#ece7dd]/50">
-                Scroll ↓
+              <p className="scroll-cue font-mono text-[11px] uppercase tracking-[0.3em] text-[#ede9f7]/60">
+                Scroll <span aria-hidden="true" className="text-[var(--story-accent)]">↓</span>
               </p>
             </div>
           </div>
@@ -117,8 +121,8 @@ export default function Hero() {
       </div>
 
       {/* Marquee: the signature strip into Act 2 */}
-      <div aria-hidden="true" className="overflow-hidden border-y border-[#ece7dd]/12 py-3">
-        <div className="marquee-track flex w-max whitespace-nowrap font-display text-sm font-bold uppercase tracking-[0.2em] text-[#ece7dd]/55">
+      <div aria-hidden="true" className="overflow-hidden border-y border-[#ede9f7]/12 py-3">
+        <div className="marquee-track flex w-max whitespace-nowrap font-display text-sm font-bold uppercase tracking-[0.2em] text-[#ede9f7]/55">
           {[0, 1].map((copy) => (
             <span key={copy} className="flex">
               {["Next.js", "React", "Node.js", "MongoDB", "GSAP", "TypeScript", "Tailwind", "Supabase"].map((skill) => (

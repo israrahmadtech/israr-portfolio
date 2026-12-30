@@ -46,7 +46,7 @@ export default function ThroughLine() {
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none fixed left-[1.4vw] top-0 z-0 hidden opacity-35 h-full w-6 md:block"
+      className="pointer-events-none fixed left-[1.4vw] top-0 z-0 hidden h-full w-6 opacity-45 md:block"
       viewBox="0 0 24 1000"
       preserveAspectRatio="none"
       fill="none"
@@ -62,7 +62,7 @@ export default function ThroughLine() {
         stroke="var(--story-accent)"
         strokeWidth="1.5"
       />
-      <circle ref={dotRef} cx="12" cy="0" r="3.5" fill="var(--story-accent)" />
+      <circle ref={dotRef} cx="12" cy="0" r="3.5" fill="var(--story-accent)" style={{ filter: "drop-shadow(0 0 6px rgba(166,120,255,.9))" }} />
     </svg>
   );
 }

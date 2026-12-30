@@ -11,11 +11,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * line, one link, no badges, no pills, no duplicate Preview buttons.
  * Images clip-reveal and parallax as they pass — nothing pinned.
  */
-const ACCENTS = ["#38bdf8", "#d7ff3e", "#ff7a45", "#a678ff"];
+const ACCENTS = ["#38bdf8", "#a678ff", "#ff7a45", "#c4b5fd"];
 
 function Meta({ items }) {
   return (
-    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ece7dd]/50">
+    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/50">
       {items.filter(Boolean).join("  ·  ")}
     </p>
   );
@@ -76,7 +76,7 @@ export default function EditorialProjects({ featured, projects }) {
           <article key={project.id || project.title} className="proj relative">
             <span
               aria-hidden="true"
-              className="proj-index text-outline pointer-events-none absolute -top-[0.55em] z-0 font-display text-[clamp(6rem,15vw,15rem)] font-black leading-none opacity-45"
+              className="proj-index text-outline pointer-events-none absolute -top-[0.55em] z-0 font-display text-[clamp(6rem,15vw,15rem)] font-black leading-none opacity-40"
               style={flip ? { right: "-1vw" } : { left: "-1vw" }}
             >
               {String(i + 1).padStart(2, "0")}
@@ -87,11 +87,11 @@ export default function EditorialProjects({ featured, projects }) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className={`proj-media group relative block overflow-hidden ${i === 0 ? "md:col-span-9" : "md:col-span-7"} ${flip ? "md:order-2 md:col-start-6" : ""}`}
+                className={`proj-media group relative block overflow-hidden ring-1 ring-white/10 transition-[box-shadow] duration-500 hover:ring-[var(--story-accent)]/45 ${i === 0 ? "md:col-span-9" : "md:col-span-7"} ${flip ? "md:order-2 md:col-start-6" : ""}`}
                 aria-label={`Visit ${project.title}`}
               >
                 {project.image ? (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#171410]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#171126]">
                     <Image
                       src={project.image}
                       alt={project.title}
@@ -103,23 +103,23 @@ export default function EditorialProjects({ featured, projects }) {
                 ) : (
                   <div
                     className="relative flex aspect-[16/10] w-full flex-col justify-between p-[4vw]"
-                    style={{ background: `linear-gradient(140deg, ${accent}26, #100e0a 62%)` }}
+                    style={{ background: `linear-gradient(140deg, ${accent}26, #120d1f 62%)` }}
                   >
                     <Meta items={[project.role, project.year]} />
-                    <p className="font-display text-[clamp(2.4rem,6vw,5.5rem)] font-black uppercase leading-[0.9] text-[#ece7dd]">
+                    <p className="font-display text-[clamp(2.4rem,6vw,5.5rem)] font-black uppercase leading-[0.9] text-[#ede9f7]">
                       Shark
                       <br />
                       <span className="font-serif font-normal normal-case italic" style={{ color: accent }}>
                         Nutrition
                       </span>
                     </p>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ece7dd]/60">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/60">
                       www.sharknutrition.pk
                     </p>
                   </div>
                 )}
                 <span
-                  className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full text-lg text-[#0b0a08] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  className="absolute bottom-4 right-4 flex h-12 w-12 scale-75 items-center justify-center rounded-full text-lg text-[#0a0812] opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100"
                   style={{ background: accent }}
                 >
                   ↗
@@ -128,14 +128,14 @@ export default function EditorialProjects({ featured, projects }) {
 
               <div className={`${i === 0 ? "md:col-span-3" : "md:col-span-4"} ${flip ? "md:order-1 md:col-start-1" : i === 0 ? "" : "md:col-start-9"}`}>
                 <Meta items={[project.role || project.category, project.year]} />
-                <h3 className="mt-4 font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-extrabold uppercase leading-[0.95] text-[#ece7dd]">
+                <h3 className="mt-4 font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
                   {project.title}
                 </h3>
-                <p className="mt-4 max-w-md leading-relaxed text-[#ece7dd]/65">
+                <p className="mt-4 max-w-md leading-relaxed text-[#ede9f7]/65">
                   {project.outcome || (project.description || "").slice(0, 150)}
                 </p>
                 {project.tech?.length > 0 && (
-                  <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ece7dd]/45">
+                  <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ede9f7]/45">
                     {project.tech.slice(0, 4).join(" · ")}
                   </p>
                 )}
@@ -144,7 +144,7 @@ export default function EditorialProjects({ featured, projects }) {
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group mt-7 inline-block font-mono text-xs uppercase tracking-[0.3em] text-[#ece7dd]"
+                    className="group mt-6 inline-block py-2 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
                   >
                     Visit site ↗
                     <span className="mt-2 block h-px w-full origin-left transition-transform duration-500 group-hover:scale-x-50" style={{ background: accent }} />

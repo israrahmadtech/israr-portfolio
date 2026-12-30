@@ -158,31 +158,52 @@ button{
 }
 
 /* ===== Scrollytelling design system (one token home) =====
-   Warm ink + bone paper + chartreuse signal. Purple is retired as the
-   house colour; it survives only as one per-project accent. */
+   Brand colour is the user's violet, refined: violet-black ink,
+   lavender-bone paper, deep violet + bright violet accent, soft lilac
+   as the secondary tone. No glow blob, no single-colour monotony —
+   per-project accents still vary inside Act 3. */
 :root{
-  --story-ink:#0b0a08;
-  --story-ink-2:#100e0a;
-  --story-paper:#ece7dd;
-  --story-accent:#d7ff3e;
-  --story-line-track:rgba(236,231,221,.14);
+  --story-ink:#0a0812;
+  --story-ink-2:#120d1f;
+  --story-paper:#ede9f7;
+  --story-accent:#a678ff;
+  --story-accent-deep:#8e51ff;
+  --story-accent-soft:#c4b5fd;
+  --story-accent-dim:rgba(142,81,255,.16);
+  --story-line-track:rgba(237,233,247,.14);
 }
-.dark{--background:#0b0a08;--foreground:#ece7dd}
-body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font-display),system-ui,sans-serif}
-::selection{background:var(--story-accent);color:#0b0a08}
+.dark{--background:#0a0812;--foreground:#ede9f7}
+html{overflow-x:clip}
+body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font-display),system-ui,sans-serif;overflow-x:clip}
+::selection{background:var(--story-accent-deep);color:#fff}
+/* Visible keyboard focus everywhere, in brand violet */
+:focus-visible{outline:2px solid var(--story-accent);outline-offset:3px;border-radius:2px}
+/* Quiet violet scrollbar */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--story-ink)}
+::-webkit-scrollbar-thumb{background:#2c2145;border-radius:8px;border:2px solid var(--story-ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--story-accent-deep)}
 .font-display{font-family:var(--font-display),system-ui,sans-serif}
 .font-serif{font-family:var(--font-serif),Georgia,serif}
 .font-mono{font-family:var(--font-mono),ui-monospace,monospace}
-/* Outlined display type — the signature device */
-.text-outline{color:transparent;-webkit-text-stroke:2px rgba(236,231,221,.85)}
+/* Outlined display type — the signature device, violet-tinted stroke */
+.text-outline{color:transparent;-webkit-text-stroke:2px rgba(196,181,253,.8)}
 @media (max-width:768px){.text-outline{-webkit-text-stroke-width:1.2px}}
+/* Availability pulse — transform/opacity only */
+.pulse-dot{position:relative}
+.pulse-dot::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px solid var(--story-accent);opacity:.7;animation:pulse-ring 2.4s ease-out infinite}
+@keyframes pulse-ring{0%{transform:scale(.55);opacity:.8}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}
+/* Scroll cue drift */
+.scroll-cue{animation:scroll-cue 2.2s ease-in-out infinite}
+@keyframes scroll-cue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(5px);opacity:1}}
 /* Film grain, fixed, never intercepts */
 .grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain-shift 9s steps(6) infinite}
 @keyframes grain-shift{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-4%)}60%{transform:translate(-3%,-2%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
-.marquee-track{animation:marquee 26s linear infinite}
+.marquee-track{animation:marquee 34s linear infinite}
+.marquee-track:hover{animation-play-state:paused}
 @keyframes marquee{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){
-  .grain,.marquee-track{animation:none}
+  .grain,.marquee-track,.pulse-dot::after,.scroll-cue{animation:none}
 }
