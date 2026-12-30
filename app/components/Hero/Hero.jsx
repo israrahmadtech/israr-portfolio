@@ -21,23 +21,46 @@ export default function Hero() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      // Entrance: masked line reveals + portrait clip reveal.
-      gsap.timeline({ defaults: { ease: "power4.out" } })
-        .from(".hero-line-inner", { yPercent: 115, duration: 1.15, stagger: 0.12 }, 0.1)
-        .from(".hero-portrait", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.3, ease: "power4.inOut" }, 0.15)
-        .from(".hero-portrait-img", { scale: 1.18, duration: 1.6, ease: "power3.out" }, 0.15)
-        .from(".hero-meta", { y: 18, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.55);
-
-      // Scroll: layers separate — name lines drift apart, portrait lags.
+      // Every motion is scroll progress, both directions (user rule
+      // 2026-12-30): no time-based entrance, no autoplay loop. At rest
+      // (scroll 0) the hero is fully readable; scrolling separates the
+      // layers, scrolling back up restores them exactly.
       gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: { trigger: rootRef.current, start: "top top", end: "bottom top", scrub: 0.6 },
       })
-        .to(".hero-line-1", { xPercent: -6 }, 0)
-        .to(".hero-line-2", { xPercent: 5 }, 0)
+        // Name lines separate on both axes while the whole name
+        // recedes slightly, so Act 1 exits with depth, not a slide.
+        .to(".hero-line-1", { xPercent: -6, y: "-1vw" }, 0)
+        .to(".hero-line-2", { xPercent: 5, y: "1vw" }, 0)
+        .to(".hero-name", { scale: 0.97, transformOrigin: "left bottom" }, 0)
         .to(".hero-portrait-wrap", { yPercent: 14 }, 0)
+        .to(".hero-portrait-img", { scale: 1.14 }, 0)
+        // Violet halo behind the portrait (same glow language as
+        // Acts 2–3) swells and dissolves as the hero leaves.
+        .to(".hero-portrait-glow", { opacity: 0, scale: 1.3 }, 0)
         .to(".hero-meta", { opacity: 0, y: -30 }, 0)
-        .to(".hero-bottom", { opacity: 0 }, 0);
+        // "hello, I'm" drifts less than the corner meta — nearer
+        // layer, slower separation.
+        .to(".hero-hello", { opacity: 0, y: -14 }, 0)
+        .to(".hero-bottom", { opacity: 0, y: 24 }, 0)
+        .to(".scroll-cue-arrow", { y: 10, opacity: 0 }, 0);
+
+      // Marquee is scrubbed too: it travels exactly one copy as the
+      // strip crosses the viewport and reverses on scroll up, instead
+      // of looping on its own clock.
+      gsap.to(".marquee-track", {
+        xPercent: -33.333,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero-marquee", start: "top bottom", end: "bottom top", scrub: 0.6 },
+      });
+      // The ✦ separators turn with the same scroll pass, so the strip
+      // feels machined to the scroll rather than printed on it.
+      gsap.to(".marquee-star", {
+        rotate: 180,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero-marquee", start: "top bottom", end: "bottom top", scrub: 0.6 },
+      });
     }, rootRef);
 
     return () => ctx.revert();
@@ -47,7 +70,7 @@ export default function Hero() {
     <section ref={rootRef} id="hero" className="relative w-full overflow-hidden">
       <div className="relative flex min-h-svh flex-col px-[5vw] pt-24">
         {/* Corner metadata */}
-        <div className="flex items-start justify-between font-mono text-[11px] uppercase leading-relaxed tracking-[0.25em] text-[#ede9f7]/60">
+        <div className="story-eyebrow flex items-start justify-between leading-relaxed text-[#ede9f7]/60">
           <p className="hero-meta">
             MERN + Next.js
             <br />
@@ -70,12 +93,18 @@ export default function Hero() {
 
         {/* Portrait fills the upper field, name overlaps it */}
         <div className="hero-portrait-wrap pointer-events-none absolute right-[7vw] top-[12svh] w-[min(33vw,410px)] max-md:right-[5vw] max-md:top-[16svh] max-md:w-[46vw]">
+          <div
+            aria-hidden="true"
+            className="hero-portrait-glow absolute -inset-[20%] rounded-full"
+            style={{ background: "radial-gradient(circle, var(--story-accent-dim) 0%, transparent 65%)" }}
+          />
           <div className="hero-portrait relative overflow-hidden rounded-t-[999px] ring-1 ring-[var(--story-accent)]/35">
             <Image
               src="/israr7.png"
               alt="Portrait of Israr Ahmad"
               width={1000}
               height={1000}
+              sizes="(max-width: 768px) 46vw, 410px"
               priority
               className="hero-portrait-img aspect-[4/5] w-full object-cover object-top grayscale contrast-[1.05]"
             />
@@ -85,10 +114,10 @@ export default function Hero() {
         </div>
 
         <div className="relative z-10 mt-auto">
-          <p className="hero-meta mb-4 font-serif text-[clamp(1.4rem,3vw,2.4rem)] italic text-[var(--story-accent)]">
+          <p className="hero-hello mb-4 font-serif text-[clamp(1.4rem,3vw,2.4rem)] italic text-[var(--story-accent)]">
             hello, I&apos;m
           </p>
-          <h1 className="font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ede9f7]">
+          <h1 className="hero-name font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ede9f7]">
             <span className="hero-line-1 block overflow-hidden">
               <span className="hero-line-inner block text-[19.5vw] max-md:text-[18vw]">Israr</span>
             </span>
@@ -106,14 +135,15 @@ export default function Hero() {
             <div className="flex items-center gap-10">
               <Link
                 href="/projects"
-                className="group py-2 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
+                className="group py-3 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
               >
                 See the work{" "}
                 <span aria-hidden="true" className="inline-block text-[var(--story-accent)] transition-transform duration-300 group-hover:translate-x-1">→</span>
                 <span className="mt-2 block h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] transition-transform duration-500 group-hover:scale-x-50" />
               </Link>
-              <p className="scroll-cue font-mono text-[11px] uppercase tracking-[0.3em] text-[#ede9f7]/60">
-                Scroll <span aria-hidden="true" className="text-[var(--story-accent)]">↓</span>
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#ede9f7]/60">
+                Scroll{" "}
+                <span aria-hidden="true" className="scroll-cue-arrow inline-block text-[var(--story-accent)]">↓</span>
               </p>
             </div>
           </div>
@@ -121,14 +151,14 @@ export default function Hero() {
       </div>
 
       {/* Marquee: the signature strip into Act 2 */}
-      <div aria-hidden="true" className="overflow-hidden border-y border-[#ede9f7]/12 py-3">
+      <div aria-hidden="true" className="hero-marquee overflow-hidden border-y border-[#ede9f7]/12 py-3">
         <div className="marquee-track flex w-max whitespace-nowrap font-display text-sm font-bold uppercase tracking-[0.2em] text-[#ede9f7]/55">
-          {[0, 1].map((copy) => (
+          {[0, 1, 2].map((copy) => (
             <span key={copy} className="flex">
               {["Next.js", "React", "Node.js", "MongoDB", "GSAP", "TypeScript", "Tailwind", "Supabase"].map((skill) => (
                 <span key={skill} className="mx-6 flex items-center gap-12">
                   {skill}
-                  <span className="text-[var(--story-accent)]">✦</span>
+                  <span className="marquee-star inline-block text-[var(--story-accent)]">✦</span>
                 </span>
               ))}
             </span>

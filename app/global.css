@@ -171,10 +171,20 @@ button{
   --story-accent-soft:#c4b5fd;
   --story-accent-dim:rgba(142,81,255,.16);
   --story-line-track:rgba(237,233,247,.14);
+  /* Type + rhythm tokens: one eyebrow voice, one section breath */
+  --story-eyebrow-tracking:.32em;
+  --story-section-y:16vh;
+  --story-gutter:5vw;
 }
 .dark{--background:#0a0812;--foreground:#ede9f7}
 html{overflow-x:clip}
-body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font-display),system-ui,sans-serif;overflow-x:clip}
+body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font-display),system-ui,sans-serif;overflow-x:clip;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1}
+/* Display lines balance, body copy avoids orphans */
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+/* The one eyebrow voice across every act (was .25/.30/.35em ad hoc) */
+.story-eyebrow{font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking)}
 ::selection{background:var(--story-accent-deep);color:#fff}
 /* Visible keyboard focus everywhere, in brand violet */
 :focus-visible{outline:2px solid var(--story-accent);outline-offset:3px;border-radius:2px}
@@ -189,21 +199,22 @@ body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font
 /* Outlined display type — the signature device, violet-tinted stroke */
 .text-outline{color:transparent;-webkit-text-stroke:2px rgba(196,181,253,.8)}
 @media (max-width:768px){.text-outline{-webkit-text-stroke-width:1.2px}}
-/* Availability pulse — transform/opacity only */
+/* Mobile breathes shorter: same tokens, tighter values — less empty
+   scroll between acts, wider gutter, eyebrow tracking that fits 320px */
+@media (max-width:768px){:root{--story-section-y:10svh;--story-gutter:6vw;--story-eyebrow-tracking:.24em}}
+/* Availability marker — static ring, no autoplay (scroll-based rule) */
 .pulse-dot{position:relative}
-.pulse-dot::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px solid var(--story-accent);opacity:.7;animation:pulse-ring 2.4s ease-out infinite}
-@keyframes pulse-ring{0%{transform:scale(.55);opacity:.8}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}
-/* Scroll cue drift */
-.scroll-cue{animation:scroll-cue 2.2s ease-in-out infinite}
-@keyframes scroll-cue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(5px);opacity:1}}
-/* Film grain, fixed, never intercepts */
-.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain-shift 9s steps(6) infinite}
-@keyframes grain-shift{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-4%)}60%{transform:translate(-3%,-2%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
-.marquee-track{animation:marquee 34s linear infinite}
-.marquee-track:hover{animation-play-state:paused}
-@keyframes marquee{to{transform:translateX(-50%)}}
+.pulse-dot::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px solid var(--story-accent);opacity:.45}
+/* Film grain, fixed, never intercepts. Static on purpose: the old
+   autoplay shift loop broke the scroll-based rule and kept a
+   200%-of-viewport layer compositing forever; one viewport-sized
+   static layer gives the same texture for free. */
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Marquee + scroll cue move only with scroll (GSAP scrub in Hero.jsx).
+   Reduced motion also stills the small hover transitions, not just
+   the GSAP scenes (which already return early). */
 @media (prefers-reduced-motion:reduce){
-  .grain,.marquee-track,.pulse-dot::after,.scroll-cue{animation:none}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}
+  main#main{scroll-behavior:auto}
 }
