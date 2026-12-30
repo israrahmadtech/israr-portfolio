@@ -2,9 +2,8 @@ import Link from "next/link";
 import { portfolioProfile, socialLinks } from "../../data/portfolio";
 
 /**
- * Minimal footer: name, four social links, one line. The old footer had
- * a description paragraph plus Navigation and Socials columns repeating
- * the top bar.
+ * Typographic footer: links row, then the name cropped by the bottom
+ * edge at monumental scale. No columns, no description paragraph.
  */
 export default function FooterV2() {
   const socials = [
@@ -15,33 +14,36 @@ export default function FooterV2() {
   ];
 
   return (
-    <footer className="w-full border-t border-zinc-200 px-[8vw] py-12 dark:border-white/10">
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <p className="font-mono text-sm tracking-[0.25em]">
-          {portfolioProfile.name.toUpperCase()}
-        </p>
-        <nav className="flex gap-8">
+    <footer className="relative w-full overflow-hidden border-t border-[#ece7dd]/12 px-[5vw] pt-14">
+      <div className="flex flex-wrap items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ece7dd]/60">
+        <p>© {new Date().getFullYear()} {portfolioProfile.name}</p>
+        <nav className="flex flex-wrap gap-8">
           {socials.map((social) => (
             <a
               key={social.label}
               href={social.href}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-zinc-500 transition-colors hover:text-[var(--story-accent)] dark:text-zinc-400"
+              className="transition-colors hover:text-[var(--story-accent)]"
             >
-              {social.label}
+              {social.label} ↗
             </a>
           ))}
-          <Link
-            href="/resume"
-            className="text-sm text-zinc-500 transition-colors hover:text-[var(--story-accent)] dark:text-zinc-400"
-          >
+          <Link href="/resume" className="transition-colors hover:text-[var(--story-accent)]">
             Resume
           </Link>
         </nav>
+        <a href="#hero" className="transition-colors hover:text-[var(--story-accent)]">
+          Back to top ↑
+        </a>
       </div>
-      <p className="mt-10 text-xs text-zinc-400 dark:text-zinc-500">
-        © {new Date().getFullYear()} {portfolioProfile.name}
+
+      <p
+        aria-hidden="true"
+        className="text-outline pointer-events-none mt-10 translate-y-[18%] whitespace-nowrap text-center font-display font-black uppercase leading-[0.8] opacity-35"
+        style={{ fontSize: "17.5vw" }}
+      >
+        Israr Ahmad
       </p>
     </footer>
   );

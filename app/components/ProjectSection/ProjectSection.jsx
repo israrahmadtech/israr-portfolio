@@ -1,42 +1,58 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { ProjectCard } from "../ProjectCard/ProjectCard";
+import EditorialProjects from "./EditorialProjects";
 import { getProjects } from "@/services/projects.js";
 
 /**
- * Act 3 — Proof. Big heading, three projects, one link. No intro
- * paragraph, no gradient button chrome.
+ * Act 3 — Proof. SharkNutrition leads: it is the newest production
+ * work (live ecommerce, separate Next.js admin, Brevo email). Facts
+ * only, no invented metrics. Database projects follow editorially.
  */
-async function ProjectSection() {
-  const projects = await getProjects();
-  const topProjects = projects.filter((p) => p.category === "Top");
+const FEATURED = {
+  id: "sharknutrition",
+  title: "Shark Nutrition",
+  role: "Full-stack build",
+  year: "2026",
+  accent: "#38bdf8",
+  preview: "https://www.sharknutrition.pk",
+  outcome:
+    "Live ecommerce storefront rebuilt in Next.js with a separate admin on its own server — orders, coupons, blog, dashboard charts and Brevo order emails.",
+  tech: ["Next.js", "MongoDB", "Tailwind", "Brevo"],
+};
 
-  if (!topProjects?.length) return null;
+async function ProjectSection() {
+  let projects = [];
+  try {
+    projects = await getProjects();
+  } catch {
+    projects = [];
+  }
+  const top = projects.filter((p) => p.category === "Top");
+  const rest = (top.length ? top : projects).slice(0, 2);
 
   return (
-    <section id="projects" className="w-full px-[8vw] py-[18vh]">
-      <p className="font-mono text-xs tracking-[0.35em] text-[var(--story-accent)]">
-        SELECTED WORK
-      </p>
-      <h2
-        className="mt-10 font-bold leading-[1.05] tracking-tight"
-        style={{ fontSize: "clamp(2.2rem, 5.5vw, 5rem)" }}
-      >
-        Proof, not promises.
-      </h2>
-
-      <div className="mt-20 grid grid-cols-1 gap-14 md:grid-cols-2 lg:grid-cols-3">
-        {topProjects.slice(0, 3).map((project) => (
-          <ProjectCard key={project?.id} project={project} />
-        ))}
+    <section id="projects" className="relative w-full overflow-hidden px-[5vw] py-[16vh]">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-[#ece7dd]/50">
+            <span className="text-[var(--story-accent)]">02</span> — Selected work
+          </p>
+          <h2 className="mt-8 font-display font-extrabold uppercase leading-[0.95] text-[#ece7dd]" style={{ fontSize: "clamp(2.6rem, 7vw, 6.5rem)" }}>
+            Proof,{" "}
+            <span className="font-serif font-normal normal-case italic text-[var(--story-accent)]">not</span>{" "}
+            promises.
+          </h2>
+        </div>
+        <Link
+          href="/projects"
+          className="group font-mono text-xs uppercase tracking-[0.3em] text-[#ece7dd]"
+        >
+          All projects ({projects.length}) →
+          <span className="mt-2 block h-px w-full origin-left bg-[var(--story-accent)] transition-transform duration-500 group-hover:scale-x-50" />
+        </Link>
       </div>
 
-      <Link
-        href="/projects"
-        className="mt-16 inline-block font-mono text-sm tracking-[0.25em] text-[var(--story-accent)] transition-opacity hover:opacity-60"
-      >
-        ALL PROJECTS ({projects.length}) →
-      </Link>
+      <EditorialProjects featured={FEATURED} projects={rest} />
     </section>
   );
 }

@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { portfolioProfile } from "../../data/portfolio";
 
 /**
- * Act 1 — Who I am.
- * A long scroll runway (no pin): the name is huge, the text is almost
- * nothing, and as the user scrolls the typography drifts, scales and
- * hands over to the next act while the through-line starts its journey.
- * Motion is progress-tied and reverses on scroll up.
+ * Act 1 — Who I am, as an authored scene (no pin).
+ * The name is monumental and cropped by the viewport edge, the portrait
+ * fills the upper field, metadata sits in the corners, and the CTA +
+ * scroll cue live inside the first viewport. Scrolling separates the
+ * layers at different rates; the marquee carries the eye into Act 2.
  */
 export default function Hero() {
   const rootRef = useRef(null);
@@ -21,67 +21,116 @@ export default function Hero() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: rootRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      });
+      // Entrance: masked line reveals + portrait clip reveal.
+      gsap.timeline({ defaults: { ease: "power4.out" } })
+        .from(".hero-line-inner", { yPercent: 115, duration: 1.15, stagger: 0.12 }, 0.1)
+        .from(".hero-portrait", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.3, ease: "power4.inOut" }, 0.15)
+        .from(".hero-meta", { y: 18, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.55);
 
-      // Layers separate at different speeds — depth without locking.
-      tl.to(".hero-kicker", { y: -120, opacity: 0 }, 0)
-        .to(".hero-name", { y: -180, scale: 0.92, opacity: 0.15 }, 0)
-        .to(".hero-role", { y: -90, opacity: 0 }, 0)
-        .to(".hero-cta", { y: -60, opacity: 0 }, 0)
-        .to(".hero-glow", { y: 160, scale: 1.25, opacity: 0.4 }, 0)
-        .to(".hero-scroll-cue", { opacity: 0 }, 0);
+      // Scroll: layers separate — name lines drift apart, portrait lags.
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: rootRef.current, start: "top top", end: "bottom top", scrub: 0.6 },
+      })
+        .to(".hero-line-1", { xPercent: -6 }, 0)
+        .to(".hero-line-2", { xPercent: 5 }, 0)
+        .to(".hero-portrait-wrap", { yPercent: 14 }, 0)
+        .to(".hero-meta", { opacity: 0, y: -30 }, 0)
+        .to(".hero-bottom", { opacity: 0 }, 0);
     }, rootRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      ref={rootRef}
-      id="hero"
-      className="relative flex min-h-[135svh] w-full flex-col justify-center overflow-hidden px-[8vw] md:min-h-[160svh]"
-    >
-      <div
-        aria-hidden="true"
-        className="hero-glow pointer-events-none absolute -left-40 top-1/4 h-[34rem] w-[34rem] rounded-full opacity-70 blur-3xl"
-        style={{ background: "radial-gradient(circle, var(--story-glow), transparent 65%)" }}
-      />
+    <section ref={rootRef} id="hero" className="relative w-full overflow-hidden">
+      <div className="relative flex min-h-svh flex-col px-[5vw] pt-24">
+        {/* Corner metadata */}
+        <div className="flex items-start justify-between font-mono text-[11px] uppercase leading-relaxed tracking-[0.25em] text-[#ece7dd]/60">
+          <p className="hero-meta">
+            MERN + Next.js
+            <br />
+            Developer
+          </p>
+          <p className="hero-meta hidden text-center md:block">
+            Portfolio
+            <br />
+            <span className="font-serif text-base normal-case italic tracking-normal text-[var(--story-accent)]">vol.</span> 2026
+          </p>
+          <p className="hero-meta text-right">
+            Peshawar, PK
+            <br />
+            <span className="text-[#ece7dd]">
+              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--story-accent)] align-middle" />
+              Open to work
+            </span>
+          </p>
+        </div>
 
-      <p className="hero-kicker font-mono text-xs tracking-[0.35em] text-[var(--story-accent)] sm:text-sm">
-        {portfolioProfile.role.toUpperCase()}
-      </p>
+        {/* Portrait fills the upper field, name overlaps it */}
+        <div className="hero-portrait-wrap pointer-events-none absolute right-[7vw] top-[13svh] w-[min(34vw,420px)] max-md:right-[5vw] max-md:top-[15svh] max-md:w-[52vw]">
+          <div className="hero-portrait overflow-hidden rounded-t-[999px]">
+            <Image
+              src="/israr7.png"
+              alt="Israr Ahmad"
+              width={1000}
+              height={1000}
+              priority
+              className="aspect-[4/5] w-full object-cover object-top grayscale contrast-[1.05]"
+            />
+          </div>
+        </div>
 
-      <h1
-        className="hero-name mt-6 font-bold leading-[0.95] tracking-tight"
-        style={{ fontSize: "clamp(3.2rem, 11vw, 10rem)" }}
-      >
-        {portfolioProfile.name}
-      </h1>
+        <div className="relative z-10 mt-auto">
+          <p className="hero-meta mb-4 font-serif text-[clamp(1.4rem,3vw,2.4rem)] italic text-[var(--story-accent)]">
+            hello, I&apos;m
+          </p>
+          <h1 className="font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ece7dd]">
+            <span className="hero-line-1 block overflow-hidden">
+              <span className="hero-line-inner block text-[19.5vw]">Israr</span>
+            </span>
+            <span className="hero-line-2 block overflow-hidden pl-[16vw]">
+              <span className="hero-line-inner text-outline block text-[19.5vw]">Ahmad</span>
+            </span>
+          </h1>
 
-      <p className="hero-role mt-8 max-w-xl text-lg leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-xl">
-        I build production web apps with motion that feels alive.
-      </p>
-
-      <div className="hero-cta mt-12 flex flex-wrap items-center gap-4">
-        <Link
-          href="/projects"
-          className="rounded-full bg-[var(--story-accent)] px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-90"
-        >
-          See the work
-        </Link>
+          <div className="hero-bottom mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-[#ece7dd]/15 pb-8 pt-6">
+            <p className="max-w-md text-base leading-relaxed text-[#ece7dd]/70 sm:text-lg">
+              I build production web apps —{" "}
+              <span className="font-serif text-xl italic text-[#ece7dd]">fast, clean,</span>{" "}
+              and alive with motion.
+            </p>
+            <div className="flex items-center gap-10">
+              <Link
+                href="/projects"
+                className="group font-mono text-xs uppercase tracking-[0.3em] text-[#ece7dd]"
+              >
+                See the work
+                <span className="mt-2 block h-px w-full origin-left bg-[var(--story-accent)] transition-transform duration-500 group-hover:scale-x-50" />
+              </Link>
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#ece7dd]/50">
+                Scroll ↓
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <p className="hero-scroll-cue absolute bottom-10 left-[8vw] font-mono text-[11px] tracking-[0.3em] text-zinc-400">
-        SCROLL
-      </p>
+      {/* Marquee: the signature strip into Act 2 */}
+      <div aria-hidden="true" className="overflow-hidden border-y border-[#ece7dd]/12 py-3">
+        <div className="marquee-track flex w-max whitespace-nowrap font-display text-sm font-bold uppercase tracking-[0.2em] text-[#ece7dd]/55">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="flex">
+              {["Next.js", "React", "Node.js", "MongoDB", "GSAP", "TypeScript", "Tailwind", "Supabase"].map((skill) => (
+                <span key={skill} className="mx-6 flex items-center gap-12">
+                  {skill}
+                  <span className="text-[var(--story-accent)]">✦</span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

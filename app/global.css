@@ -51,17 +51,6 @@ button{
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 }
-style{
-  color: #5e0ec04d;
-  color: #8e51ff;
-  color: #5e0ec08f;
-  color: #33007249;
-  color: #01000394;
-  color: #1a112a;
-  color: #2b1d46;
-  color: #342357;
-  color: linear-gradient(180deg,#100a1b,#100a1b);
-}
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -167,6 +156,33 @@ style{
     @apply bg-gradient-to-b from-[#8e51ff26] to-[#8e51ff0d] dark:from-[#8e51ff33] dark:to-[#8e51ff1a];
   }
 }
-/* Scrollytelling story tokens */
-:root{--story-accent:#8e51ff;--story-glow:rgba(142,81,255,.28);--story-line-track:rgba(142,81,255,.18)}
-.dark{--story-accent:#a678ff;--story-glow:rgba(142,81,255,.4);--story-line-track:rgba(255,255,255,.12)}
+
+/* ===== Scrollytelling design system (one token home) =====
+   Warm ink + bone paper + chartreuse signal. Purple is retired as the
+   house colour; it survives only as one per-project accent. */
+:root{
+  --story-ink:#0b0a08;
+  --story-ink-2:#100e0a;
+  --story-paper:#ece7dd;
+  --story-accent:#d7ff3e;
+  --story-line-track:rgba(236,231,221,.14);
+}
+.dark{--background:#0b0a08;--foreground:#ece7dd}
+body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font-display),system-ui,sans-serif}
+::selection{background:var(--story-accent);color:#0b0a08}
+.font-display{font-family:var(--font-display),system-ui,sans-serif}
+.font-serif{font-family:var(--font-serif),Georgia,serif}
+.font-mono{font-family:var(--font-mono),ui-monospace,monospace}
+/* Outlined display type — the signature device */
+.text-outline{color:transparent;-webkit-text-stroke:2px rgba(236,231,221,.85)}
+@media (max-width:768px){.text-outline{-webkit-text-stroke-width:1.2px}}
+/* Film grain, fixed, never intercepts */
+.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain-shift 9s steps(6) infinite}
+@keyframes grain-shift{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-4%)}60%{transform:translate(-3%,-2%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+.marquee-track{animation:marquee 26s linear infinite}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .grain,.marquee-track{animation:none}
+}
