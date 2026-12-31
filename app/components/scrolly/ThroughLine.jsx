@@ -241,7 +241,7 @@ export default function ThroughLine() {
     <div
       ref={readoutRef}
       aria-hidden="true"
-      className="pointer-events-none fixed bottom-5 right-[var(--story-gutter)] z-40 hidden w-[20rem] max-w-[calc(100vw-2*var(--story-gutter))] rounded-sm bg-[#0a0812]/75 px-3 py-2 text-right font-mono text-[10px] uppercase tracking-[0.25em] tabular-nums text-[#ede9f7]/70 opacity-0 md:block"
+      className="pointer-events-none fixed bottom-5 right-[var(--story-gutter)] z-40 hidden w-[20rem] max-w-[calc(100vw-2*var(--story-gutter))] rounded-sm bg-[#0a0812]/75 px-3 py-2 text-right font-mono text-[10px] uppercase tracking-[0.25em] tabular-nums text-[#ede9f7]/70 opacity-0"
     >
       <p className="story-readout-text story-flush-end [--story-tracking-current:0.25em]">scroll: 000% · act_01 // who</p>
       <span className="relative mt-2 block h-px w-full bg-[#ede9f7]/20">

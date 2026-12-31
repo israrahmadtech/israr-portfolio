@@ -258,7 +258,7 @@ export default function EditorialProjects({ featured, projects, count }) {
             ? `${rawOutcome.slice(0, 118).replace(/\s+\S*$/, "")}…`
             : rawOutcome;
           return (
-            <article key={project.id || project.title} className="proj relative flex min-h-[80svh] items-center lg:min-h-[90vh]">
+            <article key={project.id || project.title} className="proj relative flex items-center py-[6vh]">
               <div
                 aria-hidden="true"
                 className="proj-glow pointer-events-none absolute top-[calc(50%-30vw)] h-[60vw] w-[60vw] rounded-full opacity-10"
@@ -365,18 +365,9 @@ export default function EditorialProjects({ featured, projects, count }) {
                 </a>
 
                 <div className={`proj-text ${i === 0 ? "lg:col-span-3" : "lg:col-span-4"} ${flip ? "lg:order-1 lg:col-start-1" : i === 0 ? "" : "lg:col-start-9"}`}>
-                  <Meta items={[project.role || (project.category !== "Top" ? project.category : null), project.year]} />
                   <h3 className="proj-title story-display story-optical mt-4 font-display text-[clamp(2.1rem,4.2vw,4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
-                    {project.title}
+                    {project.title.split("|")[0].trim()}
                   </h3>
-                  {outcome && (
-                    <p className="mt-4 max-w-md leading-relaxed text-[#ede9f7]/80">{outcome}</p>
-                  )}
-                  {project.tech?.length > 0 && (
-                    <p className="story-label mt-5 text-[#ede9f7]/65">
-                      {project.tech.slice(0, 3).join(" · ")}
-                    </p>
-                  )}
                   {href && (
                     <a
                       href={href}

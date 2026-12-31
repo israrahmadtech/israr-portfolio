@@ -36,27 +36,31 @@ export default function AboutSection() {
       // Words build the statement: each rises, un-rotates and gains
       // full opacity in sequence as scroll progresses — and sinks
       // back in reverse order on scroll up.
-      gsap.fromTo(
-        ".about-word",
-        { opacity: 0.15, yPercent: 55, rotate: 4, scale: 0.94 },
-        {
-          opacity: 1, yPercent: 0, rotate: 0, scale: 1,
-          ease: "none", stagger: 0.35,
-          scrollTrigger: { trigger: ".about-statement", start: "top 92%", end: "bottom 55%", scrub: 0.6 },
-        }
-      );
+      // Words, ticks and playhead share ONE master timeline
+      // (built below, after the playhead segments exist) instead
+      // of three ScrollTriggers with separate scrub smoothing
+      // that could drift a few px apart mid-scroll. Word/tick
+      // timings are normalised to the master's 0-1 clock: the old
+      // tween ran 0.5 + 7 x 0.35 stagger = 2.95 units, so each
+      // word is 0.5/2.95 = 0.1695 and the stagger 0.35/2.95 =
+      // 0.1186 — identical compose moments, one scroll callback.
+      const wordBuild = gsap.timeline({ defaults: { ease: "none" } })
+        .fromTo(
+          ".about-word",
+          { opacity: 0.15, yPercent: 55, rotate: 4, scale: 0.94 },
+          { opacity: 1, yPercent: 0, rotate: 0, scale: 1, duration: 0.1695, stagger: 0.1186 },
+          0
+        );
       // Timeline ticks under each word draw in the exact same
       // stagger, so a word and its marker compose together — the
       // statement reads like keyframes landing on a GSAP timeline.
       // Same trigger/duration/stagger as the word build above;
       // scaleX only, reverses word by word on scroll up.
-      gsap.fromTo(
+      wordBuild.fromTo(
         ".about-word-tick",
         { scaleX: 0 },
-        {
-          scaleX: 1, ease: "none", stagger: 0.35,
-          scrollTrigger: { trigger: ".about-statement", start: "top 92%", end: "bottom 55%", scrub: 0.6 },
-        }
+        { scaleX: 1, duration: 0.1695, stagger: 0.1186 },
+        0
       );
       // Signature: a GSAP playhead scans the statement as the words
       // compose — the timeline cursor made visible. It does not
@@ -83,14 +87,7 @@ export default function AboutSection() {
       // Animation API) re-syncs the beam after a resize or late
       // font load re-measures its x without a scroll tick.
       let syncPlayhead = null;
-      const playhead = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: ".about-statement", start: "top 92%", end: "bottom 55%",
-          scrub: 0.6, invalidateOnRefresh: true,
-          onRefresh: () => { if (syncPlayhead) syncPlayhead(); },
-        },
-      });
+      const playhead = gsap.timeline({ defaults: { ease: "none" } });
       playhead.fromTo(".about-playhead",
         { x: () => statement.offsetLeft + words[0].offsetLeft, yPercent: -4, opacity: 0 },
         { opacity: 1, duration: 0.06 }, 0);
@@ -115,6 +112,15 @@ export default function AboutSection() {
         prevEnd = end;
       });
       playhead.to(".about-playhead", { opacity: 0, duration: 0.06 }, 0.94);
+      // Master clock for the whole statement build.
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: ".about-statement", start: "top 92%", end: "bottom 55%",
+          scrub: 0.6, invalidateOnRefresh: true,
+          onRefresh: () => { if (syncPlayhead) syncPlayhead(); },
+        },
+      }).add(wordBuild, 0).add(playhead, 0);
       // The beam's x above is a layout position, but the lines
       // themselves travel (+-2.2vw, accent line also scales
       // 0.99 -> 1.04 from its left edge) on a different trigger,
@@ -162,22 +168,24 @@ export default function AboutSection() {
       playhead.eventCallback("onUpdate", syncPlayhead);
       // Lines travel boldly against each other across the whole
       // pass; the accent line also grows — nearest layer.
+      // Lines + glow share one whole-pass clock (was four
+      // ScrollTriggers on the same trigger/scrub).
+      const pass = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      });
       gsap.utils.toArray(".about-line").forEach((line, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
-        gsap.fromTo(line,
+        pass.fromTo(line,
           { x: `${-2.2 * dir}vw`, yPercent: 5 * (i + 1), ...(i === 2 ? { scale: 0.99, transformOrigin: "left center" } : {}) },
           {
             x: `${2.2 * dir}vw`, yPercent: -5 * (i + 1),
             ...(i === 2 ? { scale: 1.04 } : {}),
-            ease: "none",
-            scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.6 },
-          });
+            duration: 1,
+          }, 0);
       });
       // Violet mood swells mid-act, dissolves on exit.
-      gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.6 },
-      })
+      pass
         .fromTo(".about-glow", { opacity: 0.1, scale: 0.85 }, { opacity: 1, scale: 1.15, duration: 0.5 }, 0)
         .to(".about-glow", { opacity: 0.25, scale: 1.3, duration: 0.5 }, 0.5);
       // Eyebrow arrives, then keeps travelling right.
@@ -194,24 +202,19 @@ export default function AboutSection() {
           x: "0vw", opacity: 1, ease: "none",
           scrollTrigger: { trigger: ".about-beat", start: "top bottom", end: "bottom 45%", scrub: 0.6 },
         });
-      gsap.fromTo(".about-rule",
-        { scaleX: 0 },
-        {
-          scaleX: 1, ease: "none",
-          scrollTrigger: { trigger: ".about-rule", start: "top bottom", end: "top 40%", scrub: 0.6 },
-        });
-      // Comet head rides the rule's draw tip — same trigger/scrub
-      // as the rule, travel is the rule's own width, so it lands
-      // exactly on the transparent tip and fades there; scroll up
-      // rewinds it. Transform/opacity only.
-      const rule = rootRef.current.querySelector(".about-rule");
-      gsap.timeline({
+      const ruleDraw = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: ".about-rule", start: "top bottom", end: "top 40%",
           scrub: 0.6, invalidateOnRefresh: true,
         },
-      })
+      }).fromTo(".about-rule", { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+      // Comet head rides the rule's draw tip — same trigger/scrub
+      // as the rule, travel is the rule's own width, so it lands
+      // exactly on the transparent tip and fades there; scroll up
+      // rewinds it. Transform/opacity only.
+      const rule = rootRef.current.querySelector(".about-rule");
+      ruleDraw
         .fromTo(".about-rule-comet",
           { x: 0, yPercent: -50, opacity: 0 },
           { opacity: 1, duration: 0.1 }, 0)
@@ -228,7 +231,7 @@ export default function AboutSection() {
         const dir = i % 2 === 0 ? 1 : -1;
         const letters = row.querySelectorAll(".about-row-letter");
         const fills = row.querySelectorAll(".about-row-fill");
-        gsap.timeline({
+        const rowTl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.7 },
         })
@@ -249,11 +252,7 @@ export default function AboutSection() {
         // reverses. Opacity only; overlay copies ride inside the
         // letter spans so registration cannot drift.
         if (fills.length) {
-          const tl = gsap.timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.7 },
-          });
-          tl.fromTo(fills, { opacity: 0 },
+          rowTl.fromTo(fills, { opacity: 0 },
             { opacity: 0.55, duration: 0.32, stagger: { amount: 0.18, from: "start" } }, 0)
             .to(fills,
               { opacity: 0.15, duration: 0.32, stagger: { amount: 0.18, from: "start" } }, 0.5);
@@ -271,7 +270,7 @@ export default function AboutSection() {
         className="about-glow pointer-events-none absolute inset-0"
         style={{ background: "radial-gradient(60% 50% at 70% 40%, var(--story-accent-dim), transparent 70%)" }}
       />
-      <p className="about-eyebrow story-eyebrow relative text-[#ede9f7]/70">
+      <p className="about-eyebrow story-eyebrow relative hidden text-[#ede9f7]/70">
         <span className="text-[var(--story-accent)]">01</span> — What I build
       </p>
 
@@ -308,7 +307,7 @@ export default function AboutSection() {
       </h2>
       </div>
 
-      <p className="about-beat story-serif story-serif-line relative mt-[6vh] text-[clamp(1.5rem,3.4vw,2.8rem)] text-[#ede9f7]/80">
+      <p className="about-beat story-serif story-serif-line relative mt-[6vh] hidden text-[clamp(1.5rem,3.4vw,2.8rem)] text-[#ede9f7]/80">
         Database to <span className="text-[var(--story-accent)]">deployment.</span>
       </p>
       <div className="relative mt-8">
@@ -320,7 +319,7 @@ export default function AboutSection() {
       </div>
 
       {/* Runway rows: what he builds, as travelling type, not prose */}
-      <div aria-hidden="true" className="story-grid relative mt-[8vh] flex flex-col gap-[4vh] py-[3vh] md:gap-[5vh]">
+      <div aria-hidden="true" className="story-grid relative mt-[8vh] hidden flex-col gap-[4vh] py-[3vh] md:gap-[5vh]">
         {ROWS.map((row) => (
           <p
             key={row.word}

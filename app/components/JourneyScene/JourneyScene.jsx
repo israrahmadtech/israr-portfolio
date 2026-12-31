@@ -23,7 +23,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  */
 const CHAPTERS = [
   { n: "01", title: "The Beginning", copy: "A 17-month course. Curiosity became craft." },
-  { n: "02", title: "The Exploration", copy: "React, Next.js, GSAP — learning to building." },
+  { n: "02", title: "The Exploration", copy: "React, Next.js, GSAP — from learning to building." },
   { n: "03", title: "The Creations", copy: "Ideas became real products, live in production." },
   { n: "04", title: "What's Next", copy: "Still building. Still evolving." },
 ];
@@ -80,7 +80,7 @@ export default function JourneyScene() {
           scrollTrigger: {
             trigger: stage,
             start: "top top",
-            end: "+=2800",
+            end: "+=1700",
             scrub: 0.6,
             pin: true,
             anticipatePin: 1,
@@ -152,25 +152,25 @@ export default function JourneyScene() {
           tl.fromTo(
             panel,
             { ...route.from, scale: 0.8, opacity: 0 },
-            { ...route.mid, scale: 0.9, opacity: 0.85, duration: 0.06 },
+            { ...route.mid, scale: 0.92, opacity: 0.9, duration: 0.05 },
             at
           )
-            .to(panel, { x: 0, y: 0, rotate: -2, scale: 1, opacity: 1, duration: 0.07 }, at + 0.06)
+            .to(panel, { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.04 }, at + 0.05)
             .fromTo(
               chars,
               { yPercent: 45, rotate: 6, opacity: 0.25 },
               { yPercent: 0, rotate: 0, opacity: 1, duration: 0.05, stagger: 0.0025 },
-              at + 0.07
+              at + 0.06
             )
             .fromTo(
               copy,
               { opacity: 0, y: 16, filter: "blur(8px)" },
               { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04 },
-              at + 0.1
+              at + 0.08
             )
-            .to(copy, { opacity: 0, y: -12, filter: "blur(8px)", duration: 0.04 }, at + 0.17)
-            .to(panel, { ...route.out, scale: 0.9, opacity: 0.85, duration: 0.06 }, at + 0.15)
-            .to(panel, { ...route.end, scale: 0.8, opacity: 0, duration: 0.04 }, at + 0.21);
+            .to(copy, { opacity: 0, y: -12, filter: "blur(8px)", duration: 0.03 }, at + 0.19)
+            .to(panel, { ...route.out, scale: 0.92, opacity: 0.9, duration: 0.04 }, at + 0.18)
+            .to(panel, { ...route.end, scale: 0.8, opacity: 0, duration: 0.03 }, at + 0.22);
 
           // Index: only the chapter at centre is bright, and the
           // rail itself drifts against the camera.
@@ -254,7 +254,7 @@ export default function JourneyScene() {
           aria-hidden="true"
           viewBox="0 0 1600 900"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+          className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full lg:block"
           fill="none"
         >
           <defs>
@@ -277,7 +277,7 @@ export default function JourneyScene() {
         {/* The orb riding the wire */}
         <div
           aria-hidden="true"
-          className="journey-orb pointer-events-none absolute left-0 top-0 hidden h-28 w-28 rounded-full lg:block"
+          className="journey-orb pointer-events-none absolute left-0 top-0 z-[5] hidden h-14 w-14 rounded-full lg:block"
           style={{
             background:
               "radial-gradient(circle at 32% 32%, #ffffff 0%, #e9e2ff 26%, #b79aff 58%, rgba(142,81,255,0.25) 82%, transparent 100%)",
@@ -299,17 +299,17 @@ export default function JourneyScene() {
         {CHAPTERS.map((chapter) => (
           <article
             key={chapter.n}
-            className="journey-panel relative mx-auto w-full max-w-[760px] py-14 text-center lg:py-0"
+            className="journey-panel relative z-10 mx-auto w-full max-w-[640px] rounded-3xl border border-[var(--story-accent)]/25 bg-[#150f26]/92 px-8 py-12 text-center shadow-[0_30px_80px_rgba(0,0,0,0.45)] lg:px-12"
           >
             <p
               aria-hidden="true"
-              className="text-outline pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(9rem,22vw,19rem)] font-extrabold leading-none opacity-25"
+              className="text-outline pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(7rem,16vw,13rem)] font-extrabold leading-none opacity-15"
             >
               {chapter.n}
             </p>
             <h3
               aria-label={chapter.title}
-              className="relative font-display text-[clamp(2.6rem,6.5vw,6rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
+              className="relative font-display text-[clamp(2.2rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
             >
               {chapter.title.split("").map((ch, ci) => (
                 <span key={ci} aria-hidden="true" className="journey-title-char inline-block">

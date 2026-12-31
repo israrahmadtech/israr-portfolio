@@ -359,7 +359,7 @@ export default function Hero() {
     <section ref={rootRef} id="hero" aria-labelledby="hero-heading" className="relative w-full overflow-hidden">
       <div className="hero-first relative flex min-h-svh flex-col px-[var(--story-gutter)] pt-20">
         {/* Corner metadata — labels only */}
-        <div className="story-eyebrow flex items-start justify-between text-[#ede9f7]/75">
+        <div className="story-eyebrow hidden items-start justify-between text-[#ede9f7]/75">
           <p className="hero-meta">
             MERN + Next.js
             <br />
@@ -506,7 +506,7 @@ export default function Hero() {
       {/* Runway: the scene develops — beats travel, portrait passes,
           giant outlined word crosses behind. Length is animation. */}
       <div className="hero-beats story-grid relative h-[62svh] md:h-[72vh]">
-        <p aria-hidden="true" className="hero-code story-code absolute left-[var(--story-gutter)] top-[2%] font-mono text-[10px] uppercase tracking-[0.3em] text-[#ede9f7]/40">
+        <p aria-hidden="true" className="hero-code story-code absolute left-[var(--story-gutter)] top-[2%] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#ede9f7]/40">
           {"// scene_01 — gsap.timeline({ scrub: true })".split("").map((ch, i) => (
             <span key={i} className="hero-code-char">{ch}</span>
           ))}
@@ -588,7 +588,7 @@ export default function Hero() {
       </div>
 
       {/* Marquee: the signature strip into Act 2, bigger and tilted */}
-      <div aria-hidden="true" className="hero-marquee -rotate-[1.2deg] scale-[1.03] overflow-hidden border-y border-[#ede9f7]/12 py-5">
+      <div aria-hidden="true" className="hero-marquee hidden -rotate-[1.2deg] scale-[1.03] overflow-hidden border-y border-[#ede9f7]/12 py-5">
         <div className="marquee-track flex w-max whitespace-nowrap font-display text-lg font-bold uppercase tracking-[0.2em] text-[#ede9f7]/55 md:text-2xl">
           {[0, 1, 2].map((copy) => (
             <span key={copy} className="flex">

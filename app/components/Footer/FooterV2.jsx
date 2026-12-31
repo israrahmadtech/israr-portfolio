@@ -134,7 +134,7 @@ export default function FooterV2() {
       <p
         aria-hidden="true"
         className="footer-name story-display pointer-events-none mt-10 whitespace-nowrap text-center font-display font-black uppercase leading-[0.85]"
-        style={{ fontSize: "13.5vw" }}
+        style={{ fontSize: "10.5vw" }}
       >
         {"Israr Ahmad".split("").map((letter, index) => (
           <span key={index} className="relative inline-block">
