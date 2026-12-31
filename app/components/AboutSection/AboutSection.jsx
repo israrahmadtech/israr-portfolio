@@ -77,11 +77,18 @@ export default function AboutSection() {
       const words = gsap.utils.toArray(".about-word");
       const wordRight = (word) => () =>
         statement.offsetLeft + word.offsetLeft + word.offsetWidth;
+      // Assigned below once the drift compensation exists; the
+      // ScrollTrigger onRefresh config callback (ScrollTrigger
+      // instances have no eventCallback method — that is an
+      // Animation API) re-syncs the beam after a resize or late
+      // font load re-measures its x without a scroll tick.
+      let syncPlayhead = null;
       const playhead = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: ".about-statement", start: "top 92%", end: "bottom 55%",
           scrub: 0.6, invalidateOnRefresh: true,
+          onRefresh: () => { if (syncPlayhead) syncPlayhead(); },
         },
       });
       playhead.fromTo(".about-playhead",
@@ -135,7 +142,7 @@ export default function AboutSection() {
             (gsap.getProperty(line, "yPercent") / 100) * line.offsetHeight,
         };
       };
-      const syncPlayhead = () => {
+      syncPlayhead = () => {
         const p = playhead.progress();
         // Word-compose ends: line 1 at 1.2/2.95, line 2 at
         // 1.9/2.95; carriage returns run to the next word's end
@@ -153,11 +160,6 @@ export default function AboutSection() {
         gsap.set(drift, c);
       };
       playhead.eventCallback("onUpdate", syncPlayhead);
-      // A resize or late font load re-measures the beam's x
-      // (invalidateOnRefresh) without a scroll tick, so re-sync
-      // the drift there too or the beam sits misregistered
-      // until the next scroll.
-      playhead.scrollTrigger?.eventCallback("onRefresh", syncPlayhead);
       // Lines travel boldly against each other across the whole
       // pass; the accent line also grows — nearest layer.
       gsap.utils.toArray(".about-line").forEach((line, i) => {
