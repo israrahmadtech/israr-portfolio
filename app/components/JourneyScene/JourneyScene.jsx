@@ -60,7 +60,11 @@ export default function JourneyScene() {
           yPercent: -50,
           opacity: 0,
         });
-        gsap.set(indexItems, { opacity: 0.32 });
+        // Inactive index at 0.5 (4.62:1, AA) not 0.32 (2.52:1): the
+        // rail is aria-hidden, but sighted low-vision users still
+        // index chapters by it; active at 1 stays clearly dominant.
+        gsap.set(indexItems, { opacity: 0.5 });
+        gsap.set(indexItems[0], { opacity: 1, x: 10 });
 
         // Stage size cached: reading clientWidth/Height on every
         // scrub tick is a layout read after transform writes.
@@ -87,7 +91,7 @@ export default function JourneyScene() {
           scrollTrigger: {
             trigger: stage,
             start: "top top",
-            end: "+=1700",
+            end: "+=1300",
             scrub: 0.6,
             pin: true,
             anticipatePin: 1,
@@ -118,97 +122,89 @@ export default function JourneyScene() {
           )
           .to(orb, { scale: 0.8, opacity: 0.6, duration: 0.5 }, 0.5);
 
-        // The screen itself travels: camera pans, scales and
-        // tilts in a different direction for every chapter, the
-        // glow counter-moves, and the wire keeps morphing — the
-        // composition never sits still inside the pin.
-        const camera = rootRef.current.querySelector(".journey-camera");
-        const glowEl = rootRef.current.querySelector(".journey-glow");
-        gsap.set(glowEl, { xPercent: -50, yPercent: -50 });
-        const CAMERA = [
-          { x: "-3vw", y: "2vh", scale: 1.05, rotate: -1 },
-          { x: "3vw", y: "-2vh", scale: 1.08, rotate: 1 },
-          { x: "-2vw", y: "-3vh", scale: 1.04, rotate: -0.6 },
-          { x: "0vw", y: "0vh", scale: 1, rotate: 0 },
-        ];
-        CAMERA.forEach((cam, i) => {
-          tl.to(camera, { ...cam, duration: 0.25 }, i * 0.25);
-          tl.to(
-            glowEl,
-            { x: i % 2 === 0 ? "14vw" : "-14vw", y: i < 2 ? "-8vh" : "8vh", duration: 0.25 },
-            i * 0.25
-          );
-        });
-        tl.to(wire, { attr: { d: WIRE_A }, duration: 0.5 }, 0.5);
-
         // Each chapter rides the wire from a DIFFERENT direction:
         // 01 right-to-left, 02 left-to-right, 03 bottom-to-top,
         // 04 top-right to bottom-left. Title letters stagger in
         // as the chapter composes; copy depth-resolves at centre
         // (scale, not an animated blur filter — compositor only).
+        // Round 128 repair: one calm direction for every chapter
+        // (in from the right, out to the left, no tilt) with a
+        // long composed dwell. The old alternating diagonals +
+        // camera tilt meant several things moved at once and no
+        // card ever rested readable. First chapter starts
+        // composed (pin engages on a readable card, not an empty
+        // stage) and the last stays composed (pin releases on a
+        // readable card, not a blank screen before projects).
         const ROUTES = [
-          { from: { x: "58vw", y: "10vh", rotate: -13 }, mid: { x: "26vw", y: "4vh", rotate: -8 }, out: { x: "-26vw", y: "-5vh", rotate: 5 }, end: { x: "-58vw", y: "-12vh", rotate: 12 } },
-          { from: { x: "-58vw", y: "16vh", rotate: 12 }, mid: { x: "-26vw", y: "6vh", rotate: 7 }, out: { x: "26vw", y: "-6vh", rotate: -6 }, end: { x: "58vw", y: "-16vh", rotate: -12 } },
-          { from: { x: "20vw", y: "58vh", rotate: 8 }, mid: { x: "9vw", y: "26vh", rotate: 4 }, out: { x: "-9vw", y: "-26vh", rotate: -4 }, end: { x: "-20vw", y: "-58vh", rotate: -9 } },
-          { from: { x: "58vw", y: "-20vh", rotate: -11 }, mid: { x: "26vw", y: "-8vh", rotate: -6 }, out: { x: "-26vw", y: "8vh", rotate: 6 }, end: { x: "-58vw", y: "20vh", rotate: 11 } },
+          { from: { x: 0, y: 0, rotate: 0 }, out: { x: "-34vw", y: 0, rotate: 0 } },
+          { from: { x: "34vw", y: 0, rotate: 0 }, out: { x: "-34vw", y: 0, rotate: 0 } },
+          { from: { x: "34vw", y: 0, rotate: 0 }, out: { x: "-34vw", y: 0, rotate: 0 } },
+          { from: { x: "34vw", y: 0, rotate: 0 }, out: { x: 0, y: 0, rotate: 0 } },
         ];
         panels.forEach((panel, i) => {
           const at = i * 0.25;
           const route = ROUTES[i];
           const copy = panel.querySelector(".journey-panel-copy");
           const chars = panel.querySelectorAll(".journey-title-char");
+          const first = i === 0;
+          const last = i === panels.length - 1;
           tl.fromTo(
             panel,
-            { ...route.from, scale: 0.8, opacity: 0 },
-            { ...route.mid, scale: 0.92, opacity: 0.9, duration: 0.05 },
+            { ...route.from, scale: first ? 1 : 0.96, opacity: first ? 1 : 0 },
+            { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.07 },
             at
           )
-            .to(panel, { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.04 }, at + 0.05)
             .fromTo(
               chars,
-              { yPercent: 45, rotate: 6, opacity: 0.25 },
-              { yPercent: 0, rotate: 0, opacity: 1, duration: 0.05, stagger: 0.0025 },
-              at + 0.06
+              { yPercent: first ? 0 : 30, opacity: first ? 1 : 0 },
+              { yPercent: 0, opacity: 1, duration: 0.05, stagger: 0.002 },
+              at + 0.02
             )
             .fromTo(
               copy,
-              { opacity: 0, y: 16, scale: 0.97 },
-              { opacity: 1, y: 0, scale: 1, duration: 0.04 },
-              at + 0.08
-            )
-            .to(copy, { opacity: 0, y: -12, scale: 0.985, duration: 0.03 }, at + 0.19)
-            .to(panel, { ...route.out, scale: 0.92, opacity: 0.9, duration: 0.04 }, at + 0.18)
-            .to(panel, { ...route.end, scale: 0.8, opacity: 0, duration: 0.03 }, at + 0.22);
+              { opacity: first ? 1 : 0, y: first ? 0 : 14 },
+              { opacity: 1, y: 0, duration: 0.04 },
+              at + 0.04
+            );
+          if (!last) {
+            tl.to(panel, { ...route.out, scale: 0.96, opacity: 0, duration: 0.07 }, at + 0.18);
+          }
 
           // Index: only the chapter at centre is bright, and the
           // rail itself drifts against the camera.
-          tl.to(indexItems[i], { opacity: 1, x: 10, duration: 0.05 }, at + 0.08).to(
-            indexItems[i],
-            { opacity: 0.32, x: 0, duration: 0.05 },
-            at + 0.18
-          );
+          tl.to(indexItems[i], { opacity: 1, x: 10, duration: 0.05 }, at + (i === 0 ? 0 : 0.04));
+          if (i < panels.length - 1) {
+            tl.to(indexItems[i], { opacity: 0.5, x: 0, duration: 0.05 }, at + 0.18);
+          }
         });
       });
 
       // Mobile/tablet: chapters compose in reading order, no pin.
+      // Each panel gets its own trigger: the old single section
+      // timeline staggered all four across the whole section, so
+      // the last card sat on screen as a blank gap (opacity 0)
+      // long before its stagger slot arrived. Now a card starts
+      // composing as it enters and is fully readable by the time
+      // its top reaches 64% of the viewport, then holds composed
+      // through the centre — dwell, not a half-faded rest.
       mm.add("(max-width: 1023.98px)", () => {
-        gsap.fromTo(
-          ".journey-panel",
-          { opacity: 0.15, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.2,
-            stagger: 0.2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: rootRef.current,
-              start: "top 75%",
-              end: "bottom 65%",
-              scrub: 0.5,
-            },
-          }
-        );
+        gsap.utils.toArray(".journey-panel").forEach((panel) => {
+          gsap.fromTo(
+            panel,
+            { opacity: 0, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                start: "top 94%",
+                end: "top 64%",
+                scrub: 0.5,
+              },
+            }
+          );
+        });
       });
     }, rootRef);
 
@@ -220,7 +216,7 @@ export default function JourneyScene() {
       ref={rootRef}
       id="journey"
       aria-labelledby="journey-heading"
-      className="relative z-10 w-full overflow-hidden px-[var(--story-gutter)] py-[var(--story-section-y)]"
+      className="relative z-10 w-full overflow-hidden px-[var(--story-gutter)] pb-[3svh] pt-[8svh]"
     >
       <div
         aria-hidden="true"
@@ -230,8 +226,12 @@ export default function JourneyScene() {
             "radial-gradient(55% 45% at 50% 52%, var(--story-accent-dim), transparent 70%)",
         }}
       />
+      {/* No act numbers on eyebrows: the old 01 statement scene is
+          not on the home page, so numbering started at 02 and the
+          eyebrow numeral competed with the chapter numerals on the
+          same screen. The label alone is the one idea. */}
       <p className="story-eyebrow relative text-[#ede9f7]/70">
-        <span className="text-[var(--story-accent)]">02</span> — The journey
+        The journey
       </p>
       <h2
         id="journey-heading"
@@ -257,15 +257,7 @@ export default function JourneyScene() {
       {/* Pinned stage (desktop): wire, orb, index, travelling chapters.
           Without JS / reduced motion the chapters simply stack. */}
       <div className="journey-stage relative mt-[2svh]">
-        <div className="journey-camera relative h-full w-full">
-        <div
-          aria-hidden="true"
-          className="journey-glow pointer-events-none absolute left-1/2 top-1/2 hidden h-[70vmin] w-[70vmin] rounded-full lg:block"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(142,81,255,0.20) 0%, rgba(142,81,255,0.07) 45%, transparent 70%)",
-          }}
-        />
+        <div className="relative h-full w-full">
         <svg
           aria-hidden="true"
           viewBox="0 0 1600 900"
@@ -275,9 +267,9 @@ export default function JourneyScene() {
         >
           <defs>
             <linearGradient id="journey-wire-grad" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#ede9f7" stopOpacity="0.75" />
-              <stop offset="0.5" stopColor="#c4b5fd" stopOpacity="0.4" />
-              <stop offset="1" stopColor="#ede9f7" stopOpacity="0.75" />
+              <stop offset="0" stopColor="#ede9f7" stopOpacity="0.4" />
+              <stop offset="0.5" stopColor="#c4b5fd" stopOpacity="0.25" />
+              <stop offset="1" stopColor="#ede9f7" stopOpacity="0.4" />
             </linearGradient>
           </defs>
           <path
@@ -293,16 +285,16 @@ export default function JourneyScene() {
         {/* The orb riding the wire */}
         <div
           aria-hidden="true"
-          className="journey-orb pointer-events-none absolute left-0 top-0 z-[5] hidden h-14 w-14 rounded-full lg:block"
+          className="journey-orb pointer-events-none absolute left-0 top-0 z-[5] hidden h-10 w-10 rounded-full lg:block"
           style={{
             background:
               "radial-gradient(circle at 32% 32%, #ffffff 0%, #e9e2ff 26%, #b79aff 58%, rgba(142,81,255,0.25) 82%, transparent 100%)",
-            boxShadow: "0 0 70px 18px rgba(166,120,255,0.35)",
+            boxShadow: "0 0 44px 10px rgba(166,120,255,0.28)",
           }}
         />
 
         {/* Chapter index, left rail */}
-        <ol aria-hidden="true" className="absolute left-0 top-1/2 hidden -translate-y-1/2 flex-col gap-5 lg:flex">
+        <ol aria-hidden="true" className="absolute left-0 top-1/2 hidden -translate-y-1/2 flex-col gap-5 xl:flex">
           {CHAPTERS.map((chapter) => (
             <li key={chapter.n} className="journey-index-item story-label text-[#ede9f7]">
               <span className="text-[var(--story-accent)]">{chapter.n}</span>
@@ -315,17 +307,15 @@ export default function JourneyScene() {
         {CHAPTERS.map((chapter) => (
           <article
             key={chapter.n}
-            className="journey-panel relative z-10 mx-auto mb-5 w-full max-w-[640px] rounded-3xl border border-[var(--story-accent)]/25 bg-[#150f26]/92 px-5 py-9 text-center shadow-[0_30px_80px_rgba(0,0,0,0.45)] last:mb-0 sm:px-8 sm:py-12 lg:px-12"
+            className="journey-panel relative z-10 mx-auto mb-4 w-full max-w-[680px] rounded-3xl border border-[var(--story-accent)]/25 bg-[#150f26]/94 px-5 py-6 text-center shadow-[0_30px_80px_rgba(0,0,0,0.45)] last:mb-0 sm:mb-5 sm:px-8 sm:py-10 lg:px-12"
           >
-            <p
-              aria-hidden="true"
-              className="story-display text-outline pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(7rem,16vw,13rem)] font-extrabold leading-none opacity-15"
-            >
-              {chapter.n}
-            </p>
+            {/* No ghost numeral behind the title: the chapter number
+                already lives in the index rail, and a third giant
+                outlined copy crossed the title/copy on the same
+                screen — one numbering system per scene. */}
             <h3
               aria-label={chapter.title}
-              className="journey-panel-title story-display relative font-display text-[clamp(2.2rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
+              className="journey-panel-title story-display relative whitespace-nowrap font-display text-[clamp(1.35rem,7.2vw,3.4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
             >
               {chapter.title.split("").map((ch, ci) => (
                 <span key={ci} aria-hidden="true" className="journey-title-char inline-block">
@@ -333,7 +323,7 @@ export default function JourneyScene() {
                 </span>
               ))}
             </h3>
-            <p className="journey-panel-copy story-copy relative mx-auto mt-5 max-w-[46ch] text-[clamp(1rem,1.4vw,1.25rem)] text-[#ede9f7]/70">
+            <p className="journey-panel-copy story-copy relative mx-auto mt-4 max-w-[46ch] text-[clamp(1rem,1.4vw,1.25rem)] text-[#ede9f7]/70">
               {chapter.copy}
             </p>
           </article>

@@ -215,14 +215,6 @@ p{text-wrap:pretty}
    trailing unit (each voice publishes its tracking above; ad-hoc
    tracked spots set --story-tracking-current themselves). */
 .story-flush-end{margin-inline-end:calc(-1 * var(--story-tracking-current,0em))}
-/* Code annotations are one authored line each: at desktop tracking
-   they fit, but on phones the hero note wrapped into the giant
-   DEVELOPER word and the journey note wrapped under its headline.
-   Below sm they shrink just enough to stay on one line (44 glyphs
-   at 8.5px/.08em = ~254px, inside 320px content); desktop sizes
-   and tracking are untouched. */
-.story-code{white-space:nowrap}
-@media (max-width:640px){.story-code{--story-tracking-current:.08em;font-size:8.5px;letter-spacing:.08em}}
 .story-center-track{padding-inline-start:var(--story-tracking-current,0em)}
 /* Display headings and the giant scene words (DEVELOPER / beats /
    rows / HELLO / index numerals) share one optical tracking, and
@@ -339,40 +331,10 @@ p{text-wrap:pretty}
   .proj-arrow{opacity:1;scale:1}
   .proj-wash{opacity:0}
 }
-/* Project hover cohesion: media and text are separate links, so
-   hovering one left the other half of the scene static. Media
-   hover/focus now tints the title violet and retracts the Visit
-   rule exactly as hovering the link itself does; hovering/focusing
-   the Visit link lifts the screenshot wash, zooms the media inner
-   and reveals the arrow badge, mirroring media hover. Colour/
-   opacity/scale only; reduced-motion transition kill above stills
-   the fades, and touch (hover:none) resting states are untouched
-   because these selectors need a real hover/focus. */
-.proj-title{transition:color .5s}
-.proj:has(.proj-media:hover) .proj-title,
-.proj:has(.proj-media:focus-visible) .proj-title{color:var(--story-accent-soft)}
-.proj:has(.proj-media:hover) .proj-text .story-action-rule,
-.proj:has(.proj-media:focus-visible) .proj-text .story-action-rule{transform:scaleX(.5)}
-.proj:has(.proj-text a:hover) .proj-wash,
-.proj:has(.proj-text a:focus-visible) .proj-wash{opacity:0}
-@media (prefers-reduced-motion:no-preference){
-  .proj:has(.proj-text a:hover) .proj-media-inner,
-  .proj:has(.proj-text a:focus-visible) .proj-media-inner{scale:1.02}
-}
-.proj:has(.proj-text a:hover) .proj-arrow,
-.proj:has(.proj-text a:focus-visible) .proj-arrow{opacity:1;scale:1}
-/* Visit-link hover/focus also tints the title and violets the media
-   ring, mirroring media hover/focus exactly (ring colour via the
-   --tw-ring-color variable Tailwind's ring shadow reads, so the
-   1px ring itself never moves). */
-.proj:has(.proj-text a:hover) .proj-title,
-.proj:has(.proj-text a:focus-visible) .proj-title{color:var(--story-accent-soft)}
-.proj:has(.proj-text a:hover) .proj-media{--tw-ring-color:color-mix(in srgb,var(--story-accent) 45%,transparent)}
-.proj:has(.proj-text a:focus-visible) .proj-media{--tw-ring-color:color-mix(in srgb,var(--story-accent) 70%,transparent)}
 /* Short screens (landscape phones, short desktop windows): hero type
    is vw-sized, so at 844x390 the name alone pushed tagline + CTA
    below the first viewport and "alive." overflowed the beats runway
-   into the marquee. Height-capped sizes keep the whole first scene
+   past the runway. Height-capped sizes keep the whole first scene
    composed; portrait phones and normal desktop never see this. */
 @media (max-height:500px){
   .hero-first{padding-top:3.5rem}
@@ -380,7 +342,6 @@ p{text-wrap:pretty}
   .hero-portrait-wrap{top:15svh;width:52svh}
   .hero-bottom{margin-top:1rem;padding-top:.75rem;padding-bottom:1rem}
   .hero-beat{font-size:16svh}
-  .hero-bg-word{font-size:24svh}
 }
 /* Developer grid/ruler backdrop for runway scenes: faint violet
    columns like an editor canvas, static (motion comes from type) */
@@ -394,8 +355,7 @@ p{text-wrap:pretty}
    static layer gives the same texture for free. */
 .grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;contain:strict;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* Marquee + scroll cue move only with scroll (GSAP scrub in Hero.jsx).
-   Reduced motion also stills the small hover transitions, not just
+/* Reduced motion also stills the small hover transitions, not just
    the GSAP scenes (which already return early). */
 @media (max-width:768px){.grain{display:none}}
 @media (prefers-reduced-motion:reduce){

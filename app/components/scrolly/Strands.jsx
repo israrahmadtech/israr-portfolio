@@ -14,13 +14,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  */
 const TOOLS = ["Next.js", "React", "GSAP", "TypeScript", "Node.js", "MongoDB", "Tailwind"];
 
+// Fan rests inside the stage (y 80..512 of 620; the old 70..616
+// put the last strand on the bottom edge) and converges at x=140,
+// on-screen, instead of a point off the left edge.
 const FAN = TOOLS.map((_, i) => {
-  const y = 70 + i * 78;
-  const dip = i % 2 === 0 ? 46 : -38;
-  return `M-40 300 C 320 ${300 + dip}, 620 ${y - dip}, 980 ${y} C 1240 ${y + dip / 2}, 1440 ${y + 10}, 1680 ${y - 16}`;
+  const y = 80 + i * 72;
+  const dip = i % 2 === 0 ? 34 : -28;
+  return `M140 296 C 420 ${296 + dip}, 700 ${y - dip}, 1020 ${y} C 1260 ${y + dip / 2}, 1460 ${y + 8}, 1680 ${y - 12}`;
 });
 const CLOSED = TOOLS.map(
-  () => "M-40 300 C 420 296, 900 304, 1680 298"
+  () => "M140 296 C 520 292, 980 300, 1680 294"
 );
 
 export default function Strands() {
@@ -42,21 +45,30 @@ export default function Strands() {
           scrub: 0.6,
         },
       });
+      // Timeline time equals scroll progress exactly (ends 1.00):
+      // the old label exit (0.68 + 0.25 + 6 x 0.03 stagger) ran to
+      // 1.11, stretching every other tween, so the fan plateau and
+      // the all-labels-readable dwell shrank to ~11% of the pass
+      // and the last label only finished entering as the fan was
+      // already closing. Now the fan opens 0-0.40, holds its
+      // plateau to 0.60 and closes by 1.00, while every label is
+      // fully readable 0.38-0.70 — the whole centred stretch of
+      // the pass — instead of fading while the strands are open.
       strands.forEach((line, i) => {
-        tl.fromTo(line, { attr: { d: CLOSED[i] } }, { attr: { d: FAN[i] }, duration: 0.42 }, 0)
-          .to(line, { attr: { d: CLOSED[i] }, duration: 0.42 }, 0.58);
+        tl.fromTo(line, { attr: { d: CLOSED[i] } }, { attr: { d: FAN[i] }, duration: 0.4 }, 0)
+          .to(line, { attr: { d: CLOSED[i] }, duration: 0.4 }, 0.6);
       });
       tl.fromTo(
         labels,
         { opacity: 0, x: 40 },
-        { opacity: 1, x: 0, duration: 0.3, stagger: 0.035 },
-        0.18
-      ).to(labels, { opacity: 0, x: -40, duration: 0.3, stagger: 0.035 }, 0.62);
+        { opacity: 1, x: 0, duration: 0.18, stagger: 0.02 },
+        0.08
+      ).to(labels, { opacity: 0, x: -40, duration: 0.18, stagger: 0.02 }, 0.7);
       if (curved) {
         tl.fromTo(
           curved,
-          { attr: { startOffset: "2%" } },
-          { attr: { startOffset: "34%" }, duration: 1 },
+          { attr: { startOffset: "4%" } },
+          { attr: { startOffset: "16%" }, duration: 1 },
           0
         );
       }
@@ -72,19 +84,25 @@ export default function Strands() {
     <section
       ref={rootRef}
       id="strands"
-      aria-label="Tools I build with"
+      aria-labelledby="strands-heading"
       className="relative w-full overflow-hidden py-[var(--story-section-y)]"
     >
+      {/* sr-only heading, same as RolesRail: a named landmark with
+          no heading is skipped by heading navigation, and the fan
+          labels are the visual — no visible title competing. */}
+      <h2 id="strands-heading" className="sr-only">
+        Tools I build with
+      </h2>
       <svg
         viewBox="0 0 1640 620"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="h-[78svh] w-full"
+        className="h-[68svh] w-full"
       >
         <defs>
           <path
             id="strand-arc"
-            d="M-40 300 C 320 346, 620 24, 980 70 C 1240 93, 1440 80, 1680 54"
+            d="M140 296 C 420 330, 700 52, 1020 80 C 1260 97, 1460 88, 1680 68"
             fill="none"
           />
         </defs>
@@ -95,7 +113,7 @@ export default function Strands() {
             d={d}
             fill="none"
             stroke="#ede9f7"
-            strokeOpacity={0.55 - i * 0.045}
+            strokeOpacity={0.34 - i * 0.03}
             strokeWidth="1.2"
             vectorEffect="non-scaling-stroke"
           />
@@ -107,9 +125,9 @@ export default function Strands() {
             instead of tall, unreadable letters. */}
         <text
           className="hidden fill-[#ede9f7] font-display font-extrabold uppercase min-[1440px]:block"
-          style={{ fontSize: 64, letterSpacing: "0.09em" }}
+          style={{ fontSize: 44, letterSpacing: "0.09em" }}
         >
-          <textPath className="strand-curved-text" href="#strand-arc" startOffset="18%">
+          <textPath className="strand-curved-text" href="#strand-arc" startOffset="10%">
             Still building — still evolving
           </textPath>
         </text>
@@ -120,19 +138,20 @@ export default function Strands() {
       <p className="story-center-track pointer-events-none absolute inset-x-0 top-[4svh] text-center font-display text-[clamp(0.65rem,3.2vw,0.875rem)] font-extrabold uppercase tracking-[0.18em] text-[#ede9f7] [--story-tracking-current:0.18em] min-[1440px]:hidden">
         Still building — still evolving
       </p>
-      {/* Label pitch matches the fan: strands sit 78 viewBox units
-          apart over a 78svh stage (78/620 x 78svh = 9.81svh), so the
-          gap is that pitch minus the 1.75rem line box — the old
-          fixed 6.2vh gap drifted labels up to 27px off their strand
-          on desktop (35px on tall tablets). The fan's nominal centre
-          (y 304/620) also rests 0.76svh above the section centre, so
-          the list shifts up by that much and every label centres on
-          its strand's nominal line at any viewport height. */}
-      <ul className="pointer-events-none absolute inset-0 flex -translate-y-[0.76svh] flex-col items-center justify-center gap-[max(0px,calc(9.81svh-1.75rem))]">
+      {/* Label pitch matches the fan: strands sit 72 viewBox units
+          apart over the 68svh stage (72/620 x 68svh = 7.90svh), so
+          the gap is that pitch minus the 36px label pill (leading-6
+          24px + py-1.5 12px, pinned explicitly below — text-lg's
+          default 28px line made the pill 40px and drifted the outer
+          labels ~12px off their strand centre). The fan's nominal
+          centre also rests above the section centre, so the list
+          shifts up and every label centres on its strand's nominal
+          line at any viewport height. */}
+      <ul className="pointer-events-none absolute inset-0 flex -translate-y-[0.66svh] flex-col items-center justify-center gap-[max(0px,calc(7.9svh-2.25rem))]">
         {TOOLS.map((tool) => (
           <li
             key={tool}
-            className="strand-label story-center-track font-display text-lg font-bold uppercase tracking-[0.3em] text-[#ede9f7]/85 [--story-tracking-current:0.3em] md:text-xl"
+            className="strand-label story-center-track rounded-full bg-[#0a0812]/88 px-5 py-1.5 font-display text-lg font-bold uppercase leading-6 tracking-[0.3em] text-[#ede9f7] [--story-tracking-current:0.3em] md:text-xl"
           >
             {tool}
           </li>

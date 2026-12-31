@@ -9,8 +9,8 @@ import { portfolioProfile, socialLinks } from "../../data/portfolio";
 /**
  * Typographic footer: links row, then the name at monumental scale,
  * fully in view at max scroll. No columns, no description paragraph.
- * The name rises into its resting place as the page reaches
- * the bottom — scrubbed, so scrolling back up sinks it again.
+ * The name itself rests at its authored position (round 153); the
+ * letter fill below is its one motion.
  */
 export default function FooterV2() {
   const rootRef = useRef(null);
@@ -33,7 +33,7 @@ export default function FooterV2() {
       // only approximately shared. Every tween now lives on one
       // timeline with explicit 0-1 positions; timings below are
       // unchanged from the separate clocks. invalidateOnRefresh
-      // keeps the rule comet travel exact after resize.
+      // keeps positions exact after resize.
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -44,14 +44,14 @@ export default function FooterV2() {
           invalidateOnRefresh: true,
         },
       });
-      // The name rises, travels sideways against the scroll, and
-      // settles from a slight overscale across the whole pass.
-      tl.fromTo(
-        ".footer-name",
-        { yPercent: 34, xPercent: 2, scale: 1.06, rotate: 0.8, opacity: 0.24, transformOrigin: "50% 100%" },
-        { yPercent: 0, xPercent: -2, scale: 1, rotate: 0, opacity: 1, duration: 1 },
-        0
-      );
+      // Round 153: no whole-name rise. The container used to
+      // travel yPercent 22 -> 0 while fading 0.24 -> 1 across
+      // the whole pass, on top of the letter fill settling
+      // yPercent -22 -> 0 — two opposing vertical motions on
+      // the same glyphs, and the outline rested half-faded
+      // (0.24 x 0.50) through most of the entry. The name now
+      // rests authored and readable as it scrolls in; the
+      // fill is the one motion, reversing on scroll up.
       // Links compose item by item in reading order instead of
       // the whole row fading as one block: copyright, socials,
       // resume, back-to-top each rise into place scrubbed, all
@@ -86,39 +86,24 @@ export default function FooterV2() {
       );
       // The story's closing line: a violet gradient rule draws
       // itself over the footer's top border as the page ends,
-      // a comet head riding its tip left -> right in step with
-      // the name filling below it. Keyed 0.10 -> 0.97 on the
+      // in step with the name filling below it. Keyed 0.10 -> 0.97 on the
       // footer pass (pass distance = footer height, so at 0.10
       // the border is already ~42px desktop / ~29px mobile
       // above the viewport's bottom edge and the draw is
       // watched, not missed below the fold); it completes with
       // the name fill at 0.97 and holds to max scroll.
-      // Scrolling up undraws it exactly. Travel is the footer
-      // width minus the dot, so the head lands flush at the
-      // right edge at every width. The head sits at top -3px
-      // so its centre (4px into the 8px dot) registers on the
-      // rule's centreline (1px), like every other comet in the
-      // story rides its line; at the old top 6px it travelled
-      // 9px below the rule it was meant to draw.
-      const footerWidth = () => rootRef.current.offsetWidth - 8;
-      tl.fromTo(".footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.87 }, 0.1)
-        .fromTo(".footer-rule-comet", { x: 0, opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.1)
-        .to(".footer-rule-comet", { x: footerWidth, duration: 0.87 }, 0.1)
-        .to(".footer-rule-comet", { opacity: 0, duration: 0.06 }, 0.91);
+      // Scrolling up undraws it exactly.
+      tl.fromTo(".footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.87 }, 0.1);
     }, rootRef);
     return () => ctx.revert();
   }, []);
 
   return (
-    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pb-10 pt-14">
+    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pb-14 pt-12">
       {/* Closing rule over the top border. Static full line
           under reduced-motion/no-JS; with motion it draws with
           scroll (see timeline above). */}
       <span aria-hidden="true" className="footer-rule pointer-events-none absolute left-0 top-0 h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-soft)] opacity-80" />
-      <span aria-hidden="true" className="footer-rule-comet pointer-events-none absolute left-0 top-[-3px] h-2 w-2 opacity-0">
-        <span className="absolute -inset-[6px] rounded-full bg-[var(--story-accent-dim)]" />
-        <span className="absolute inset-0 rounded-full bg-[var(--story-accent)]" />
-      </span>
       <div className="footer-links story-label flex flex-wrap items-center justify-between gap-6 text-[#ede9f7]/75">
         <p className="footer-link-item">© {new Date().getFullYear()} {portfolioProfile.name}</p>
         <nav aria-label="Social and resume" className="flex flex-wrap gap-x-7 gap-y-1">
@@ -147,8 +132,8 @@ export default function FooterV2() {
 
       <p
         aria-hidden="true"
-        className="footer-name story-display pointer-events-none mt-10 whitespace-nowrap text-center font-display font-black uppercase leading-[0.85]"
-        style={{ fontSize: "10.5vw" }}
+        className="footer-name story-display pointer-events-none mt-8 whitespace-nowrap text-center font-display font-black uppercase leading-[0.85]"
+        style={{ fontSize: "9.5vw" }}
       >
         {"Israr Ahmad".split("").map((letter, index) => (
           <span key={index} className="relative inline-block">

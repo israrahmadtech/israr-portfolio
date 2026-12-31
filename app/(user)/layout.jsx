@@ -26,7 +26,7 @@ export default function UserLayout({ children }) {
           Nav stays complete on phones (tighter tracking/gaps below sm)
           instead of hiding Work/About; py-2 gives real tap targets
           while pt/pb shrink so total header height is unchanged. */}
-      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#0a0812]/95 via-[#0a0812]/80 to-transparent px-[var(--story-gutter)] pb-6 pt-3">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#ede9f7]/8 bg-[#0a0812]/94 px-[var(--story-gutter)] pb-3 pt-3">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#ede9f7] sm:text-[11px] sm:tracking-[0.3em]">
           <Link href="/" className="py-2 transition-opacity hover:opacity-60">
             {portfolioProfile.name}
