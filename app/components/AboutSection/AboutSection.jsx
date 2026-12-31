@@ -308,7 +308,7 @@ export default function AboutSection() {
       </h2>
       </div>
 
-      <p className="about-beat story-serif relative mt-[6vh] text-[clamp(1.5rem,3.4vw,2.8rem)] text-[#ede9f7]/80">
+      <p className="about-beat story-serif story-serif-line relative mt-[6vh] text-[clamp(1.5rem,3.4vw,2.8rem)] text-[#ede9f7]/80">
         Database to <span className="text-[var(--story-accent)]">deployment.</span>
       </p>
       <div className="relative mt-8">

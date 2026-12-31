@@ -181,6 +181,8 @@ button{
   --story-display-tracking:-.015em;
   --story-serif-tracking:.01em;
   --story-serif-accent-size:1.06em;
+  --story-mono-leading:1.45;
+  --story-serif-leading:1.08;
   --story-optical-indent:-.03em;
   --story-head-gap:2.5rem;
   --story-section-y:11vh;
@@ -193,13 +195,17 @@ body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font
 /* Display lines balance, body copy avoids orphans */
 h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
-/* The one eyebrow voice across every act (was .25/.30/.35em ad hoc) */
-.story-eyebrow{--story-tracking-current:var(--story-eyebrow-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking);font-variant-numeric:tabular-nums}
+/* The one eyebrow voice across every act (was .25/.30/.35em ad hoc).
+   All three mono voices share one leading too: they inherited the
+   document 1.5, except hero corner meta (relaxed 1.625) and the
+   journey proof (loose 2), so the same voice sat on three different
+   line rhythms. 1.45 keeps two-line meta readable without floating. */
+.story-eyebrow{--story-tracking-current:var(--story-eyebrow-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking);font-variant-numeric:tabular-nums}
 /* The other two mono voices: labels (meta/tech/footer) and actions
    (links the user taps). One tracking each, tabular figures so act
    numbers and years never jitter. Was .20/.25/.30em ad hoc per act. */
-.story-label{--story-tracking-current:var(--story-label-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:var(--story-label-tracking);font-variant-numeric:tabular-nums}
-.story-action{--story-tracking-current:var(--story-action-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:12px;text-transform:uppercase;letter-spacing:var(--story-action-tracking);font-variant-numeric:tabular-nums}
+.story-label{--story-tracking-current:var(--story-label-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-label-tracking);font-variant-numeric:tabular-nums}
+.story-action{--story-tracking-current:var(--story-action-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:12px;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-action-tracking);font-variant-numeric:tabular-nums}
 /* Letter-spacing also adds space AFTER the last glyph, so tracked
    mono type never truly sat flush: right-aligned labels stopped one
    tracking unit short of the gutter and centred labels rested half a
@@ -245,6 +251,13 @@ p{text-wrap:pretty}
    with their own authored size (hello, tagline, beats, PROOF sub)
    do not take this class. */
 .story-serif-accent{font-size:var(--story-serif-accent-size);line-height:.84}
+/* Serif lines with their own authored size (hello, hero tagline,
+   Database to deployment.) inherited the document 1.5 leading, so
+   the glyphs floated in a line box half again their height and sat
+   visibly away from the display type they introduce. 1.08 seats
+   them against the headline; accent words inside caps keep .84
+   above, and the beats/PROOF sub keep their authored leading. */
+.story-serif-line{line-height:var(--story-serif-leading)}
 .story-head-gap{margin-top:var(--story-head-gap)}
 /* One underline for every action-voice link (See the work / All
    projects / Visit site): same 2px gradient rule, same 8px drop,

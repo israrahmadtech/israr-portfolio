@@ -21,6 +21,15 @@ export const metadata = {
   description: portfolioProfile.footerDescription,
 };
 
+/* Browser chrome matches the committed dark ink (--story-ink) instead
+   of the default light bar flashing above a near-black page on mobile;
+   colorScheme dark also stops form controls/scrollbars rendering light
+   before CSS loads. */
+export const viewport = {
+  themeColor: "#0a0812",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${display.variable} ${serif.variable} ${mono.variable}`}>

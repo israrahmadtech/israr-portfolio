@@ -331,7 +331,7 @@ export default function Hero() {
     <section ref={rootRef} id="hero" aria-labelledby="hero-heading" className="relative w-full overflow-hidden">
       <div className="hero-first relative flex min-h-svh flex-col px-[var(--story-gutter)] pt-20">
         {/* Corner metadata — labels only */}
-        <div className="story-eyebrow flex items-start justify-between leading-relaxed text-[#ede9f7]/75">
+        <div className="story-eyebrow flex items-start justify-between text-[#ede9f7]/75">
           <p className="hero-meta">
             MERN + Next.js
             <br />
@@ -377,6 +377,7 @@ export default function Hero() {
               height={1000}
               sizes="(max-width: 768px) 38vw, (max-width: 1480px) 25vw, 370px"
               loading="eager"
+              fetchPriority="low"
               className="hero-portrait-img hero-portrait-colour absolute inset-0 aspect-[4/5] h-full w-full object-cover object-top opacity-0 contrast-[1.05]"
             />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#2a1650]/55 via-transparent to-[#8e51ff]/15 mix-blend-multiply" />
@@ -421,7 +422,7 @@ export default function Hero() {
         </div>
 
         <div className="relative z-10 mt-auto">
-          <p className="hero-hello story-serif mb-3 text-[clamp(1.4rem,3vw,2.4rem)] text-[var(--story-accent)]">
+          <p className="hero-hello story-serif story-serif-line mb-3 text-[clamp(1.4rem,3vw,2.4rem)] text-[var(--story-accent)]">
             hello, I&apos;m
           </p>
           <h1 id="hero-heading" aria-label="Israr Ahmad" className="hero-name font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ede9f7]">
@@ -441,7 +442,7 @@ export default function Hero() {
           </h1>
 
           <div className="hero-bottom mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-[#ede9f7]/15 pb-6 pt-5">
-            <p className="story-serif text-xl text-[#ede9f7]/75 sm:text-2xl">
+            <p className="story-serif story-serif-line text-xl text-[#ede9f7]/75 sm:text-2xl">
               Production web apps, alive with motion.
             </p>
             <div className="flex items-center gap-10">

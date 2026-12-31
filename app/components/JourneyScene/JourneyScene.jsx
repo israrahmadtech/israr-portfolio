@@ -5,14 +5,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Act 2.5 — The journey (user reference, 2026-12-30): one glowing
- * violet infinity-wave path, drawn by scroll, crossing a center
- * spark, with four chapter cards alternating above/below the curve.
- * Original SVG code, never the reference PNG — the path IS the
- * animation. No pin: the scene builds as it crosses the viewport,
- * every card composing at full opacity mid-pass, and scroll up
- * undraws the whole journey in reverse. Reduced motion / no JS:
- * full path, all cards readable.
+ * Act 2.5 — The journey (user reference, 2026-12-30; long-SVG
+ * direction, user 2026-12-31): one LONG vertical glowing violet
+ * path the natural scroll follows — no pin, no sticky camera (user:
+ * pinning does not look good, a long SVG is right). The path is
+ * thin, drawn by scroll with a comet head at the tip, chapters met
+ * in travel order 01 -> 02 -> centre spark -> 03 -> 04, cards
+ * alternating sides of the curve and composing at full opacity as
+ * the line reaches their node. Scroll up undraws in reverse.
+ * Original SVG code, never the reference PNG. Reduced motion /
+ * no JS: full path, all cards readable.
  *
  * Desktop stage is decorative (aria-hidden); the stacked list below
  * lg is the accessible copy and stays sr-only on desktop, so screen
@@ -23,8 +25,8 @@ const CHAPTERS = [
     n: "01",
     title: "The Beginning",
     copy: "A 17-month course. Curiosity became craft.",
-    node: [430, 250],
-    above: true,
+    node: [720, 430],
+    side: "left",
     icon: (
       <>
         <polyline points="8 6 3 12 8 18" />
@@ -37,8 +39,8 @@ const CHAPTERS = [
     n: "02",
     title: "The Exploration",
     copy: "React, Next.js, GSAP — from learning to building.",
-    node: [1170, 250],
-    above: true,
+    node: [280, 900],
+    side: "right",
     icon: (
       <>
         <path d="M12 2.5c3 2.2 4.8 6 4.8 10.2L12 17.5l-4.8-4.8C7.2 8.5 9 4.7 12 2.5z" />
@@ -51,8 +53,8 @@ const CHAPTERS = [
     n: "03",
     title: "The Creations",
     copy: "Ideas became real products, live in production.",
-    node: [430, 650],
-    above: false,
+    node: [720, 1700],
+    side: "left",
     icon: (
       <>
         <rect x="3" y="8" width="18" height="11" rx="2" />
@@ -65,8 +67,8 @@ const CHAPTERS = [
     n: "04",
     title: "What's Next",
     copy: "Still building. Still evolving.",
-    node: [1170, 650],
-    above: false,
+    node: [280, 2150],
+    side: "right",
     icon: (
       <>
         <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
@@ -77,14 +79,15 @@ const CHAPTERS = [
   },
 ];
 
-// Infinity wave: left end -> 01 -> center spark -> 02 -> right end,
-// then back along the bottom through 04 and 03 to the start, so the
-// drawn stroke crosses itself at the spark like the reference.
+// Long vertical S-curve (viewBox 1000x2600): start top-left ->
+// 01 right -> 02 left -> centre spark loop -> 03 right -> 04 left
+// -> end bottom-centre. Arc fractions: 01 .172, 02 .345, spark
+// .536, 03 .720, 04 .888 (arc-length maths on this path).
 const PATH_D =
-  "M70 450 C220 450 280 250 430 250 C580 250 660 450 800 450 " +
-  "C940 450 1020 250 1170 250 C1320 250 1400 450 1530 450 " +
-  "C1400 450 1320 650 1170 650 C1020 650 940 450 800 450 " +
-  "C660 450 580 650 430 650 C280 650 220 450 70 450";
+  "M180 90 C270 147 703 295 720 430 C737 565 290 780 280 900 " +
+  "C270 1020 623 1080 660 1150 C697 1220 553 1263 500 1320 " +
+  "C447 1377 303 1427 340 1490 C377 1553 730 1590 720 1700 " +
+  "C710 1810 313 2020 280 2150 C247 2280 480 2425 520 2480";
 
 function ChapterCard({ chapter, className = "" }) {
   return (
@@ -151,43 +154,35 @@ export default function JourneyScene() {
 
       const mm = gsap.matchMedia();
 
-      // Desktop: the build is triggered by the STAGE crossing the
-      // viewport (top 88% -> bottom 40%), with a lead-in before the
-      // draw starts, so every chapter composes while it is actually
-      // on screen — audited at 1920x959: 01 lands with its node at
-      // ~77% viewport height, spark ignites ~87%, 02 ~51%, 04 ~70%,
-      // 03 ~44%, then the finished scene holds composed (.86 -> 1)
-      // as it exits. Triggering off the whole section instead built
-      // the scene below the fold.
+      // Desktop: the LONG stage scrolls naturally (no pin) and
+      // the draw is tied to the stage crossing the viewport centre
+      // line (top 72% -> bottom 72%), so the comet tip and the
+      // chapter being composed stay near mid-screen while the
+      // visitor follows the path down. Scroll up undraws exactly.
       mm.add("(min-width: 1024px)", () => {
         const main = rootRef.current.querySelector(".journey-path-main");
         const glow = rootRef.current.querySelector(".journey-path-glow");
         const comet = rootRef.current.querySelector(".journey-comet");
         const len = main.getTotalLength();
         gsap.set([main, glow], { strokeDasharray: len, strokeDashoffset: len });
-        gsap.set(comet, { x: 70, y: 450, opacity: 0 });
+        gsap.set(comet, { x: 180, y: 90, opacity: 0 });
 
-        // Path-reach times from arc-length maths on PATH_D (draw
-        // runs .18 -> .86): 01 .264, spark crossing .35, 02 .436,
-        // right end .52, 04 .604, spark again .69, 03 .776. Chapter
-        // number order is NOT path order on the bottom row (04
-        // before 03), so DOM-order stagger would compose 03 long
-        // before the line arrives.
-        const REACH = [0.264, 0.436, 0.776, 0.604]; // per CHAPTERS index
+        // Path-reach fractions (arc-length maths, see PATH_D):
+        // chapters are met in number order along the travel.
+        const REACH = [0.172, 0.345, 0.72, 0.888]; // per CHAPTERS index
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: ".journey-stage",
-            start: "top 88%",
-            end: "bottom 40%",
+            start: "top 72%",
+            end: "bottom 72%",
             scrub: 0.6,
           },
         });
-        tl.fromTo(".journey-stage", { scale: 0.965 }, { scale: 1.015, duration: 1 }, 0)
-          .to([glow, main], {
+        tl.to([glow, main], {
             strokeDashoffset: 0,
-            duration: 0.68,
+            duration: 1,
             // Comet head rides the draw tip: the visitor travels
             // the path with the line, both directions.
             onUpdate() {
@@ -196,78 +191,70 @@ export default function JourneyScene() {
               gsap.set(comet, {
                 x: pt.x,
                 y: pt.y,
-                opacity: p < 0.02 ? p * 50 : p > 0.97 ? (1 - p) * 33 : 1,
+                opacity: p < 0.015 ? p * 66 : p > 0.985 ? (1 - p) * 66 : 1,
               });
             },
-          }, 0.18)
+          }, 0)
           .fromTo(
             ".journey-orbit",
-            { rotate: 0, svgOrigin: "800 450" },
-            { rotate: 38, svgOrigin: "800 450", duration: 1 },
+            { rotate: 0, svgOrigin: "500 1320" },
+            { rotate: 38, svgOrigin: "500 1320", duration: 1 },
             0
           )
-          // Spark ignites as the line first crosses center (.35),
-          // settles, then pulses again on the return crossing (.69),
-          // turning 45deg so the second pass visibly differs.
+          // Spark ignites as the line reaches the centre loop
+          // (.536), overshoots, then settles turned 45deg.
           .fromTo(
             ".journey-spark",
-            { scale: 0.45, opacity: 0.25, rotate: -35, svgOrigin: "800 450" },
-            { scale: 1.18, opacity: 1, rotate: 0, svgOrigin: "800 450", duration: 0.13 },
-            0.29
+            { scale: 0.45, opacity: 0.25, rotate: -35, svgOrigin: "500 1320" },
+            { scale: 1.18, opacity: 1, rotate: 0, svgOrigin: "500 1320", duration: 0.07 },
+            0.47
           )
-          .to(".journey-spark", { scale: 1, svgOrigin: "800 450", duration: 0.13 }, 0.42)
-          .to(
-            ".journey-spark",
-            { scale: 1.14, rotate: 45, svgOrigin: "800 450", duration: 0.11 },
-            0.64
-          )
-          .to(".journey-spark", { scale: 1, svgOrigin: "800 450", duration: 0.13 }, 0.75);
+          .to(".journey-spark", { scale: 1, rotate: 45, svgOrigin: "500 1320", duration: 0.07 }, 0.54);
 
         // Chevrons light as the line passes their stretch of curve.
-        [0.22, 0.48, 0.56].forEach((at, i) => {
+        [0.07, 0.27, 0.8].forEach((at, i) => {
           tl.fromTo(
             `.journey-chevron-${i}`,
             { opacity: 0.1 },
-            { opacity: 0.9, duration: 0.09 },
+            { opacity: 0.9, duration: 0.05 },
             at
           );
         });
 
-        // End dots flare when the line arrives: right end mid-draw,
-        // left end as the loop closes.
+        // End dots flare when the line arrives: start dot as the
+        // draw begins, end dot as the journey closes.
         [
-          [".journey-end-1", "1530 450", 0.5],
-          [".journey-end-0", "70 450", 0.82],
+          [".journey-end-0", "180 90", 0],
+          [".journey-end-1", "520 2480", 0.95],
         ].forEach(([sel, origin, at]) => {
           tl.fromTo(
             sel,
             { scale: 0.6, opacity: 0.4, svgOrigin: origin },
-            { scale: 1.5, opacity: 1, svgOrigin: origin, duration: 0.08 },
+            { scale: 1.5, opacity: 1, svgOrigin: origin, duration: 0.04 },
             at
-          ).to(sel, { scale: 1, svgOrigin: origin, duration: 0.11 }, at + 0.08);
+          ).to(sel, { scale: 1, svgOrigin: origin, duration: 0.05 }, at + 0.04);
         });
 
-        // Cards compose as the line reaches their node, rising out
-        // of the node side (above cards from below, below cards
-        // from above) and landing at full opacity.
+        // Cards compose as the line reaches their node, sliding
+        // out from the node side and landing at full opacity.
         const desktopCards = rootRef.current.querySelectorAll(".journey-card-d");
         CHAPTERS.forEach((chapter, i) => {
           tl.fromTo(
             desktopCards[i],
-            { opacity: 0, y: chapter.above ? 26 : -26, scale: 0.96 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.16 },
-            REACH[i] - 0.05
+            { opacity: 0, x: chapter.side === "left" ? 30 : -30, scale: 0.96 },
+            { opacity: 1, x: 0, scale: 1, duration: 0.07 },
+            REACH[i] - 0.03
           );
           const [cx, cy] = chapter.node;
           tl.fromTo(
             `.journey-node-${i}`,
             { scale: 0.4, opacity: 0.35, svgOrigin: `${cx} ${cy}` },
-            { scale: 1.85, opacity: 1, svgOrigin: `${cx} ${cy}`, duration: 0.09 },
-            REACH[i] - 0.02
+            { scale: 1.85, opacity: 1, svgOrigin: `${cx} ${cy}`, duration: 0.04 },
+            REACH[i] - 0.01
           ).to(
             `.journey-node-${i}`,
-            { scale: 1, svgOrigin: `${cx} ${cy}`, duration: 0.11 },
-            REACH[i] + 0.07
+            { scale: 1, svgOrigin: `${cx} ${cy}`, duration: 0.05 },
+            REACH[i] + 0.03
           );
         });
       });
@@ -330,11 +317,15 @@ export default function JourneyScene() {
         </p>
       </div>
 
-      {/* Desktop stage: SVG infinity wave + cards on the curve */}
-      <div aria-hidden="true" className="journey-stage relative mt-[4vh] hidden aspect-[1600/900] w-full lg:block">
-        <svg viewBox="0 0 1600 900" className="absolute inset-0 h-full w-full" fill="none">
+      {/* Desktop stage: LONG vertical SVG the natural scroll
+          follows (user 2026-12-31) — no pin, thin path, chapters
+          in travel order. Stage is ~2.7 screens tall at desktop
+          width, so each stretch of curve fills the viewport like
+          the user's zoomed reference crops. */}
+      <div aria-hidden="true" className="journey-stage relative mx-auto mt-[4vh] hidden aspect-[1000/2600] w-full max-w-[1050px] lg:block">
+        <svg viewBox="0 0 1000 2600" className="absolute inset-0 h-full w-full" fill="none">
           <defs>
-            <linearGradient id="journey-grad" x1="70" y1="450" x2="1530" y2="450" gradientUnits="userSpaceOnUse">
+            <linearGradient id="journey-grad" x1="180" y1="90" x2="520" y2="2480" gradientUnits="userSpaceOnUse">
               <stop offset="0" stopColor="#8e51ff" />
               <stop offset="0.35" stopColor="#a678ff" />
               <stop offset="0.55" stopColor="#c4b5fd" />
@@ -342,32 +333,33 @@ export default function JourneyScene() {
               <stop offset="1" stopColor="#8e51ff" />
             </linearGradient>
           </defs>
-          {/* Dashed orbit behind the spark */}
-          <circle className="journey-orbit" cx="800" cy="450" r="305" stroke="rgba(196,181,253,.28)" strokeWidth="1.5" strokeDasharray="3 10" />
+          {/* Dashed orbit behind the centre spark */}
+          <circle className="journey-orbit" cx="500" cy="1320" r="235" stroke="rgba(196,181,253,.28)" strokeWidth="1.5" strokeDasharray="3 10" />
           {/* Track (full faint route) + glow + main drawn stroke.
-              Glow is a layered stroke, never a repainting filter. */}
-          <path d={PATH_D} stroke="rgba(237,233,247,.09)" strokeWidth="2" strokeLinecap="round" />
-          <path className="journey-path-glow" d={PATH_D} stroke="rgba(142,81,255,.30)" strokeWidth="15" strokeLinecap="round" />
-          <path className="journey-path-main" d={PATH_D} stroke="url(#journey-grad)" strokeWidth="5" strokeLinecap="round" />
-          {/* Chevron marks beside the curve (offset from the actual
-              path points 212,385 / 1388,378 / 1388,522) */}
+              Thin path (user: "pathla hona chahye"): main 3, glow
+              9 — glow is a layered stroke, never a filter. */}
+          <path d={PATH_D} stroke="rgba(237,233,247,.09)" strokeWidth="1.5" strokeLinecap="round" />
+          <path className="journey-path-glow" d={PATH_D} stroke="rgba(142,81,255,.30)" strokeWidth="9" strokeLinecap="round" />
+          <path className="journey-path-main" d={PATH_D} stroke="url(#journey-grad)" strokeWidth="3" strokeLinecap="round" />
+          {/* Chevron marks beside the curve, pointing along the
+              direction of travel on their stretch. */}
           {[
-            [190, 337],
-            [1366, 330],
-            [1366, 570],
-          ].map(([x, y], i) => (
-            <g key={i} className={`journey-chevron-${i}`} stroke="#a678ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
+            [455, 215, 32],
+            [455, 700, 138],
+            [455, 1985, 138],
+          ].map(([x, y, angle], i) => (
+            <g key={i} className={`journey-chevron-${i}`} transform={`rotate(${angle} ${x} ${y})`} stroke="#a678ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
               {[0, 16, 32].map((dx) => (
                 <polyline key={dx} points={`${x + dx},${y - 11} ${x + dx + 12},${y} ${x + dx},${y + 11}`} />
               ))}
             </g>
           ))}
-          {/* End dots */}
-          {[70, 1530].map((cx, i) => (
+          {/* Start / end dots */}
+          {[[180, 90], [520, 2480]].map(([cx, cy], i) => (
             <g key={cx} className={`journey-end-${i}`}>
-              <circle cx={cx} cy="450" r="26" fill="rgba(142,81,255,.18)" />
-              <circle cx={cx} cy="450" r="12" fill="#150f26" stroke="#a678ff" strokeWidth="3" />
-              <circle cx={cx} cy="450" r="4.5" fill="#ede9f7" />
+              <circle cx={cx} cy={cy} r="24" fill="rgba(142,81,255,.18)" />
+              <circle cx={cx} cy={cy} r="11" fill="#150f26" stroke="#a678ff" strokeWidth="3" />
+              <circle cx={cx} cy={cy} r="4.5" fill="#ede9f7" />
             </g>
           ))}
           {/* Chapter nodes */}
@@ -381,17 +373,17 @@ export default function JourneyScene() {
           {/* Comet head riding the draw tip (positioned by GSAP;
               hidden in the static/reduced-motion state) */}
           <g className="journey-comet" opacity="0">
-            <circle r="17" fill="rgba(166,120,255,.28)" />
-            <circle r="7" fill="#ede9f7" />
+            <circle r="16" fill="rgba(166,120,255,.28)" />
+            <circle r="6.5" fill="#ede9f7" />
             <circle r="3" fill="#ffffff" />
           </g>
-          {/* Center spark: rings + four-point star at the crossing */}
+          {/* Centre spark: rings + four-point star on the loop */}
           <g className="journey-spark">
-            <circle cx="800" cy="450" r="52" fill="rgba(142,81,255,.14)" />
-            <circle cx="800" cy="450" r="38" stroke="rgba(196,181,253,.65)" strokeWidth="1.5" />
-            <circle cx="800" cy="450" r="30" fill="#150f26" stroke="#a678ff" strokeWidth="2" />
+            <circle cx="500" cy="1320" r="52" fill="rgba(142,81,255,.14)" />
+            <circle cx="500" cy="1320" r="38" stroke="rgba(196,181,253,.65)" strokeWidth="1.5" />
+            <circle cx="500" cy="1320" r="30" fill="#150f26" stroke="#a678ff" strokeWidth="2" />
             <path
-              d="M800 424 C803.5 440 810 446.5 826 450 C810 453.5 803.5 460 800 476 C796.5 460 790 453.5 774 450 C790 446.5 796.5 440 800 424 Z"
+              d="M500 1294 C503.5 1310 510 1316.5 526 1320 C510 1323.5 503.5 1330 500 1346 C496.5 1330 490 1323.5 474 1320 C490 1316.5 496.5 1310 500 1294 Z"
               fill="#ede9f7"
             />
           </g>
@@ -400,26 +392,25 @@ export default function JourneyScene() {
         {CHAPTERS.map((chapter) => (
           <div
             key={chapter.n}
-            className="absolute w-[300px] xl:w-[340px]"
+            className="absolute w-[320px] xl:w-[350px]"
             style={{
-              left: `${(chapter.node[0] / 1600) * 100}%`,
-              top: `${(chapter.node[1] / 900) * 100}%`,
-              transform: chapter.above
-                ? "translate(-50%, -100%)"
-                : "translate(-50%, 0)",
+              left: `${(chapter.node[0] / 1000) * 100}%`,
+              top: `${(chapter.node[1] / 2600) * 100}%`,
+              transform:
+                chapter.side === "left"
+                  ? "translate(calc(-100% - 40px), -50%)"
+                  : "translate(40px, -50%)",
             }}
           >
-            <div className={chapter.above ? "pb-7" : "pt-7"}>
-              <span
-                aria-hidden="true"
-                className={`absolute left-1/2 h-7 w-px -translate-x-1/2 bg-gradient-to-b ${
-                  chapter.above
-                    ? "bottom-0 from-transparent to-[var(--story-accent)]"
-                    : "top-0 from-[var(--story-accent)] to-transparent"
-                }`}
-              />
-              <ChapterCard chapter={chapter} className="journey-card-d" />
-            </div>
+            <span
+              aria-hidden="true"
+              className={`absolute top-1/2 h-px w-10 -translate-y-1/2 ${
+                chapter.side === "left"
+                  ? "-right-10 bg-gradient-to-r from-[var(--story-accent)] to-transparent"
+                  : "-left-10 bg-gradient-to-l from-[var(--story-accent)] to-transparent"
+              }`}
+            />
+            <ChapterCard chapter={chapter} className="journey-card-d" />
           </div>
         ))}
       </div>
@@ -427,21 +418,27 @@ export default function JourneyScene() {
       {/* Mobile / tablet: same chapters on a vertical thread.
           Also the accessible copy on desktop (sr-only there). */}
       {/* pl-7 on phones (node -left-7) keeps the node centred on the
-          thread at left 7px while giving cards 8px more width. */}
-      <ol className="relative mt-[5vh] flex flex-col gap-5 pl-7 sm:pl-9 lg:sr-only">
+          thread at left 7px while giving cards 8px more width.
+          Tablet (md-lg) gets a 2-column grid instead of the stack:
+          full-width stacked cards stretched to 640-885px glass slabs
+          with one line of copy, while desktop stage cards are
+          300-340px. Grid cards are 328px at 768px and 450px at
+          1023px, so the chapters keep their composed size and the
+          scene halves in height; thread/nodes are phone-only then. */}
+      <ol className="relative mt-[5vh] flex flex-col gap-5 pl-7 sm:pl-9 md:grid md:grid-cols-2 md:pl-0 lg:sr-only">
         <span
           aria-hidden="true"
-          className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-gradient-to-b from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-deep)] opacity-60"
+          className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-gradient-to-b from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-deep)] opacity-60 md:hidden"
         />
         {CHAPTERS.map((chapter) => (
           <li key={chapter.n} className="relative">
             <span
               aria-hidden="true"
-              className="absolute -left-7 top-6 flex h-4 w-4 items-center justify-center rounded-full border-[3px] border-[var(--story-accent)] bg-[#150f26] sm:-left-9"
+              className="absolute -left-7 top-6 flex h-4 w-4 items-center justify-center rounded-full border-[3px] border-[var(--story-accent)] bg-[#150f26] sm:-left-9 md:hidden"
             >
               <span className="h-1 w-1 rounded-full bg-[#ede9f7]" />
             </span>
-            <ChapterCard chapter={chapter} className="journey-card-m" />
+            <ChapterCard chapter={chapter} className="journey-card-m h-full" />
           </li>
         ))}
       </ol>
@@ -449,7 +446,7 @@ export default function JourneyScene() {
       {/* Proof facts compose as units: one centred line on desktop,
           wrapping only between facts on tablet, stacked on phones —
           never a mid-phrase break with a dangling separator. */}
-      <p className="journey-proof story-label story-center-track relative mt-[5vh] flex flex-col items-center gap-1 text-center leading-loose text-[#ede9f7]/60 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-0">
+      <p className="journey-proof story-label story-center-track relative mt-[5vh] flex flex-col items-center gap-1 text-center text-[#ede9f7]/60 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-0">
         <span className="whitespace-nowrap">micro1 certified</span>
         <span aria-hidden="true" className="hidden sm:inline">·</span>
         <span className="whitespace-nowrap">1 year at Apptex Software Solutions</span>
