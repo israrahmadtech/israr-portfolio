@@ -7,7 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Act 1 — Who I am, an opening scene (no pin, first viewport + ~72vh runway).
+ * Act 1 — Who I am, an opening scene (no pin, first viewport + ~72svh runway).
  * First viewport: monumental name + portrait. As scroll develops the
  * scene, the name letters scatter apart, the portrait travels down
  * into the runway, a giant outlined DEVELOPER crosses behind, three
@@ -50,6 +50,37 @@ export default function Hero() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
+      // Comet head for the portrait arch (below): a proxy fraction
+      // follows the arch draw exactly, positioned from the live
+      // path and mapped through the portrait box. HTML, like the
+      // thread nodes, so the non-uniform SVG scale cannot squash
+      // it on mobile. Defined before the exit timeline so a
+      // ScrollTrigger refresh (resize/font load) can re-place it
+      // at the current fraction instead of leaving it stale.
+      const archPath = rootRef.current.querySelector(".hero-portrait-arch-core");
+      const portraitWrap = rootRef.current.querySelector(".hero-portrait-wrap");
+      const archHead = { f: 0 };
+      // Cached measurements: the arch path never morphs and the
+      // portrait box only changes on resize, so reading
+      // getTotalLength/offsetWidth on every scrub tick was a layout
+      // read after GSAP's transform writes (forced reflow risk).
+      // Re-measured on ScrollTrigger refresh via placeArchHead(true).
+      const archLen = archPath.getTotalLength();
+      let portraitW = portraitWrap.offsetWidth;
+      let portraitH = portraitWrap.offsetHeight;
+      const placeArchHead = (remeasure) => {
+        if (remeasure === true) {
+          portraitW = portraitWrap.offsetWidth;
+          portraitH = portraitWrap.offsetHeight;
+        }
+        const pt = archPath.getPointAtLength(archHead.f * archLen);
+        gsap.set(".hero-arch-head", {
+          x: (pt.x / 100) * portraitW,
+          y: (pt.y / 125) * portraitH,
+        });
+      };
+      placeArchHead();
+
       // Scene 1: the first viewport comes apart as it leaves.
       // Letters scatter on their own vectors, the portrait lags and
       // travels down into the runway, meta dissolves early.
@@ -60,6 +91,7 @@ export default function Hero() {
           // The scrubber head's travel is the track's measured width,
           // so it must re-measure when the viewport changes size.
           invalidateOnRefresh: true,
+          onRefresh: () => placeArchHead(true),
         },
       });
       // Letter scatter durations include their stagger (0.84 +
@@ -101,10 +133,28 @@ export default function Hero() {
           duration: 0.84,
         }, 0)
         .to(".hero-letter-2-fill", { opacity: 0.95, stagger: 0.035, duration: 0.26 }, 0.04)
+        // ISRAR resolves with it: solid violet copies over the white
+        // glyphs ride the identical scatter tween, so the whole name
+        // turns violet letter by letter as it comes apart instead of
+        // only the outlined half changing. Peak 0.55 over white reads
+        // light violet, still fully legible; scroll up drains both
+        // lines back to the resting white/outline name.
+        .to(".hero-letter-1-fill", {
+          xPercent: (i) => (i - 2) * 16,
+          yPercent: (i) => -18 - i * 9,
+          rotate: (i) => (i - 2) * 4,
+          stagger: 0.04,
+          duration: 0.84,
+        }, 0)
+        .to(".hero-letter-1-fill", { opacity: 0.55, stagger: 0.035, duration: 0.26 }, 0.04)
         .to(".hero-name", { scale: 1.07, transformOrigin: "left bottom", duration: 1 }, 0)
-        .to(".hero-meta", { opacity: 0, y: -36, duration: 0.3 }, 0)
-        .to(".hero-hello", { opacity: 0, x: -40, duration: 0.35 }, 0)
-        .to(".hero-bottom", { opacity: 0, y: 40, duration: 0.35 }, 0)
+        // autoAlpha, not opacity: once these have dissolved the
+        // "See the work" link inside .hero-bottom must leave the
+        // keyboard tab order too, not rest invisible-but-focusable
+        // for anyone tabbing from mid-page. Scroll up restores
+        // visibility with the fade, exactly in reverse.
+        .to(".hero-hello", { autoAlpha: 0, x: -40, duration: 0.35 }, 0)
+        .to(".hero-bottom", { autoAlpha: 0, y: 40, duration: 0.35 }, 0)
         .to(".scroll-cue-arrow", { y: 14, opacity: 0, duration: 0.25 }, 0)
         // A violet arch traces the portrait frame as the scene comes
         // apart — the frame draws itself while the name scatters, then
@@ -114,6 +164,21 @@ export default function Hero() {
         // 1920x959 + 390x844); scroll up undraws it exactly.
         .to(".hero-portrait-arch", { opacity: 1, duration: 0.1 }, 0)
         .to(".hero-portrait-arch-path", { strokeDashoffset: 0, duration: 0.28 }, 0)
+        // The orb rides the arch draw tip — the same travelling
+        // head the thread carries through the beats and the whole
+        // page — so Act 1's frame is drawn by the story's orb, not
+        // by an invisible hand. The proxy runs the identical
+        // 0 -> 0.28 linear beat as the dashoffset, so the head is
+        // on the tip at every scroll position; it lands at the
+        // arch's bottom-right corner as the frame completes, then
+        // fades while the portrait is still on screen (audited
+        // 1920x959 + 390x844), and rewinds on scroll up.
+        // Reduced-motion/no-JS: hidden, portrait unchanged.
+        .to(archHead, { f: 1, duration: 0.28, onUpdate: placeArchHead }, 0)
+        .fromTo(".hero-arch-head",
+          { opacity: 0, scale: 0.6 },
+          { opacity: 1, scale: 1, duration: 0.06 }, 0)
+        .to(".hero-arch-head", { opacity: 0, scale: 0.7, duration: 0.08 }, 0.28)
         // The portrait comes alive in colour on the same beat: a
         // colour copy (same file, cached) fades in over the
         // grayscale base by 28% of the exit — opacity only, no
@@ -130,6 +195,14 @@ export default function Hero() {
           x: () => rootRef.current.querySelector(".hero-scrub-track").offsetWidth,
           duration: 1,
         }, 0);
+      // The clean pass hides the corner meta row (display:none), so
+      // its dissolve tween would scrub an invisible element every
+      // frame. Only build it when the row is actually shown;
+      // unhiding it re-enables the motion automatically (same guard
+      // as the marquee below and the statement act).
+      if (rootRef.current.querySelector(".hero-meta")?.checkVisibility()) {
+        exit.to(".hero-meta", { autoAlpha: 0, y: -36, duration: 0.3 }, 0);
+      }
 
       // The portrait is the through-element of Act 1: it leaves the
       // first viewport slowly, travelling deep into the runway while
@@ -216,6 +289,27 @@ export default function Hero() {
       // so scroll up undraws it exactly. Reduced-motion/no-JS keeps
       // the full thread static (no dash set outside this block).
       gsap.set(".hero-thread-draw", { strokeDasharray: 100, strokeDashoffset: 100 });
+      const beatsEl = rootRef.current.querySelector(".hero-beats");
+      const corePath = rootRef.current.querySelector(".hero-thread-core");
+      const head = { f: 0 };
+      // Same caching as the arch head: static path, box changes
+      // only on resize — re-measured on the thread trigger's
+      // refresh, never read per scrub tick.
+      const coreLen = corePath.getTotalLength();
+      let beatsW = beatsEl.offsetWidth;
+      let beatsH = beatsEl.offsetHeight;
+      const placeHead = (remeasure) => {
+        if (remeasure === true) {
+          beatsW = beatsEl.offsetWidth;
+          beatsH = beatsEl.offsetHeight;
+        }
+        const pt = corePath.getPointAtLength(head.f * coreLen);
+        gsap.set(".hero-thread-head", {
+          x: (pt.x / 1600) * beatsW,
+          y: (pt.y / 720) * beatsH,
+        });
+      };
+      placeHead();
       const thread = gsap.timeline({
         defaults: { ease: "power1.inOut" },
         scrollTrigger: {
@@ -223,6 +317,7 @@ export default function Hero() {
           // The typing caret's travel is the annotation's measured
           // width, so it must re-measure when the viewport changes.
           invalidateOnRefresh: true,
+          onRefresh: () => placeHead(true),
         },
       });
       // The code annotation types itself as the runway enters: chars
@@ -234,16 +329,24 @@ export default function Hero() {
       // caret then fades and the finished line holds. Scroll up
       // un-types it exactly. Reduced-motion/no-JS: full line static,
       // caret hidden.
-      thread
-        .fromTo(".hero-code-char", { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.007, ease: "none" }, 0)
-        .fromTo(".hero-code-caret", { opacity: 0 }, { opacity: 1, duration: 0.03, ease: "none" }, 0)
-        .fromTo(".hero-code-caret",
-          { x: 0 },
-          {
-            duration: 0.35, ease: "none",
-            x: () => rootRef.current.querySelector(".hero-code").offsetWidth,
-          }, 0)
-        .to(".hero-code-caret", { opacity: 0, duration: 0.05, ease: "none" }, 0.35);
+      // The clean pass hides the code annotation too (display:none),
+      // so its 44 char tweens + caret were scrubbing invisibly on
+      // the thread clock (and the caret's measured travel read 0).
+      // Only build the typing when the line is actually shown;
+      // unhiding it re-enables it with timings unchanged. The
+      // thread draw below carries the timeline to 1 either way.
+      if (rootRef.current.querySelector(".hero-code")?.checkVisibility()) {
+        thread
+          .fromTo(".hero-code-char", { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.007, ease: "none" }, 0)
+          .fromTo(".hero-code-caret", { opacity: 0 }, { opacity: 1, duration: 0.03, ease: "none" }, 0)
+          .fromTo(".hero-code-caret",
+            { x: 0 },
+            {
+              duration: 0.35, ease: "none",
+              x: () => rootRef.current.querySelector(".hero-code").offsetWidth,
+            }, 0)
+          .to(".hero-code-caret", { opacity: 0, duration: 0.05, ease: "none" }, 0.35);
+      }
       thread
         .to(".hero-thread-draw", { strokeDashoffset: 87, duration: 0.45 }, 0)
         .to(".hero-thread-draw", { strokeDashoffset: 57, duration: 0.16 }, 0.45)
@@ -271,17 +374,6 @@ export default function Hero() {
       // box; the head is HTML (like the nodes) so the non-uniform
       // SVG scale cannot squash it into an ellipse on mobile.
       // Scroll up rewinds it exactly; reduced-motion/no-JS: hidden.
-      const beatsEl = rootRef.current.querySelector(".hero-beats");
-      const corePath = rootRef.current.querySelector(".hero-thread-core");
-      const head = { f: 0 };
-      const placeHead = () => {
-        const pt = corePath.getPointAtLength(head.f * corePath.getTotalLength());
-        gsap.set(".hero-thread-head", {
-          x: (pt.x / 1600) * beatsEl.offsetWidth,
-          y: (pt.y / 720) * beatsEl.offsetHeight,
-        });
-      };
-      placeHead();
       thread
         .to(head, { f: 0.13, duration: 0.45, onUpdate: placeHead }, 0)
         .to(head, { f: 0.43, duration: 0.16, onUpdate: placeHead }, 0.45)
@@ -290,73 +382,81 @@ export default function Hero() {
         .fromTo(".hero-thread-head", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.08 }, 0)
         .to(".hero-thread-head", { opacity: 0, scale: 0.7, duration: 0.1 }, 0.9);
 
-      // Marquee: scrubbed one full copy, stars turn a full circle.
-      // Velocity-reactive skew (desktop only): fast scroll leans the
-      // strip, rest settles it — motion still comes only from scroll.
-      const skewTo = window.matchMedia("(min-width: 769px)").matches
-        ? gsap.quickTo(".marquee-track", "skewX", { duration: 0.35, ease: "power3" })
-        : null;
-      const marqueeTrigger = {
-        trigger: ".hero-marquee", start: "top bottom", end: "bottom top", scrub: 0.6,
-        onUpdate: (self) => {
-          if (skewTo) skewTo(gsap.utils.clamp(-7, 7, self.getVelocity() / -320));
-        },
-        // Velocity skew must settle flat at rest: onUpdate stops firing
-        // when scrolling stops, so without this the strip could rest
-        // leaned at its last velocity value. Scrub-complete (and
-        // leaving the trigger either way) eases it back to 0.
-        onScrubComplete: () => { if (skewTo) skewTo(0); },
-        onLeave: () => { if (skewTo) skewTo(0); },
-        onLeaveBack: () => { if (skewTo) skewTo(0); },
-      };
-      // One scrub clock for the whole strip: track travel, star spin,
-      // word wave and the GSAP spotlight previously ran as four
-      // separate ScrollTriggers on the same pass, so their scrub
-      // smoothing could drift a frame apart (spotlight peaking off
-      // the wave's mid-crossing). All tweens now share one timeline
-      // with explicit 0-1 positions; timings are unchanged — the
-      // wave's old standalone duration+stagger (0.5 + 23 x 0.035 =
-      // 1.305, normalised to the pass) is re-expressed as duration
-      // 0.383 + stagger 0.0268 so it still ends exactly at 1.00.
-      const marquee = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: marqueeTrigger,
-      });
-      marquee
-        .to(".marquee-track", { xPercent: -33.333, duration: 1 }, 0)
-        .to(".marquee-star", { rotate: 360, duration: 1 }, 0)
-        // Words ride a wave as the strip crosses: alternate words
-        // rise and sink with a stagger, so the marquee undulates
-        // instead of sliding flat. Scroll up runs it backwards.
-        .fromTo(".marquee-word",
-          { yPercent: (i) => (i % 2 ? 18 : -18), rotate: (i) => (i % 2 ? 2 : -2) },
-          {
-            yPercent: (i) => (i % 2 ? -18 : 18),
-            rotate: (i) => (i % 2 ? -2 : 2),
-            duration: 0.383,
-            stagger: { each: 0.0268, from: "start" },
-          }, 0)
-        // Signature spotlight: GSAP is the craft this page proves,
-        // so its marquee word (and star) swells to full violet as
-        // the strip crosses mid-viewport, then settles back into
-        // the row on exit. Scale/opacity only, layered over the
-        // wave tween's yPercent/rotate on the same element.
-      marquee
-        .fromTo(".marquee-gsap",
-          { scale: 0.92, opacity: 0.65 },
-          { scale: 1.18, opacity: 1, duration: 0.5 }, 0)
-        .to(".marquee-gsap", { scale: 0.92, opacity: 0.65, duration: 0.5 }, 0.5)
-        .fromTo(".marquee-gsap-star",
-          { scale: 1 },
-          { scale: 1.5, duration: 0.5 }, 0)
-        .to(".marquee-gsap-star", { scale: 1, duration: 0.5 }, 0.5);
+      // The clean pass hides the marquee (display:none) so the
+      // thread carries Act 1 into Act 2 alone, but its timeline
+      // was still scrubbing 24 words + 24 stars every frame
+      // against a zero-height trigger. Only build it when the
+      // strip is actually shown; unhiding it re-enables the
+      // motion automatically (same guard as the statement act).
+      if (rootRef.current.querySelector(".hero-marquee")?.checkVisibility()) {
+        // Marquee: scrubbed one full copy, stars turn a full circle.
+        // Velocity-reactive skew (desktop only): fast scroll leans the
+        // strip, rest settles it — motion still comes only from scroll.
+        const skewTo = window.matchMedia("(min-width: 769px)").matches
+          ? gsap.quickTo(".marquee-track", "skewX", { duration: 0.35, ease: "power3" })
+          : null;
+        const marqueeTrigger = {
+          trigger: ".hero-marquee", start: "top bottom", end: "bottom top", scrub: 0.6,
+          onUpdate: (self) => {
+            if (skewTo) skewTo(gsap.utils.clamp(-7, 7, self.getVelocity() / -320));
+          },
+          // Velocity skew must settle flat at rest: onUpdate stops firing
+          // when scrolling stops, so without this the strip could rest
+          // leaned at its last velocity value. Scrub-complete (and
+          // leaving the trigger either way) eases it back to 0.
+          onScrubComplete: () => { if (skewTo) skewTo(0); },
+          onLeave: () => { if (skewTo) skewTo(0); },
+          onLeaveBack: () => { if (skewTo) skewTo(0); },
+        };
+        // One scrub clock for the whole strip: track travel, star spin,
+        // word wave and the GSAP spotlight previously ran as four
+        // separate ScrollTriggers on the same pass, so their scrub
+        // smoothing could drift a frame apart (spotlight peaking off
+        // the wave's mid-crossing). All tweens now share one timeline
+        // with explicit 0-1 positions; timings are unchanged — the
+        // wave's old standalone duration+stagger (0.5 + 23 x 0.035 =
+        // 1.305, normalised to the pass) is re-expressed as duration
+        // 0.383 + stagger 0.0268 so it still ends exactly at 1.00.
+        const marquee = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: marqueeTrigger,
+        });
+        marquee
+          .to(".marquee-track", { xPercent: -33.333, duration: 1 }, 0)
+          .to(".marquee-star", { rotate: 360, duration: 1 }, 0)
+          // Words ride a wave as the strip crosses: alternate words
+          // rise and sink with a stagger, so the marquee undulates
+          // instead of sliding flat. Scroll up runs it backwards.
+          .fromTo(".marquee-word",
+            { yPercent: (i) => (i % 2 ? 18 : -18), rotate: (i) => (i % 2 ? 2 : -2) },
+            {
+              yPercent: (i) => (i % 2 ? -18 : 18),
+              rotate: (i) => (i % 2 ? -2 : 2),
+              duration: 0.383,
+              stagger: { each: 0.0268, from: "start" },
+            }, 0)
+          // Signature spotlight: GSAP is the craft this page proves,
+          // so its marquee word (and star) swells to full violet as
+          // the strip crosses mid-viewport, then settles back into
+          // the row on exit. Scale/opacity only, layered over the
+          // wave tween's yPercent/rotate on the same element.
+        marquee
+          .fromTo(".marquee-gsap",
+            { scale: 0.92, opacity: 0.65 },
+            { scale: 1.18, opacity: 1, duration: 0.5 }, 0)
+          .to(".marquee-gsap", { scale: 0.92, opacity: 0.65, duration: 0.5 }, 0.5)
+          .fromTo(".marquee-gsap-star",
+            { scale: 1 },
+            { scale: 1.5, duration: 0.5 }, 0)
+          .to(".marquee-gsap-star", { scale: 1, duration: 0.5 }, 0.5);
+      }
     }, rootRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={rootRef} id="hero" aria-labelledby="hero-heading" className="relative w-full overflow-hidden">
+    <section ref={rootRef} id="hero" aria-labelledby="hero-heading" className="relative z-10 w-full overflow-hidden">
       <div className="hero-first relative flex min-h-svh flex-col px-[var(--story-gutter)] pt-20">
         {/* Corner metadata — labels only */}
         <div className="story-eyebrow hidden items-start justify-between text-[#ede9f7]/75">
@@ -434,7 +534,7 @@ export default function Hero() {
               vectorEffect="non-scaling-stroke"
             />
             <path
-              className="hero-portrait-arch-path"
+              className="hero-portrait-arch-path hero-portrait-arch-core"
               d="M2 123 L2 50 A48 48 0 0 1 98 50 L98 123"
               pathLength={100}
               fill="none"
@@ -447,6 +547,11 @@ export default function Hero() {
               vectorEffect="non-scaling-stroke"
             />
           </svg>
+          {/* Orb head on the arch draw tip (positioned by GSAP
+              transform; hidden without JS / under reduced-motion). */}
+          <span aria-hidden="true" className="hero-arch-head pointer-events-none absolute left-0 top-0 -ml-4 -mt-4 h-8 w-8 rounded-full opacity-0" style={{ background: "radial-gradient(circle, var(--story-accent) 0%, transparent 70%)" }}>
+            <span className="absolute left-1/2 top-1/2 -ml-[5px] -mt-[5px] h-2.5 w-2.5 rounded-full bg-[var(--story-accent-soft)]" />
+          </span>
         </div>
 
         <div className="relative z-10 mt-auto">
@@ -454,8 +559,14 @@ export default function Hero() {
             hello, I&apos;m
           </p>
           <h1 id="hero-heading" aria-label="Israr Ahmad" className="hero-name font-display font-black uppercase leading-[0.82] tracking-[-0.02em] text-[#ede9f7]">
-            <span className="story-optical block whitespace-nowrap text-[15vw] max-md:text-[16.5vw]">
+            <span className="story-optical relative block whitespace-nowrap text-[15vw] max-md:text-[16.5vw]">
               <Letters text="Israr" className="hero-letter-1" />
+              {/* Solid violet copies over the white glyphs, filled by
+                  scroll with the AHMAD line (see exit timeline);
+                  hidden without JS / under reduced-motion. */}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 whitespace-nowrap text-[var(--story-accent)]">
+                <Letters text="Israr" className="hero-letter-1-fill opacity-0" />
+              </span>
             </span>
             <span className="story-optical text-outline relative block whitespace-nowrap pl-[9vw] text-[15vw] max-md:pl-[6vw] max-md:text-[16.5vw]">
               <Letters text="Ahmad" className="hero-letter-2" />
@@ -505,7 +616,7 @@ export default function Hero() {
 
       {/* Runway: the scene develops — beats travel, portrait passes,
           giant outlined word crosses behind. Length is animation. */}
-      <div className="hero-beats story-grid relative h-[62svh] md:h-[72vh]">
+      <div className="hero-beats story-grid relative h-[62svh] md:h-[72svh]">
         <p aria-hidden="true" className="hero-code story-code absolute left-[var(--story-gutter)] top-[2%] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#ede9f7]/40">
           {"// scene_01 — gsap.timeline({ scrub: true })".split("").map((ch, i) => (
             <span key={i} className="hero-code-char">{ch}</span>

@@ -62,13 +62,20 @@ export default function JourneyScene() {
         });
         gsap.set(indexItems, { opacity: 0.32 });
 
-        const placeOrb = (p) => {
+        // Stage size cached: reading clientWidth/Height on every
+        // scrub tick is a layout read after transform writes.
+        // Re-measured on ScrollTrigger refresh (resize/font load).
+        let stageW = stage.clientWidth;
+        let stageH = stage.clientHeight;
+        const placeOrb = (p, remeasure) => {
+          if (remeasure) {
+            stageW = stage.clientWidth;
+            stageH = stage.clientHeight;
+          }
           const pt = wire.getPointAtLength(len * p);
-          const w = stage.clientWidth;
-          const h = stage.clientHeight;
           gsap.set(orb, {
-            x: (pt.x / 1600) * w,
-            y: (pt.y / 900) * h,
+            x: (pt.x / 1600) * stageW,
+            y: (pt.y / 900) * stageH,
             xPercent: -50,
             yPercent: -50,
           });
@@ -85,7 +92,7 @@ export default function JourneyScene() {
             pin: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onRefresh: () => placeOrb(tl.progress()),
+            onRefresh: () => placeOrb(tl.progress(), true),
           },
         });
 
@@ -137,7 +144,8 @@ export default function JourneyScene() {
         // Each chapter rides the wire from a DIFFERENT direction:
         // 01 right-to-left, 02 left-to-right, 03 bottom-to-top,
         // 04 top-right to bottom-left. Title letters stagger in
-        // as the chapter composes; copy blur-resolves at centre.
+        // as the chapter composes; copy depth-resolves at centre
+        // (scale, not an animated blur filter — compositor only).
         const ROUTES = [
           { from: { x: "58vw", y: "10vh", rotate: -13 }, mid: { x: "26vw", y: "4vh", rotate: -8 }, out: { x: "-26vw", y: "-5vh", rotate: 5 }, end: { x: "-58vw", y: "-12vh", rotate: 12 } },
           { from: { x: "-58vw", y: "16vh", rotate: 12 }, mid: { x: "-26vw", y: "6vh", rotate: 7 }, out: { x: "26vw", y: "-6vh", rotate: -6 }, end: { x: "58vw", y: "-16vh", rotate: -12 } },
@@ -164,11 +172,11 @@ export default function JourneyScene() {
             )
             .fromTo(
               copy,
-              { opacity: 0, y: 16, filter: "blur(8px)" },
-              { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04 },
+              { opacity: 0, y: 16, scale: 0.97 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.04 },
               at + 0.08
             )
-            .to(copy, { opacity: 0, y: -12, filter: "blur(8px)", duration: 0.03 }, at + 0.19)
+            .to(copy, { opacity: 0, y: -12, scale: 0.985, duration: 0.03 }, at + 0.19)
             .to(panel, { ...route.out, scale: 0.92, opacity: 0.9, duration: 0.04 }, at + 0.18)
             .to(panel, { ...route.end, scale: 0.8, opacity: 0, duration: 0.03 }, at + 0.22);
 
@@ -212,7 +220,7 @@ export default function JourneyScene() {
       ref={rootRef}
       id="journey"
       aria-labelledby="journey-heading"
-      className="relative w-full overflow-hidden bg-gradient-to-b from-[#0a0812] via-[#100b1e] to-[#0a0812] px-[var(--story-gutter)] py-[var(--story-section-y)]"
+      className="relative z-10 w-full overflow-hidden px-[var(--story-gutter)] py-[var(--story-section-y)]"
     >
       <div
         aria-hidden="true"
@@ -227,20 +235,28 @@ export default function JourneyScene() {
       </p>
       <h2
         id="journey-heading"
-        className="story-display story-optical story-head-gap relative font-display text-[clamp(2.2rem,5.5vw,4.8rem)] font-extrabold uppercase leading-[0.98] text-[#ede9f7]"
+        className="journey-headline story-display story-optical story-head-gap relative font-display text-[clamp(2.2rem,5.5vw,4.8rem)] font-extrabold uppercase leading-[0.98] text-[#ede9f7]"
       >
         How I got{" "}
         <span className="story-serif story-serif-accent text-[var(--story-accent)]">
           here.
         </span>
       </h2>
-      <p className="story-label relative mt-4 text-[#ede9f7]/50">
-        micro1 certified · 1 year at Apptex Software Solutions · SharkNutrition live
+      {/* Proof facts are nowrap units: the single tracked line is
+          ~710px and wrapped mid-fact on phones after the rebuild
+          dropped the .journey-proof guard. Desktop reads one line;
+          phones wrap only between facts (separators hidden). */}
+      <p className="journey-proof story-label relative mt-4 flex flex-wrap gap-x-3 gap-y-1 text-[#ede9f7]/65">
+        <span className="whitespace-nowrap">micro1 certified</span>
+        <span aria-hidden="true" className="hidden sm:inline">·</span>
+        <span className="whitespace-nowrap">1 year at Apptex Software Solutions</span>
+        <span aria-hidden="true" className="hidden sm:inline">·</span>
+        <span className="whitespace-nowrap">SharkNutrition live</span>
       </p>
 
       {/* Pinned stage (desktop): wire, orb, index, travelling chapters.
           Without JS / reduced motion the chapters simply stack. */}
-      <div className="journey-stage relative mt-[2vh]">
+      <div className="journey-stage relative mt-[2svh]">
         <div className="journey-camera relative h-full w-full">
         <div
           aria-hidden="true"
@@ -299,17 +315,17 @@ export default function JourneyScene() {
         {CHAPTERS.map((chapter) => (
           <article
             key={chapter.n}
-            className="journey-panel relative z-10 mx-auto w-full max-w-[640px] rounded-3xl border border-[var(--story-accent)]/25 bg-[#150f26]/92 px-8 py-12 text-center shadow-[0_30px_80px_rgba(0,0,0,0.45)] lg:px-12"
+            className="journey-panel relative z-10 mx-auto mb-5 w-full max-w-[640px] rounded-3xl border border-[var(--story-accent)]/25 bg-[#150f26]/92 px-5 py-9 text-center shadow-[0_30px_80px_rgba(0,0,0,0.45)] last:mb-0 sm:px-8 sm:py-12 lg:px-12"
           >
             <p
               aria-hidden="true"
-              className="text-outline pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(7rem,16vw,13rem)] font-extrabold leading-none opacity-15"
+              className="story-display text-outline pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(7rem,16vw,13rem)] font-extrabold leading-none opacity-15"
             >
               {chapter.n}
             </p>
             <h3
               aria-label={chapter.title}
-              className="relative font-display text-[clamp(2.2rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
+              className="journey-panel-title story-display relative font-display text-[clamp(2.2rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
             >
               {chapter.title.split("").map((ch, ci) => (
                 <span key={ci} aria-hidden="true" className="journey-title-char inline-block">
@@ -317,7 +333,7 @@ export default function JourneyScene() {
                 </span>
               ))}
             </h3>
-            <p className="journey-panel-copy relative mx-auto mt-5 max-w-[46ch] text-[clamp(1rem,1.4vw,1.25rem)] leading-relaxed text-[#ede9f7]/70">
+            <p className="journey-panel-copy story-copy relative mx-auto mt-5 max-w-[46ch] text-[clamp(1rem,1.4vw,1.25rem)] text-[#ede9f7]/70">
               {chapter.copy}
             </p>
           </article>

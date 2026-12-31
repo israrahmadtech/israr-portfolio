@@ -25,30 +25,47 @@ export default function FooterV2() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      const pass = () => ({ trigger: rootRef.current, start: "top bottom", end: "bottom bottom", scrub: 0.8 });
+      // One scrub clock for the whole footer (round 96): the
+      // name, links, letter fill and closing rule previously ran
+      // four separate ScrollTriggers on the identical pass, so
+      // separate scrub smoothing could let them drift a frame
+      // apart and the fill/rule shared completion at 0.97 was
+      // only approximately shared. Every tween now lives on one
+      // timeline with explicit 0-1 positions; timings below are
+      // unchanged from the separate clocks. invalidateOnRefresh
+      // keeps the rule comet travel exact after resize.
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top bottom",
+          end: "bottom bottom",
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
       // The name rises, travels sideways against the scroll, and
-      // settles from a slight overscale — the text is wider than its
-      // box on every viewport, so the sideways travel only changes
-      // which side crops more; no edge is ever exposed.
-      gsap.fromTo(
+      // settles from a slight overscale across the whole pass.
+      tl.fromTo(
         ".footer-name",
         { yPercent: 34, xPercent: 2, scale: 1.06, rotate: 0.8, opacity: 0.24, transformOrigin: "50% 100%" },
-        { yPercent: 0, xPercent: -2, scale: 1, rotate: 0, opacity: 1, ease: "none", scrollTrigger: pass() }
+        { yPercent: 0, xPercent: -2, scale: 1, rotate: 0, opacity: 1, duration: 1 },
+        0
       );
       // Links compose item by item in reading order instead of
       // the whole row fading as one block: copyright, socials,
       // resume, back-to-top each rise into place scrubbed, all
       // landing full-opacity by mid-pass (0.48) while the row is
       // on screen, then holding to max scroll. Scrolling up
-      // un-composes them in reverse.
-      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass() })
-        .fromTo(
-          ".footer-link-item",
-          { y: 26, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.18, stagger: 0.05 },
-          0
-        )
-        .to({}, { duration: 0.52 });
+      // un-composes them in reverse. autoAlpha, not opacity:
+      // six of the seven items are links, and invisible links
+      // must not rest in the keyboard tab order.
+      tl.fromTo(
+        ".footer-link-item",
+        { y: 26, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.18, stagger: 0.05 },
+        0
+      );
       // The outlined name fills with violet letter by letter as
       // the page reaches its end — the story's last resolve.
       // Solid copies sit exactly over the outline glyphs and
@@ -61,14 +78,12 @@ export default function FooterV2() {
       // crosses into view at ~38% desktop / ~71% mobile where
       // links wrap taller). It completes at 97%, just before max
       // scroll, and holds composed there.
-      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass() })
-        .fromTo(
-          ".footer-name-fill",
-          { opacity: 0, yPercent: -22 },
-          { opacity: 0.95, yPercent: 0, stagger: 0.025, duration: 0.1 },
-          0.62
-        )
-        .to({}, { duration: 0.03 });
+      tl.fromTo(
+        ".footer-name-fill",
+        { opacity: 0, yPercent: -22 },
+        { opacity: 0.95, yPercent: 0, stagger: 0.025, duration: 0.1 },
+        0.62
+      );
       // The story's closing line: a violet gradient rule draws
       // itself over the footer's top border as the page ends,
       // a comet head riding its tip left -> right in step with
@@ -80,17 +95,16 @@ export default function FooterV2() {
       // the name fill at 0.97 and holds to max scroll.
       // Scrolling up undraws it exactly. Travel is the footer
       // width minus the dot, so the head lands flush at the
-      // right edge at every width.
+      // right edge at every width. The head sits at top -3px
+      // so its centre (4px into the 8px dot) registers on the
+      // rule's centreline (1px), like every other comet in the
+      // story rides its line; at the old top 6px it travelled
+      // 9px below the rule it was meant to draw.
       const footerWidth = () => rootRef.current.offsetWidth - 8;
-      gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { ...pass(), invalidateOnRefresh: true },
-      })
-        .fromTo(".footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.87 }, 0.1)
+      tl.fromTo(".footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.87 }, 0.1)
         .fromTo(".footer-rule-comet", { x: 0, opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.1)
         .to(".footer-rule-comet", { x: footerWidth, duration: 0.87 }, 0.1)
-        .to(".footer-rule-comet", { opacity: 0, duration: 0.06 }, 0.91)
-        .to({}, { duration: 0.03 }, 0.97);
+        .to(".footer-rule-comet", { opacity: 0, duration: 0.06 }, 0.91);
     }, rootRef);
     return () => ctx.revert();
   }, []);
@@ -101,7 +115,7 @@ export default function FooterV2() {
           under reduced-motion/no-JS; with motion it draws with
           scroll (see timeline above). */}
       <span aria-hidden="true" className="footer-rule pointer-events-none absolute left-0 top-0 h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-soft)] opacity-80" />
-      <span aria-hidden="true" className="footer-rule-comet pointer-events-none absolute left-0 top-[6px] h-2 w-2 opacity-0">
+      <span aria-hidden="true" className="footer-rule-comet pointer-events-none absolute left-0 top-[-3px] h-2 w-2 opacity-0">
         <span className="absolute -inset-[6px] rounded-full bg-[var(--story-accent-dim)]" />
         <span className="absolute inset-0 rounded-full bg-[var(--story-accent)]" />
       </span>
@@ -116,17 +130,17 @@ export default function FooterV2() {
                 href={social.href}
                 {...(isMail ? {} : { target: "_blank", rel: "noreferrer" })}
                 aria-label={isMail ? social.label : `${social.label} (opens in a new tab)`}
-                className="footer-link-item py-2 transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]"
+                className="footer-link-item -my-[2px] py-[10px] transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]"
               >
                 {social.label} <span aria-hidden="true">↗</span>
               </a>
             );
           })}
-          <Link href="/resume" className="footer-link-item py-2 transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]">
+          <Link href="/resume" className="footer-link-item -my-[2px] py-[10px] transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]">
             Resume
           </Link>
         </nav>
-        <a href="#main" className="footer-link-item story-flush-end py-2 transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]">
+        <a href="#main" className="footer-link-item story-flush-end -my-[2px] py-[10px] transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]">
           Back to top <span aria-hidden="true">↑</span>
         </a>
       </div>

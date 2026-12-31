@@ -183,9 +183,11 @@ button{
   --story-serif-accent-size:1.06em;
   --story-mono-leading:1.45;
   --story-serif-leading:1.08;
+  --story-copy-leading:1.55;
+  --story-rail-leading:1.15;
   --story-optical-indent:-.03em;
   --story-head-gap:2.5rem;
-  --story-section-y:11vh;
+  --story-section-y:11svh;
   --story-gutter:5vw;
 }
 .dark{--background:#0a0812;--foreground:#ede9f7;color-scheme:dark}
@@ -257,7 +259,15 @@ p{text-wrap:pretty}
    visibly away from the display type they introduce. 1.08 seats
    them against the headline; accent words inside caps keep .84
    above, and the beats/PROOF sub keep their authored leading. */
-.story-serif-line{line-height:var(--story-serif-leading)}
+.story-serif-line{line-height:var(--story-serif-leading);text-wrap:balance}
+/* The one real paragraph voice (journey panel copy): leading-relaxed
+   (1.625) floated it away from its headline, and pretty-wrap left the
+   centred lines ragged. 1.55 + balance seats it as one composed block. */
+.story-copy{line-height:var(--story-copy-leading);text-wrap:balance}
+/* Rail role labels inherited the document 1.5 leading, so the four
+   24px labels sat 36px apart in line box alone on top of gap-3 — a
+   loose list where every other voice is tight. 1.15 composes them. */
+.rail-item{line-height:var(--story-rail-leading)}
 .story-head-gap{margin-top:var(--story-head-gap)}
 /* One underline for every action-voice link (See the work / All
    projects / Visit site): same 2px gradient rule, same 8px drop,
@@ -306,6 +316,16 @@ p{text-wrap:pretty}
    it scales with the viewport instead — same 35.2px from 363px up
    (390px byte-identical), ~31px at 320px (~247px line, clear). */
 @media (max-width:480px){.journey-headline{font-size:min(2.2rem,9.7vw)}}
+/* Journey chapter panels stack below lg with no gap, so the four
+   bordered cards touched edge to edge, and the panel title's 2.2rem
+   floor made "THE EXPLORATION" (~9em of Archivo caps = ~317px)
+   wider than the phone panel's inner width (279px at 390px with
+   px-8) — inline-block letters would break mid-word. Panels now
+   carry mb-5 + px-5/py-9 on phones (JourneyScene.jsx), and below
+   640px the title scales min(2.2rem,7.9vw): identical 35.2px from
+   446px up, ~278px line inside 303px inner at 390px, ~228px inside
+   242px at 320px. Desktop pinned stage untouched. */
+@media (max-width:640px){.journey-panel-title{font-size:min(2.2rem,7.9vw)}}
 /* Touch has no hover at any width: the project arrow badge was
    revealed by hover (always-on only below md, so touch tablets
    768-1024px never saw the affordance) and the violet wash over
@@ -319,6 +339,36 @@ p{text-wrap:pretty}
   .proj-arrow{opacity:1;scale:1}
   .proj-wash{opacity:0}
 }
+/* Project hover cohesion: media and text are separate links, so
+   hovering one left the other half of the scene static. Media
+   hover/focus now tints the title violet and retracts the Visit
+   rule exactly as hovering the link itself does; hovering/focusing
+   the Visit link lifts the screenshot wash, zooms the media inner
+   and reveals the arrow badge, mirroring media hover. Colour/
+   opacity/scale only; reduced-motion transition kill above stills
+   the fades, and touch (hover:none) resting states are untouched
+   because these selectors need a real hover/focus. */
+.proj-title{transition:color .5s}
+.proj:has(.proj-media:hover) .proj-title,
+.proj:has(.proj-media:focus-visible) .proj-title{color:var(--story-accent-soft)}
+.proj:has(.proj-media:hover) .proj-text .story-action-rule,
+.proj:has(.proj-media:focus-visible) .proj-text .story-action-rule{transform:scaleX(.5)}
+.proj:has(.proj-text a:hover) .proj-wash,
+.proj:has(.proj-text a:focus-visible) .proj-wash{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .proj:has(.proj-text a:hover) .proj-media-inner,
+  .proj:has(.proj-text a:focus-visible) .proj-media-inner{scale:1.02}
+}
+.proj:has(.proj-text a:hover) .proj-arrow,
+.proj:has(.proj-text a:focus-visible) .proj-arrow{opacity:1;scale:1}
+/* Visit-link hover/focus also tints the title and violets the media
+   ring, mirroring media hover/focus exactly (ring colour via the
+   --tw-ring-color variable Tailwind's ring shadow reads, so the
+   1px ring itself never moves). */
+.proj:has(.proj-text a:hover) .proj-title,
+.proj:has(.proj-text a:focus-visible) .proj-title{color:var(--story-accent-soft)}
+.proj:has(.proj-text a:hover) .proj-media{--tw-ring-color:color-mix(in srgb,var(--story-accent) 45%,transparent)}
+.proj:has(.proj-text a:focus-visible) .proj-media{--tw-ring-color:color-mix(in srgb,var(--story-accent) 70%,transparent)}
 /* Short screens (landscape phones, short desktop windows): hero type
    is vw-sized, so at 844x390 the name alone pushed tagline + CTA
    below the first viewport and "alive." overflowed the beats runway

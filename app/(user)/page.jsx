@@ -1,4 +1,4 @@
-import AboutSection from "../components/AboutSection/AboutSection";
+import RolesRail from "../components/scrolly/RolesRail";
 import CallToAction from "../components/CTA/CTA";
 import Hero from "../components/Hero/Hero";
 import JourneyScene from "../components/JourneyScene/JourneyScene";
@@ -22,7 +22,7 @@ function Home() {
           for its ScrollTrigger and scroll maths. */}
       <ThroughLine />
       <Hero />
-      <AboutSection />
+      <RolesRail />
       <JourneyScene />
       <ProjectSection />
       <Strands />

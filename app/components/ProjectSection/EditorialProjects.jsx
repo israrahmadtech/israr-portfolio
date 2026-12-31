@@ -111,6 +111,8 @@ export default function EditorialProjects({ featured, projects, count }) {
             { yPercent: 4, scale: 1.1, duration: 1 }, 0);
         }
         // Index numeral grows behind the media, travelling across.
+        // Entry ends at 0.45 with the media/frame compose (it used
+        // to peak at 0.5, a beat after everything else had landed).
         // Its solid accent copy fills in as the scene composes —
         // the same outline-to-solid resolve as AHMAD, PROOF and the
         // footer name — peaking when the media/frame land at 0.45,
@@ -121,24 +123,28 @@ export default function EditorialProjects({ featured, projects, count }) {
         scene
           .fromTo(el.querySelector(".proj-index"),
             { scale: 0.8, xPercent: -12 * dir, yPercent: 18, opacity: 0 },
-            { scale: 1, xPercent: 0, yPercent: 0, opacity: 0.38, duration: 0.5 }, 0)
+            { scale: 1, xPercent: 0, yPercent: 0, opacity: 0.38, duration: 0.45 }, 0)
           .to(el.querySelector(".proj-index"),
-            { scale: 1.08, xPercent: 12 * dir, yPercent: -18, opacity: 0.12, duration: 0.5 }, 0.5)
+            { scale: 1.08, xPercent: 12 * dir, yPercent: -18, opacity: 0.12, duration: 0.55 }, 0.45)
           .fromTo(el.querySelector(".proj-index-fill"),
             { opacity: 0 },
             { opacity: 0.9, duration: 0.45 }, 0)
           .to(el.querySelector(".proj-index-fill"),
             { opacity: 0.5, duration: 0.55 }, 0.45);
-        // Accent glow breathes behind the scene.
+        // Accent glow breathes behind the scene, peaking at the
+        // same 0.45 compose moment as the media (was 0.5).
         scene
           .fromTo(el.querySelector(".proj-glow"),
             { scale: 0.65, opacity: 0.1 },
-            { scale: 1.15, opacity: 0.85, duration: 0.5 }, 0)
+            { scale: 1.15, opacity: 0.85, duration: 0.45 }, 0)
           .to(el.querySelector(".proj-glow"),
-            { scale: 1.4, opacity: 0.15, duration: 0.5 }, 0.5);
+            { scale: 1.4, opacity: 0.15, duration: 0.55 }, 0.45);
         // Developer frame draws around the media as the scene
         // composes: horizontal rules scaleX, verticals scaleY,
-        // full frame at mid-pass, easing back on exit. Reverses
+        // full frame at mid-pass, easing back on exit. Origins run
+        // clockwise (top L->R, right T->B, bottom R->L, left B->T)
+        // so each rule grows the way the comet below travels its
+        // edge — the verticals used to grow against it. Reverses
         // exactly on scroll up; static full frame without JS.
         scene
           .fromTo(el.querySelectorAll(".proj-frame-h"),
@@ -166,21 +172,27 @@ export default function EditorialProjects({ featured, projects, count }) {
             { y: () => media.clientHeight - inset() * 2, duration: 0.3 }, 0.45)
           .to(el.querySelector(".proj-comet"),
             { x: 0, opacity: 0, duration: 0.25 }, 0.75);
-        // Text counter-travels as one column while its lines compose
-        // in reading order — meta, title, outcome, tech, link rise in
-        // a scrubbed stagger and land at full opacity exactly when
-        // the media composes (0.27 + 4 x 0.045 = 0.45), then hold
-        // readable through the exit. Title keeps its own scale tween
-        // below; GSAP merges the transform components. Reverses
-        // exactly on scroll up; static full text without JS.
+        // Text counter-travels as one column while its two lines —
+        // title, then Visit link — compose from opposite diagonals
+        // (multi-directional entry, mirrored per project side): the
+        // title slides in from the media's side, the link from the
+        // far side, both rising. The clean pass cut the column to
+        // two lines, so the stagger is re-sized for two children
+        // (0.36 + 0.09 = 0.45) and lands at full opacity exactly
+        // when the media/frame compose, then holds readable through
+        // the exit. Title keeps its own scale tween below; GSAP
+        // merges the transform components. Reverses exactly on
+        // scroll up; static full text without JS. autoAlpha, not
+        // opacity, so the not-yet-composed Visit link is out of the
+        // keyboard tab order instead of invisible-but-focusable.
         scene
           .fromTo(el.querySelector(".proj-text"),
             { y: 72 },
             { y: 0, duration: 0.45 }, 0)
           .to(el.querySelector(".proj-text"), { y: -52, duration: 0.55 }, 0.45)
           .fromTo(el.querySelectorAll(".proj-text > *"),
-            { y: 26, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.27, stagger: 0.045 }, 0);
+            { x: (i) => (i === 0 ? 34 : -34) * dir, y: 26, autoAlpha: 0 },
+            { x: 0, y: 0, autoAlpha: 1, duration: 0.36, stagger: 0.09 }, 0);
         scene.fromTo(el.querySelector(".proj-title"),
           { scale: 0.96, transformOrigin: "left bottom" },
           { scale: 1.02, duration: 1 }, 0);
@@ -214,7 +226,7 @@ export default function EditorialProjects({ featured, projects, count }) {
   const all = [featured, ...projects];
 
   return (
-    <section ref={rootRef} aria-labelledby="proof-heading">
+    <section ref={rootRef} aria-labelledby="proof-heading" className="relative z-10">
       {/* Heading scene */}
       <div className="proj-head relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -253,12 +265,8 @@ export default function EditorialProjects({ featured, projects, count }) {
           const accent = project.accent || ACCENTS[i % ACCENTS.length];
           const flip = i % 2 === 1;
           const href = project.preview || project.github;
-          const rawOutcome = project.outcome || project.description || "";
-          const outcome = rawOutcome.length > 118
-            ? `${rawOutcome.slice(0, 118).replace(/\s+\S*$/, "")}…`
-            : rawOutcome;
           return (
-            <article key={project.id || project.title} className="proj relative flex items-center py-[6vh]">
+            <article key={project.id || project.title} className="proj relative flex items-center py-[6svh]">
               <div
                 aria-hidden="true"
                 className="proj-glow pointer-events-none absolute top-[calc(50%-30vw)] h-[60vw] w-[60vw] rounded-full opacity-10"
@@ -295,7 +303,7 @@ export default function EditorialProjects({ featured, projects, count }) {
                     // GSAP owns .proj-img's transform for parallax, so a
                     // CSS scale there would be overridden. 1.02 only —
                     // screenshots stay essentially uncropped.
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#171126] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02] motion-safe:group-focus-visible:scale-[1.02]">
+                    <div className="proj-media-inner relative aspect-[16/10] w-full overflow-hidden bg-[#171126] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02] motion-safe:group-focus-visible:scale-[1.02]">
                       <Image
                         src={project.image}
                         alt=""
@@ -310,7 +318,7 @@ export default function EditorialProjects({ featured, projects, count }) {
                     </div>
                   ) : (
                     <div
-                      className="story-grid relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden p-[3.5vw] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02] sm:aspect-[16/10] motion-safe:group-focus-visible:scale-[1.02]"
+                      className="proj-media-inner story-grid relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden p-[3.5vw] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02] sm:aspect-[16/10] motion-safe:group-focus-visible:scale-[1.02]"
                       style={{ background: `linear-gradient(140deg, ${accent}30, #120d1f 62%)` }}
                     >
                       <span
@@ -350,8 +358,8 @@ export default function EditorialProjects({ featured, projects, count }) {
                       gradient violet, transform/opacity only. */}
                   <span aria-hidden="true" className="proj-frame-h pointer-events-none absolute left-2 right-2 top-2 sm:left-3 sm:right-3 sm:top-3 z-10 h-[2px] origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-soft)] opacity-70" />
                   <span aria-hidden="true" className="proj-frame-h pointer-events-none absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-10 h-[2px] origin-right bg-gradient-to-r from-[var(--story-accent-soft)] via-[var(--story-accent)] to-[var(--story-accent-deep)] opacity-70" />
-                  <span aria-hidden="true" className="proj-frame-v pointer-events-none absolute bottom-2 left-2 top-2 sm:bottom-3 sm:left-3 sm:top-3 z-10 w-[2px] origin-top bg-gradient-to-b from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] opacity-70" />
-                  <span aria-hidden="true" className="proj-frame-v pointer-events-none absolute bottom-2 right-2 top-2 sm:bottom-3 sm:right-3 sm:top-3 z-10 w-[2px] origin-bottom bg-gradient-to-b from-[var(--story-accent-soft)] to-[var(--story-accent-deep)] opacity-70" />
+                  <span aria-hidden="true" className="proj-frame-v pointer-events-none absolute bottom-2 left-2 top-2 sm:bottom-3 sm:left-3 sm:top-3 z-10 w-[2px] origin-bottom bg-gradient-to-b from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] opacity-70" />
+                  <span aria-hidden="true" className="proj-frame-v pointer-events-none absolute bottom-2 right-2 top-2 sm:bottom-3 sm:right-3 sm:top-3 z-10 w-[2px] origin-top bg-gradient-to-b from-[var(--story-accent-soft)] to-[var(--story-accent-deep)] opacity-70" />
                   {/* Comet head on the frame perimeter (see GSAP above);
                       offset half its size so it centres on each corner. */}
                   <span aria-hidden="true" className="proj-comet pointer-events-none absolute left-1 top-1 sm:left-2 sm:top-2 z-10 h-2 w-2 rounded-full bg-[var(--story-accent-soft)] opacity-0 shadow-[0_0_12px_2px_var(--story-accent)]" />

@@ -71,14 +71,15 @@ export default function Strands() {
   return (
     <section
       ref={rootRef}
+      id="strands"
       aria-label="Tools I build with"
-      className="relative w-full overflow-hidden py-[10vh]"
+      className="relative w-full overflow-hidden py-[var(--story-section-y)]"
     >
       <svg
         viewBox="0 0 1640 620"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="h-[78vh] w-full"
+        className="h-[78svh] w-full"
       >
         <defs>
           <path
@@ -99,20 +100,39 @@ export default function Strands() {
             vectorEffect="non-scaling-stroke"
           />
         ))}
+        {/* Curved text only where the non-uniform SVG scale stays near
+            1:1 (wide desktop). Below that preserveAspectRatio="none"
+            squashes glyphs horizontally — 4.5x on phones, 1.55x at
+            1024px — so smaller screens get the HTML caption below
+            instead of tall, unreadable letters. */}
         <text
-          className="fill-[#ede9f7] font-display font-extrabold uppercase"
-          style={{ fontSize: 64, letterSpacing: 6 }}
+          className="hidden fill-[#ede9f7] font-display font-extrabold uppercase min-[1440px]:block"
+          style={{ fontSize: 64, letterSpacing: "0.09em" }}
         >
           <textPath className="strand-curved-text" href="#strand-arc" startOffset="18%">
             Still building — still evolving
           </textPath>
         </text>
       </svg>
-      <ul className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-[6.2vh]">
+      {/* Same line as the curved text, undistorted, for every width
+          where the SVG scale would squash it. One centred line:
+          clamp keeps it inside the 320px content edge. */}
+      <p className="story-center-track pointer-events-none absolute inset-x-0 top-[4svh] text-center font-display text-[clamp(0.65rem,3.2vw,0.875rem)] font-extrabold uppercase tracking-[0.18em] text-[#ede9f7] [--story-tracking-current:0.18em] min-[1440px]:hidden">
+        Still building — still evolving
+      </p>
+      {/* Label pitch matches the fan: strands sit 78 viewBox units
+          apart over a 78svh stage (78/620 x 78svh = 9.81svh), so the
+          gap is that pitch minus the 1.75rem line box — the old
+          fixed 6.2vh gap drifted labels up to 27px off their strand
+          on desktop (35px on tall tablets). The fan's nominal centre
+          (y 304/620) also rests 0.76svh above the section centre, so
+          the list shifts up by that much and every label centres on
+          its strand's nominal line at any viewport height. */}
+      <ul className="pointer-events-none absolute inset-0 flex -translate-y-[0.76svh] flex-col items-center justify-center gap-[max(0px,calc(9.81svh-1.75rem))]">
         {TOOLS.map((tool) => (
           <li
             key={tool}
-            className="strand-label font-display text-lg font-bold uppercase tracking-[0.3em] text-[#ede9f7]/85 md:text-xl"
+            className="strand-label story-center-track font-display text-lg font-bold uppercase tracking-[0.3em] text-[#ede9f7]/85 [--story-tracking-current:0.3em] md:text-xl"
           >
             {tool}
           </li>

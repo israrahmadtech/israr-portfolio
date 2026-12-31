@@ -5,317 +5,242 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * The through-line: one vertical thread that draws itself as the story
- * scrolls, travelling the whole page and joining every act. Progress is
- * tied to scroll position (scrub), nothing is pinned, and scrolling up
- * rewinds it. The travelling dot is a transform-only group (halo + ring
- * + core, no drop-shadow filter repainting on every scroll tick), and
- * the whole thread breathes in opacity with page progress — quieter
- * over the hero/finale type, present through the middle acts. The
- * viewBox is inset top/bottom so the dot is never clipped by the
- * viewport edge at the very start or end of the story.
+ * THE thread (user 2026-12-31: "mujhe sara landing page us SVG
+ * animation pr chahye"). One hairline lives behind the WHOLE
+ * landing and changes job per act, exactly like the reference:
+ * hero wave -> statement rail -> journey wire -> projects diagonal
+ * -> strands convergence -> finale orbit. A soft orb rides it from
+ * the first pixel to the last. The path morphs continuously with
+ * scroll progress (scrub, both directions, no pin); sections are
+ * stations the thread passes through, not boxes it sits between.
  */
+// Every shape is M + four cubics (26 numbers): GSAP interpolates the
+// numbers in order, so identical command structure is what makes the
+// morph continuous. The first five are the authored curves subdivided
+// (de Casteljau), same geometry, four segments each.
+const SHAPES = [
+  // Hero: low wave under the name
+  "M-60 640 C 160 585, 350 618, 530 642 C 710 668, 880 685, 1060 600 C 1185 542, 1285 532, 1379 526 C 1472 519, 1560 515, 1660 470",
+  // Statement: turns down into a vertical rail at ~33%
+  "M-60 170 C 120 200, 254 238, 348 292 C 442 348, 496 420, 518 520 C 532 585, 531 652, 532 725 C 534 798, 538 875, 560 960",
+  // Journey: the horizontal wire cards ride
+  "M-60 300 C 130 300, 262 360, 389 412 C 515 465, 635 510, 800 480 C 965 450, 1088 382, 1215 326 C 1342 269, 1475 222, 1660 235",
+  // Projects: long diagonal climb
+  "M-60 780 C 75 750, 204 712, 332 669 C 461 626, 590 577, 725 524 C 860 471, 1001 413, 1155 354 C 1309 294, 1475 232, 1660 170",
+  // Strands: converges to one calm line
+  "M-60 450 C 95 444, 246 442, 394 443 C 542 444, 688 447, 830 449 C 972 452, 1112 455, 1251 455 C 1389 455, 1525 452, 1660 445",
+  // Finale: closes into an orbit around the email
+  "M800 130 C 1160 130, 1430 315, 1430 500 C 1430 705, 1160 830, 800 830 C 440 830, 170 705, 170 500 C 170 315, 440 130, 800 130",
+];
+
 export default function ThroughLine() {
-  const svgRef = useRef(null);
+  const rootRef = useRef(null);
   const pathRef = useRef(null);
-  const dotRef = useRef(null);
-  const readoutRef = useRef(null);
+  const litRef = useRef(null);
+  const litGlowRef = useRef(null);
+  const orbWrapRef = useRef(null);
+  const orbRef = useRef(null);
+  const glowRef = useRef(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
-    gsap.set(readoutRef.current, { opacity: 1 });
-
     const path = pathRef.current;
-    const echo = svgRef.current.querySelector(".story-line-echo");
-    const track = svgRef.current.querySelector(".story-line-track");
-    // Parse the static thresholds once: placeDot runs on every scroll
-    // tick, so it must not re-read dataset strings or query the DOM.
-    const ticks = [...svgRef.current.querySelectorAll(".story-line-tick")].map(
-      (el) => ({
-        el,
-        at: Number(el.dataset.at),
-        cx: Number(el.getAttribute("cx")),
-        cy: Number(el.getAttribute("cy")),
-      })
-    );
-    const ring = svgRef.current.querySelector(".story-line-ring");
-    const tails = [...svgRef.current.querySelectorAll(".story-line-tail")].map(
-      (el) => ({ el, back: Number(el.dataset.back) })
-    );
-    const bar = readoutRef.current?.querySelector(".story-readout-bar");
-    const barHead = readoutRef.current?.querySelector(".story-readout-head");
-    const barTicks = [
-      ...(readoutRef.current?.querySelectorAll(".story-readout-tick") ?? []),
-    ].map((el) => ({ el, at: Number(el.dataset.at) }));
-    const readoutLabel =
-      readoutRef.current?.querySelector(".story-readout-text");
-    let progress = 0;
-    // The readout bar's width is cached, not read per tick: a
-    // clientWidth read inside the scroll handler can force synchronous
-    // layout. ResizeObserver re-measures only when the chip actually
-    // changes size (it is display:none below md, so a phone-to-desktop
-    // resize must not leave a stale 0).
-    let barWidth = bar?.clientWidth ?? 176;
-    const measureBar = () => {
-      if (bar?.clientWidth) barWidth = bar.clientWidth;
+    const lit = litRef.current;
+    const litGlow = litGlowRef.current;
+    const orbWrap = orbWrapRef.current;
+    const orb = orbRef.current;
+    const glow = glowRef.current;
+    if (!path || !orbWrap || !orb) return;
+
+    // Position lives on the wrapper, scale/opacity on the inner orb:
+    // one transform owner each, so the scrubbed swell can never
+    // overwrite the travel (or vice versa).
+    // Viewport size cached and refreshed on resize only; the path
+    // itself morphs, so its length is still read per tick.
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    const placeOrb = (progress) => {
+      const len = path.getTotalLength();
+      const pt = path.getPointAtLength(progress * len);
+      const x = (pt.x / 1600) * vw;
+      const y = (pt.y / 900) * vh;
+      orbWrap.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      // The travelled part of the thread lights up behind the orb:
+      // dash length is the orb's own arc position, so the bright
+      // segment always ends exactly under the orb, both directions.
+      const dash = `${progress * len} ${len}`;
+      if (lit) lit.style.strokeDasharray = dash;
+      if (litGlow) litGlow.style.strokeDasharray = dash;
     };
-    const barObserver =
-      typeof ResizeObserver !== "undefined" && readoutRef.current
-        ? new ResizeObserver(measureBar)
-        : null;
-    barObserver?.observe(readoutRef.current);
+    placeOrb(0);
 
-    // The thread morphs: a calm S over the hero, a wide swing through
-    // the middle acts, straightening for the finale. Same command
-    // structure in both shapes, so GSAP interpolates the curve itself.
-    const CALM = "M12 0 C 20 180, 4 340, 12 520 C 20 700, 4 860, 12 1000";
-    const WIDE = "M12 0 C 34 180, -10 340, 12 520 C 34 700, -10 860, 12 1000";
-
-    const placeDot = () => {
-      const length = path.getTotalLength();
-      gsap.set([path, echo], {
-        strokeDasharray: length,
-        strokeDashoffset: length * (1 - progress),
+    // Morph anchors are the acts' real centres, not equal fifths:
+    // the acts have very different scroll lengths (pinned roles and
+    // journey scenes run far longer than strands), so equal segments
+    // formed each shape before or after its act. Shape i is fully
+    // formed when act i is centred; between centres it morphs.
+    // Pinned acts measure through their pin-spacer, so the shape
+    // holds for the whole pinned dwell. Hero anchors at 0 so the
+    // first viewport rests on the wave.
+    const ACT_IDS = ["hero", "roles", "journey", "projects", "strands", "finale"];
+    const measureAnchors = () => {
+      const scrollable = document.documentElement.scrollHeight - vh;
+      if (scrollable <= 0) return null;
+      const anchors = ACT_IDS.map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        const box = el.closest(".pin-spacer") || el;
+        const rect = box.getBoundingClientRect();
+        const centre = rect.top + window.scrollY + rect.height / 2;
+        return (centre - vh / 2) / scrollable;
       });
-      const point = path.getPointAtLength(length * progress);
-      // Dot swells through the middle acts, settles at the ends.
-      const s = 1 + 0.9 * Math.sin(progress * Math.PI);
-      // The presence timeline scaleX-thickens the whole SVG (1 -> 1.6
-      // -> 1, triangular over progress), which stretched every circle
-      // on the thread into a horizontal ellipse mid-story. Counter-
-      // scale the round elements by that same factor so the dot, wake
-      // and ticks stay true circles while the thread itself thickens.
-      const presenceX = 1 + 1.2 * Math.min(progress, 1 - progress);
-      dotRef.current?.setAttribute(
-        "transform",
-        `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) scale(${(s / presenceX).toFixed(3)} ${s.toFixed(3)})`
-      );
-      // Comet wake: two smaller dots trail the head along the curve
-      // (fixed arc-length offsets behind progress), so the travelling
-      // point reads as motion through the story, not a lone bead.
-      // They shrink away near scroll 0 where no wake exists yet, and
-      // scrolling up rewinds the whole comet exactly.
-      tails.forEach(({ el: tail, back }) => {
-        const born = Math.min(1, Math.max(0, (progress - back) / 0.01));
-        const tp = path.getPointAtLength(length * Math.max(0, progress - back));
-        tail.setAttribute(
-          "transform",
-          `translate(${tp.x.toFixed(2)} ${tp.y.toFixed(2)}) scale(${((s * born) / presenceX).toFixed(3)} ${(s * born).toFixed(3)})`
-        );
-      });
-      // Act ticks flare as the dot passes their boundary, then dim —
-      // progress-tied, so scrolling up rewinds the flare too.
-      ticks.forEach(({ el: tick, at, cx, cy }) => {
-        const near = Math.max(0, 1 - Math.abs(progress - at) / 0.05);
-        tick.setAttribute("opacity", (0.25 + 0.75 * near).toFixed(3));
-        tick.setAttribute("r", (2 + 2.2 * near).toFixed(2));
-        // Same counter-scale as the dot, about the tick's own centre.
-        tick.setAttribute(
-          "transform",
-          `translate(${cx} ${cy}) scale(${(1 / presenceX).toFixed(3)} 1) translate(${-cx} ${-cy})`
-        );
-      });
-      // Act-boundary ring: as the head reaches an act threshold the
-      // ring around it expands and brightens (same thresholds the
-      // ticks flare at), then settles — a visible chapter change on
-      // the thread itself, reversing exactly on scroll up. The radius
-      // is counter-scaled by the dot group's swell (s): the ring sits
-      // inside that scaled group, so an un-divided r 15 became an
-      // effective ~28 units at the journey threshold (s ~1.9) and
-      // clipped off the left edge at tablet/small-laptop widths.
-      // Divided, the ring's true size is 7 -> 15 units at every act.
-      if (ring) {
-        const near = Math.max(
-          0,
-          ...[0.18, 0.33, 0.47, 0.82].map(
-            (at) => 1 - Math.abs(progress - at) / 0.04
-          )
-        );
-        ring.setAttribute("r", ((7 + 8 * near) / s).toFixed(2));
-        ring.setAttribute("opacity", (0.35 * near).toFixed(3));
+      if (anchors.some((a) => a === null)) return null;
+      anchors[0] = 0;
+      for (let i = 1; i < anchors.length; i += 1) {
+        anchors[i] = Math.min(0.98, Math.max(anchors[i], anchors[i - 1] + 0.04));
       }
-      if (bar) bar.style.transform = `scaleX(${progress.toFixed(4)})`;
-      // Readout bar head + act ticks: the head travels the bar's own
-      // measured width exactly; ticks sit at the act
-      // thresholds and flare as the head crosses, mirroring the
-      // thread ticks — the developer readout reads as a timeline
-      // with keyframes, reversing exactly on scroll up.
-      if (barHead) {
-        barHead.style.transform =
-          `translateX(${(progress * barWidth).toFixed(1)}px) translateX(-50%)`;
-      }
-      barTicks.forEach(({ el: tick, at }) => {
-        const near = Math.max(0, 1 - Math.abs(progress - at) / 0.04);
-        tick.style.opacity = (0.35 + 0.65 * near).toFixed(3);
-        tick.style.transform = `translateY(-50%) scaleY(${(1 + near).toFixed(3)})`;
-      });
+      return anchors;
     };
-    placeDot();
 
-    const morph = gsap
-      .timeline({
+    let tl = null;
+    let anchors = null;
+    const build = (next) => {
+      anchors = next;
+      tl?.scrollTrigger?.kill();
+      tl?.kill();
+      tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: document.body,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.6,
-          // No onUpdate here: the draw trigger below already calls
-          // placeDot once per tick on the same scrub; calling it from
-          // both doubled the path maths every scroll frame.
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => placeOrb(self.progress),
+          onRefresh: (self) => placeOrb(self.progress),
         },
-      })
-      .to([path, echo, track], { attr: { d: WIDE }, duration: 0.55 }, 0)
-      .to([path, echo, track], { attr: { d: CALM }, duration: 0.45 }, 0.55);
-
-    const draw = gsap.to(
-      {},
-      {
-      ease: "none",
-      scrollTrigger: {
-        trigger: document.body,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          progress = self.progress;
-          // Developer readout: exact scroll progress + current act,
-          // updated only when the rounded percent changes.
-          const pct = Math.round(self.progress * 100);
-          if (readoutRef.current && readoutRef.current.dataset.pct !== String(pct)) {
-            readoutRef.current.dataset.pct = String(pct);
-            const act =
-              self.progress < 0.18 ? "act_01 // who" :
-              self.progress < 0.33 ? "act_02 // build" :
-              self.progress < 0.47 ? "act_03 // journey" :
-              self.progress < 0.82 ? "act_04 // proof" : "act_05 // next";
-            if (readoutLabel) {
-              readoutLabel.textContent =
-                `scroll: ${String(pct).padStart(3, "0")}%  ·  ${act}`;
-            }
-          }
-          placeDot();
-        },
-      },
+      });
+      SHAPES.slice(1).forEach((d, i) => {
+        tl.to(
+          [path, lit, litGlow],
+          { attr: { d }, duration: anchors[i + 1] - anchors[i] },
+          anchors[i],
+        );
+      });
+      // The violet dune glow drifts opposite the orb's travel so the
+      // background itself is always moving in a different direction.
+      tl.fromTo(glow, { x: "-18vw", y: "-10vh" }, { x: "22vw", y: "14vh", duration: 0.5 }, 0)
+        .to(glow, { x: "-14vw", y: "-6vh", duration: 0.5 }, 0.5);
+      // Orb swells mid-journey, settles for the finale orbit.
+      tl.fromTo(orb, { scale: 0.75, opacity: 0.85 }, { scale: 1.25, opacity: 1, duration: 0.45 }, 0)
+        .to(orb, { scale: 0.9, opacity: 0.95, duration: 0.55 }, 0.45);
+      // Hold the orbit shape from the finale centre to max scroll.
+      tl.to({}, { duration: Math.max(0, 1 - anchors[anchors.length - 1]) }, anchors[anchors.length - 1]);
+      placeOrb(tl.scrollTrigger?.progress ?? 0);
+    };
+    // First build may run before the pinned scenes create their
+    // spacers, so re-measure after every ScrollTrigger refresh and
+    // rebuild only when an anchor actually moved.
+    build(measureAnchors() ?? SHAPES.map((_, i) => i / (SHAPES.length - 1)));
+    const onRefresh = () => {
+      const next = measureAnchors();
+      if (!next) return;
+      if (next.some((a, i) => Math.abs(a - anchors[i]) > 0.005)) {
+        requestAnimationFrame(() => build(next));
       }
-    );
+    };
+    ScrollTrigger.addEventListener("refresh", onRefresh);
 
-    // The thread morphs with the story arc: it thickens (scaleX,
-    // transform only), drifts right and gains presence through the
-    // middle acts, then thins back for the finale. Both directions.
-    const presence = gsap
-      .timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: document.body,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.6,
-        },
-      })
-      .to(svgRef.current, { opacity: 0.7, scaleX: 1.6, x: 6, transformOrigin: "left center", duration: 0.5 }, 0)
-      .to(svgRef.current, { opacity: 0.5, scaleX: 1, x: 0, duration: 0.5 }, 0.5)
-      // The readout chip retires for the finale: it is fixed
-      // bottom-right, exactly where the footer's monumental name
-      // resolves, so at max scroll it sat over the name's last
-      // letters. It eases to 0.85 through the proof act, then fades
-      // out across the act_05 threshold (0.82 -> 0.92) and is gone
-      // before the footer composes; scrolling up brings it back.
-      .fromTo(readoutRef.current, { opacity: 1 }, { opacity: 0.85, duration: 0.32 }, 0.5)
-      .to(readoutRef.current, { opacity: 0, duration: 0.1 }, 0.82);
-
+    const onResize = () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      placeOrb(tl?.scrollTrigger?.progress ?? 0);
+    };
+    window.addEventListener("resize", onResize);
     return () => {
-      barObserver?.disconnect();
-      morph.scrollTrigger?.kill();
-      morph.kill();
-      draw.scrollTrigger?.kill();
-      draw.kill();
-      presence.scrollTrigger?.kill();
-      presence.kill();
+      window.removeEventListener("resize", onResize);
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
+      tl?.scrollTrigger?.kill();
+      tl?.kill();
     };
   }, []);
 
   return (
-    <>
-    <div
-      ref={readoutRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed bottom-5 right-[var(--story-gutter)] z-40 hidden w-[20rem] max-w-[calc(100vw-2*var(--story-gutter))] rounded-sm bg-[#0a0812]/75 px-3 py-2 text-right font-mono text-[10px] uppercase tracking-[0.25em] tabular-nums text-[#ede9f7]/70 opacity-0"
-    >
-      <p className="story-readout-text story-flush-end [--story-tracking-current:0.25em]">scroll: 000% · act_01 // who</p>
-      <span className="relative mt-2 block h-px w-full bg-[#ede9f7]/20">
-        <span className="story-readout-bar block h-full origin-left scale-x-0 bg-gradient-to-r from-[var(--story-accent-deep)] to-[var(--story-accent-soft)]" />
-        {[18, 33, 47, 82].map((at) => (
-          <span
-            key={at}
-            data-at={at / 100}
-            className="story-readout-tick absolute top-1/2 h-[5px] w-px -translate-y-1/2 bg-[var(--story-accent-soft)] opacity-35"
-            style={{ left: `${at}%` }}
-          />
-        ))}
-        <span className="story-readout-head absolute left-0 top-[-2px] h-[5px] w-[5px] rounded-full bg-[var(--story-accent-soft)]" />
-      </span>
+    <div ref={rootRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div
+        ref={glowRef}
+        className="absolute left-[calc(50%-42.5vmin)] top-[calc(50%-42.5vmin)] h-[85vmin] w-[85vmin] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(142,81,255,0.16) 0%, rgba(142,81,255,0.05) 48%, transparent 72%)",
+        }}
+      />
+      <svg
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+      >
+        <defs>
+          <linearGradient id="thread-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ede9f7" stopOpacity="0.25" />
+            <stop offset="45%" stopColor="#ede9f7" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.35" />
+          </linearGradient>
+        </defs>
+        <path
+          ref={pathRef}
+          d={SHAPES[0]}
+          fill="none"
+          stroke="url(#thread-grad)"
+          strokeWidth="1.4"
+          vectorEffect="non-scaling-stroke"
+        />
+        {/* Lit travelled segment (glow under core), drawn to the orb
+            via stroke-dasharray in placeOrb; hidden at rest so
+            reduced-motion/no-JS keeps the plain thread. */}
+        <path
+          ref={litGlowRef}
+          d={SHAPES[0]}
+          fill="none"
+          stroke="#8e51ff"
+          strokeOpacity="0.18"
+          strokeWidth="7"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          style={{ strokeDasharray: "0 9999" }}
+        />
+        <path
+          ref={litRef}
+          d={SHAPES[0]}
+          fill="none"
+          stroke="#c4b5fd"
+          strokeOpacity="0.85"
+          strokeWidth="2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          style={{ strokeDasharray: "0 9999" }}
+        />
+
+      </svg>
+      {/* Wrapper carries position (resting on the hero wave start,
+          -60/1600 vw, 640/900 vh, so reduced-motion/no-JS is composed
+          too); inner orb carries the scrubbed swell. */}
+      <div
+        ref={orbWrapRef}
+        className="absolute left-0 top-0 will-change-transform"
+        style={{ transform: "translate(-3.75vw, 71.1vh) translate(-50%, -50%)" }}
+      >
+        <div
+          ref={orbRef}
+          className="h-16 w-16 rounded-full will-change-transform"
+          style={{
+            background:
+              "radial-gradient(circle at 35% 35%, #ffffff 0%, #e9e2ff 38%, #b79aff 68%, rgba(142,81,255,0) 100%)",
+            boxShadow: "0 0 44px 10px rgba(166,120,255,0.35)",
+          }}
+        />
+      </div>
     </div>
-    <svg
-      ref={svgRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed left-[1.4vw] top-0 z-0 hidden h-full w-6 overflow-visible opacity-45 md:block"
-      viewBox="0 -24 24 1048"
-      preserveAspectRatio="none"
-      fill="none"
-    >
-      <defs>
-        <linearGradient id="story-line-gradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: "var(--story-accent-deep)" }} />
-          <stop offset="55%" style={{ stopColor: "var(--story-accent)" }} />
-          <stop offset="100%" style={{ stopColor: "var(--story-accent-soft)" }} />
-        </linearGradient>
-      </defs>
-      <path
-        className="story-line-track"
-        d="M12 0 C 20 180, 4 340, 12 520 C 20 700, 4 860, 12 1000"
-        stroke="var(--story-line-track)"
-        strokeWidth="1"
-        strokeLinecap="round"
-      />
-      <path
-        className="story-line-echo"
-        d="M12 0 C 20 180, 4 340, 12 520 C 20 700, 4 860, 12 1000"
-        transform="translate(5 0)"
-        stroke="var(--story-accent)"
-        strokeWidth="1"
-        strokeLinecap="round"
-        opacity="0.22"
-      />
-      <path
-        ref={pathRef}
-        d="M12 0 C 20 180, 4 340, 12 520 C 20 700, 4 860, 12 1000"
-        stroke="url(#story-line-gradient)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      {/* Act-boundary ticks at the readout's act thresholds
-          (18/33/47/82% — journey act included), centred on the curve
-          between its calm and wide morphs; flare as the dot passes */}
-      <circle className="story-line-tick" data-at="0.18" cx="15" cy="180" r="2" fill="var(--story-accent)" opacity="0.25" />
-      <circle className="story-line-tick" data-at="0.33" cx="9" cy="330" r="2" fill="var(--story-accent)" opacity="0.25" />
-      <circle className="story-line-tick" data-at="0.47" cx="9" cy="470" r="2" fill="var(--story-accent)" opacity="0.25" />
-      <circle className="story-line-tick" data-at="0.82" cx="10" cy="820" r="2" fill="var(--story-accent)" opacity="0.25" />
-      {/* Comet wake trailing the head (arc-length offsets in data-back) */}
-      <g className="story-line-tail" data-back="0.012" transform="translate(12 0) scale(0)">
-        <circle r="1.9" fill="var(--story-accent)" opacity="0.5" />
-      </g>
-      <g className="story-line-tail" data-back="0.024" transform="translate(12 0) scale(0)">
-        <circle r="1.3" fill="var(--story-accent)" opacity="0.3" />
-      </g>
-      <g ref={dotRef} transform="translate(12 0)">
-        <circle className="story-line-ring" r="7" fill="none" stroke="var(--story-accent)" strokeWidth="1" opacity="0" />
-        <circle r="7" fill="var(--story-accent)" opacity="0.16" />
-        <circle r="4.5" fill="none" stroke="var(--story-accent)" strokeWidth="1" opacity="0.55" />
-        <circle r="2.6" fill="var(--story-accent-soft)" />
-      </g>
-    </svg>
-    </>
   );
 }

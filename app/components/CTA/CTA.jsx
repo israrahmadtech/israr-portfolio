@@ -20,6 +20,17 @@ const formatPktTime = () =>
     timeZone: "Asia/Karachi",
   }).format(new Date());
 
+// Headline letters, split so the finale type can ride the same
+// staggered wave as HELLO behind it (round 104). The heading
+// carries an aria-label with the full sentence, so screen
+// readers hear words, not spelled-out letters.
+const HeadLetters = ({ text }) =>
+  text.split("").map((letter, index) => (
+    <span key={index} className="cta-head-letter inline-block">
+      {letter === " " ? "\u00A0" : letter}
+    </span>
+  ));
+
 export default function CallToAction() {
   const rootRef = useRef(null);
   // Initialised at render, not filled in by an effect: the old
@@ -118,6 +129,26 @@ export default function CallToAction() {
       tl.fromTo(".cta-idea",
         { scale: 0.92, rotate: -2, transformOrigin: "left bottom" },
         { scale: 1.06, rotate: 0, duration: 1 }, 0);
+      // The headline letters ride a staggered wave into the
+      // composed lines at 0.45 (0.27 + 0.18 stagger, same
+      // sizing as HELLO), then ripple out gentler on exit
+      // (0.37 + 0.18 ends at 1) — gentler because max scroll
+      // only reaches ~0.73 of this pass, so at the page bottom
+      // the letters rest within ~3% of composed, fully
+      // readable, never mid-scatter. Scrolling up reverses.
+      tl.fromTo(".cta-head-letter",
+          {
+            yPercent: (index) => (index % 2 === 0 ? -10 : 10),
+            rotate: (index) => (index % 2 === 0 ? -2.5 : 2.5),
+          },
+          { yPercent: 0, rotate: 0, duration: 0.27, stagger: { amount: 0.18 } }, 0)
+        .to(".cta-head-letter",
+          {
+            yPercent: (index) => (index % 2 === 0 ? 6 : -6),
+            rotate: (index) => (index % 2 === 0 ? 1.5 : -1.5),
+            duration: 0.37,
+            stagger: { amount: 0.18 },
+          }, 0.45);
 
       // Eyebrow arrives, then keeps travelling.
       tl.fromTo(".cta-eyebrow", { x: -32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.2 }, 0)
@@ -160,10 +191,12 @@ export default function CallToAction() {
       // Meta lines compose in reading order, keyed
       // 0.40 -> 0.64, landing full-opacity mid-viewport and
       // holding to max scroll; scrolling up un-composes them
-      // line by line in reverse.
+      // line by line in reverse. autoAlpha, not opacity: the
+      // WhatsApp link must leave the keyboard tab order while
+      // it is still invisible, not rest focusable off-screen.
       tl.fromTo(".cta-meta-item",
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.12, stagger: 0.06 }, 0.4);
+        { y: 26, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.12, stagger: 0.06 }, 0.4);
     }, rootRef);
     return () => ctx.revert();
   }, []);
@@ -171,7 +204,7 @@ export default function CallToAction() {
   const email = socialLinks.email.replace("mailto:", "");
 
   return (
-    <section ref={rootRef} aria-labelledby="finale-heading" className="relative flex min-h-[98svh] w-full flex-col justify-center overflow-hidden bg-gradient-to-b from-[#0a0812] via-[#140e26] to-[#0a0812] px-[var(--story-gutter)] py-[var(--story-section-y)] md:min-h-[112vh]">
+    <section ref={rootRef} id="finale" aria-labelledby="finale-heading" className="relative z-10 flex min-h-[98svh] w-full flex-col justify-center overflow-hidden px-[var(--story-gutter)] py-[var(--story-section-y)] md:min-h-[112vh]">
       <p
         aria-hidden="true"
         className="cta-bg-word story-display text-outline pointer-events-none absolute left-0 top-[4%] whitespace-nowrap font-display text-[19vw] font-black uppercase leading-none opacity-30"
@@ -203,17 +236,29 @@ export default function CallToAction() {
           12vw indent, ~6.5em of type) pressed against the content
           edge on 320px phones. Now the vw term scales it down
           there; 390px and above render byte-identical. */}
-      <h2 id="finale-heading" className="cta-headline story-display story-optical story-head-gap relative font-display font-black uppercase leading-[0.88] text-[#ede9f7]" style={{ fontSize: "clamp(1.9rem, 10vw, 9.5rem)" }}>
-        <span className="cta-line-a block">Have an</span>
-        <span className="cta-line-b block pl-[12vw]">
-          <span className="cta-idea story-serif story-serif-accent inline-block text-[var(--story-accent)]">idea</span> in mind?
+      {/* Lines are nowrap: letter spans are inline-block, so
+          without it a narrow viewport could break a line
+          between letters. Widths audited — line B (12vw indent
+          + ~6.5em of type) fits the content box at 320px
+          (~246px in 282px), 390px (~301px in 343px), 768px
+          (~591px in 691px) and 1920px (~1218px in 1728px). */}
+      <h2 id="finale-heading" aria-label="Have an idea in mind?" className="cta-headline story-display story-optical story-head-gap relative font-display font-black uppercase leading-[0.88] text-[#ede9f7]" style={{ fontSize: "clamp(1.9rem, 10vw, 9.5rem)" }}>
+        <span aria-hidden="true" className="cta-line-a block whitespace-nowrap"><HeadLetters text="Have an" /></span>
+        <span aria-hidden="true" className="cta-line-b block whitespace-nowrap pl-[12vw]">
+          <span className="cta-idea story-serif story-serif-accent inline-block text-[var(--story-accent)]">idea</span><HeadLetters text=" in mind?" />
         </span>
       </h2>
 
+      {/* py-2 with margins pulled back by the same 0.5rem:
+          the tap target grows 16px (mobile email was ~39px
+          tall) while the composed layout does not move; the
+          underline comet bottom is re-registered for the
+          padding box (5.5px = underline centre). */}
       <a
         href={socialLinks.email}
         aria-label={`Email ${email}`}
-        className="cta-email group relative mt-[8vh] block w-fit max-w-full break-all font-display font-extrabold leading-none tracking-tight text-[#ede9f7] transition-colors hover:text-[var(--story-accent)] focus-visible:text-[var(--story-accent)]"
+        className="cta-email story-display group relative block w-fit py-2 max-w-full break-all font-display font-extrabold leading-none text-[#ede9f7] transition-colors hover:text-[var(--story-accent)] focus-visible:text-[var(--story-accent)]"
+        style={{ marginTop: "calc(8svh - 0.5rem)", marginBottom: "-0.5rem" }}
       >
         <span aria-hidden="true">
           {email.split("").map((letter, index) => (
@@ -223,19 +268,19 @@ export default function CallToAction() {
           ))}
         </span>
         <span className="cta-underline mt-3 block h-[3px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-soft)]" />
-        <span aria-hidden="true" className="cta-underline-comet pointer-events-none absolute -bottom-[2.5px] left-0 -ml-1 h-2 w-2 opacity-0">
+        <span aria-hidden="true" className="cta-underline-comet pointer-events-none absolute bottom-[5.5px] left-0 -ml-1 h-2 w-2 opacity-0">
           <span className="absolute -inset-[6px] rounded-full bg-[var(--story-accent-dim)]" />
           <span className="absolute inset-0 rounded-full bg-[var(--story-accent)]" />
         </span>
       </a>
 
-      <div className="cta-meta story-label relative mt-[6vh] flex flex-wrap gap-x-14 gap-y-4 text-[#ede9f7]/75">
+      <div className="cta-meta story-label relative mt-[6svh] flex flex-wrap gap-x-14 gap-y-4 text-[#ede9f7]/75">
         <p className="cta-meta-item">
           <span className="pulse-dot mr-2.5 inline-block h-1.5 w-1.5 rounded-full bg-[var(--story-accent)] align-middle" />
           Open to work
         </p>
         <p className="cta-meta-item" suppressHydrationWarning>Peshawar — {time} PKT</p>
-        <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp (opens in a new tab)" className="cta-meta-item -my-2 py-2 text-[#ede9f7] transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]">
+        <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp (opens in a new tab)" className="cta-meta-item -my-3 py-3 text-[#ede9f7] transition-colors hover:text-[var(--story-accent-soft)] focus-visible:text-[var(--story-accent-soft)]">
           WhatsApp <span aria-hidden="true">↗</span>
         </a>
       </div>
