@@ -4,6 +4,7 @@ import Hero from "../components/Hero/Hero";
 import JourneyScene from "../components/JourneyScene/JourneyScene";
 import ProjectSection from "../components/ProjectSection/ProjectSection";
 import ThroughLine from "../components/scrolly/ThroughLine";
+import Strands from "../components/scrolly/Strands";
 
 /**
  * One story: who I am -> what I build -> the journey -> proof ->
@@ -24,6 +25,7 @@ function Home() {
       <AboutSection />
       <JourneyScene />
       <ProjectSection />
+      <Strands />
       <CallToAction />
     </div>
   );
