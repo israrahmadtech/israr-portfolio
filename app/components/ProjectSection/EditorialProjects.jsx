@@ -19,7 +19,7 @@ const ACCENTS = ["#a678ff", "#c4b5fd", "#8e51ff", "#ddd6fe"];
 
 function Meta({ items }) {
   return (
-    <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/70">
+    <p className="story-label text-[#ede9f7]/70">
       {items.filter(Boolean).join("  ·  ")}
     </p>
   );
@@ -35,15 +35,28 @@ export default function EditorialProjects({ featured, projects, count }) {
     const ctx = gsap.context(() => {
       // Heading scene: PROOF letters spread apart and grow as the
       // heading crosses, "not promises." travels against them.
+      // Letter tweens are sized around their stagger (4 x 0.04):
+      // 0.29 + 0.16 lands every letter composed at 0.45, and
+      // 0.45 + 0.16 + 0.39 ends the exit exactly at 1 — the old
+      // 0.45/0.55 durations overlapped the stagger, so exit began
+      // before the last letters had composed. A violet copy of each
+      // glyph fills in as its letter lands (opacity only, overlay
+      // registered on the glyph), peaking at compose, then settling
+      // to a tint on exit; white heading without JS / reduced motion.
       gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: { trigger: ".proj-head", start: "top bottom", end: "bottom top", scrub: 0.7 },
       })
         .fromTo(".proj-head-letter",
           { xPercent: (i) => (2 - i) * 13, yPercent: 34, rotate: (i) => (i - 2) * 3, opacity: 0.3 },
-          { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, stagger: 0.04, duration: 0.45 }, 0)
+          { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, stagger: 0.04, duration: 0.29 }, 0)
         .to(".proj-head-letter",
-          { xPercent: (i) => (i - 2) * 7, yPercent: -16, rotate: (i) => (2 - i) * 1.5, opacity: 1, stagger: 0.04, duration: 0.55 }, 0.45)
+          { xPercent: (i) => (i - 2) * 7, yPercent: -16, rotate: (i) => (2 - i) * 1.5, opacity: 1, stagger: 0.04, duration: 0.39 }, 0.45)
+        .fromTo(".proj-head-fill",
+          { opacity: 0 },
+          { opacity: 0.85, stagger: 0.04, duration: 0.29 }, 0)
+        .to(".proj-head-fill",
+          { opacity: 0.35, stagger: 0.04, duration: 0.39 }, 0.45)
         .fromTo(".proj-head-sub",
           { x: "7vw", opacity: 0.3 },
           { x: "0vw", opacity: 1, duration: 0.45 }, 0)
@@ -51,52 +64,146 @@ export default function EditorialProjects({ featured, projects, count }) {
         .fromTo(".proj-head-eyebrow",
           { x: -32, opacity: 0 },
           { x: "0vw", opacity: 1, duration: 0.3 }, 0)
-        .to(".proj-head-eyebrow", { x: "3vw", opacity: 1, duration: 0.7 }, 0.3);
+        .to(".proj-head-eyebrow", { x: "3vw", opacity: 1, duration: 0.7 }, 0.3)
+        // "All projects" counter-travels against the eyebrow so the
+        // heading's top row composes from both edges instead of the
+        // link sitting static at full opacity while everything else
+        // builds. Same timing as the eyebrow, mirrored vectors;
+        // reverses exactly on scroll up, static without JS.
+        .fromTo(".proj-head-all",
+          { x: 32, opacity: 0.3 },
+          { x: "0vw", opacity: 1, duration: 0.3 }, 0)
+        .to(".proj-head-all", { x: "-3vw", opacity: 1, duration: 0.7 }, 0.3);
 
       gsap.utils.toArray(".proj").forEach((el, i) => {
         const dir = i % 2 === 1 ? 1 : -1;
         const pass = { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.7 };
+        // One scrub clock for the whole project scene. Media, frame,
+        // comet, numeral, glow and text used to run as eight separate
+        // ScrollTriggers (ten on the featured panel) with the same
+        // trigger/scrub; merging them into a single timeline
+        // guarantees they can never drift out of sync with each
+        // other (separate scrub smoothing could) and cuts the rest
+        // of the scroll callbacks per project. Every tween
+        // below carries an explicit position on the 0-1 pass, so the
+        // composed moment stays exactly at 0.45. invalidateOnRefresh
+        // keeps the comet's measured travel exact after resize.
+        const scene = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { ...pass, invalidateOnRefresh: true },
+        });
+        const media = el.querySelector(".proj-media");
         // Media scene: swings in small + rotated, settles full-size
         // mid-runway, recedes turned the opposite way. Never frozen.
-        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
-          .fromTo(el.querySelector(".proj-media"),
+        scene
+          .fromTo(media,
             { scale: 0.9, rotate: -1.6 * dir, x: `${-3 * dir}vw`, y: 56 },
-            { scale: 1, rotate: 0, x: "0vw", y: 0, duration: 0.45 })
-          .to(el.querySelector(".proj-media"),
-            { scale: 0.97, rotate: 1 * dir, x: `${2 * dir}vw`, y: -44, duration: 0.55 });
-        // Image inside parallaxes deep against the frame.
-        gsap.fromTo(el.querySelector(".proj-img"),
-          { yPercent: -4, scale: 1.1 },
-          { yPercent: 4, scale: 1.1, ease: "none", scrollTrigger: pass });
+            { scale: 1, rotate: 0, x: "0vw", y: 0, duration: 0.45 }, 0)
+          .to(media,
+            { scale: 0.97, rotate: 1 * dir, x: `${2 * dir}vw`, y: -44, duration: 0.55 }, 0.45);
+        // Image inside parallaxes deep against the frame. Guarded:
+        // the featured panel has no screenshot, and a null target
+        // only earns a GSAP console warning.
+        const img = el.querySelector(".proj-img");
+        if (img) {
+          scene.fromTo(img,
+            { yPercent: -4, scale: 1.1 },
+            { yPercent: 4, scale: 1.1, duration: 1 }, 0);
+        }
         // Index numeral grows behind the media, travelling across.
-        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
+        // Its solid accent copy fills in as the scene composes —
+        // the same outline-to-solid resolve as AHMAD, PROOF and the
+        // footer name — peaking when the media/frame land at 0.45,
+        // then draining to a tint on exit. The fill rides inside
+        // the numeral's own opacity, so its effective strength is
+        // 0.38 x 0.9 at compose: a ghost, never a solid block
+        // behind the screenshot. Reverses exactly on scroll up.
+        scene
           .fromTo(el.querySelector(".proj-index"),
             { scale: 0.8, xPercent: -12 * dir, yPercent: 18, opacity: 0 },
-            { scale: 1, xPercent: 0, yPercent: 0, opacity: 0.38, duration: 0.5 })
+            { scale: 1, xPercent: 0, yPercent: 0, opacity: 0.38, duration: 0.5 }, 0)
           .to(el.querySelector(".proj-index"),
-            { scale: 1.08, xPercent: 12 * dir, yPercent: -18, opacity: 0.12, duration: 0.5 });
+            { scale: 1.08, xPercent: 12 * dir, yPercent: -18, opacity: 0.12, duration: 0.5 }, 0.5)
+          .fromTo(el.querySelector(".proj-index-fill"),
+            { opacity: 0 },
+            { opacity: 0.9, duration: 0.45 }, 0)
+          .to(el.querySelector(".proj-index-fill"),
+            { opacity: 0.5, duration: 0.55 }, 0.45);
         // Accent glow breathes behind the scene.
-        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
+        scene
           .fromTo(el.querySelector(".proj-glow"),
             { scale: 0.65, opacity: 0.1 },
-            { scale: 1.15, opacity: 0.85, duration: 0.5 })
+            { scale: 1.15, opacity: 0.85, duration: 0.5 }, 0)
           .to(el.querySelector(".proj-glow"),
-            { scale: 1.4, opacity: 0.15, duration: 0.5 });
-        // Text counter-travels; title grows slightly as it passes.
-        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pass })
+            { scale: 1.4, opacity: 0.15, duration: 0.5 }, 0.5);
+        // Developer frame draws around the media as the scene
+        // composes: horizontal rules scaleX, verticals scaleY,
+        // full frame at mid-pass, easing back on exit. Reverses
+        // exactly on scroll up; static full frame without JS.
+        scene
+          .fromTo(el.querySelectorAll(".proj-frame-h"),
+            { scaleX: 0, opacity: 0 },
+            { scaleX: 1, opacity: 0.85, duration: 0.45 }, 0)
+          .fromTo(el.querySelectorAll(".proj-frame-v"),
+            { scaleY: 0, opacity: 0 },
+            { scaleY: 1, opacity: 0.85, duration: 0.45 }, 0)
+          .to(el.querySelectorAll(".proj-frame-h, .proj-frame-v"),
+            { opacity: 0.35, duration: 0.55 }, 0.45);
+        // Comet head rides the frame perimeter: across the top as
+        // the frame draws, down the right edge through compose,
+        // back along the bottom on exit — reversing exactly on
+        // scroll up. Travel is the media's own size minus the
+        // frame inset, recomputed on refresh, so the dot lands
+        // on each corner at every width. Hidden without JS /
+        // reduced motion (opacity-0 resting class).
+        const inset = () => (window.innerWidth >= 640 ? 12 : 8);
+        scene
+          .fromTo(el.querySelector(".proj-comet"),
+            { x: 0, y: 0, opacity: 0 },
+            { x: () => media.clientWidth - inset() * 2, duration: 0.45 }, 0)
+          .to(el.querySelector(".proj-comet"), { opacity: 1, duration: 0.08 }, 0)
+          .to(el.querySelector(".proj-comet"),
+            { y: () => media.clientHeight - inset() * 2, duration: 0.3 }, 0.45)
+          .to(el.querySelector(".proj-comet"),
+            { x: 0, opacity: 0, duration: 0.25 }, 0.75);
+        // Text counter-travels as one column while its lines compose
+        // in reading order — meta, title, outcome, tech, link rise in
+        // a scrubbed stagger and land at full opacity exactly when
+        // the media composes (0.27 + 4 x 0.045 = 0.45), then hold
+        // readable through the exit. Title keeps its own scale tween
+        // below; GSAP merges the transform components. Reverses
+        // exactly on scroll up; static full text without JS.
+        scene
           .fromTo(el.querySelector(".proj-text"),
-            { y: 72, opacity: 0.4 },
-            { y: 0, opacity: 1, duration: 0.45 })
-          .to(el.querySelector(".proj-text"), { y: -52, opacity: 1, duration: 0.55 });
-        gsap.fromTo(el.querySelector(".proj-title"),
+            { y: 72 },
+            { y: 0, duration: 0.45 }, 0)
+          .to(el.querySelector(".proj-text"), { y: -52, duration: 0.55 }, 0.45)
+          .fromTo(el.querySelectorAll(".proj-text > *"),
+            { y: 26, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.27, stagger: 0.045 }, 0);
+        scene.fromTo(el.querySelector(".proj-title"),
           { scale: 0.96, transformOrigin: "left bottom" },
-          { scale: 1.02, ease: "none", scrollTrigger: pass });
-        // Featured typographic panel: title scales inside the frame.
+          { scale: 1.02, duration: 1 }, 0);
+        // Featured typographic panel: title scales inside the frame
+        // while the giant SN outline counter-travels behind it and
+        // the data rows compose in reading order, landing full
+        // opacity with the media/frame at 0.45 (0.27 + 3 x 0.06).
+        // Row rise is 12px so it stays inside the panel's 3.5vw
+        // phone padding (13.65px at 390px) and never clips.
         const panelTitle = el.querySelector(".proj-panel-title");
         if (panelTitle) {
-          gsap.fromTo(panelTitle,
+          scene.fromTo(panelTitle,
             { yPercent: 7, scale: 0.98 },
-            { yPercent: -7, scale: 1.02, ease: "none", scrollTrigger: pass });
+            { yPercent: -7, scale: 1.02, duration: 1 }, 0);
+          scene.fromTo(el.querySelector(".proj-panel-sn"),
+            { x: "2vw", yPercent: 12, opacity: 0.18 },
+            { x: "-2vw", yPercent: -12, opacity: 0.38, duration: 1 }, 0);
+          scene
+            .fromTo(el.querySelectorAll(".proj-panel-data > *, .proj-panel-url"),
+              { y: 12, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.27, stagger: 0.06 }, 0)
+            .to(el.querySelectorAll(".proj-panel-data > *, .proj-panel-url"),
+              { opacity: 1, duration: 0.55 }, 0.45);
         }
       });
     }, rootRef);
@@ -107,34 +214,41 @@ export default function EditorialProjects({ featured, projects, count }) {
   const all = [featured, ...projects];
 
   return (
-    <div ref={rootRef}>
+    <section ref={rootRef} aria-labelledby="proof-heading">
       {/* Heading scene */}
       <div className="proj-head relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <p className="proj-head-eyebrow story-eyebrow text-[#ede9f7]/70">
-            <span className="text-[var(--story-accent)]">02</span> — Selected work
+            <span className="text-[var(--story-accent)]">03</span> — Selected work
           </p>
           <Link
             href="/projects"
-            className="group py-2 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
+            className="proj-head-all story-action group py-2 text-[#ede9f7]"
           >
-            All projects ({count}) →
-            <span className="mt-2 block h-[2px] w-full origin-left bg-gradient-to-r from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] transition-transform duration-500 group-hover:scale-x-50 group-focus-visible:scale-x-50" />
+            All projects ({count}) <span aria-hidden="true">→</span>
+            <span className="story-action-rule" />
           </Link>
         </div>
-        <h2 aria-label="Proof, not promises." className="mt-8 font-display font-black uppercase leading-[0.85] text-[#ede9f7]">
-          <span aria-hidden="true" className="block whitespace-nowrap text-[17vw] md:text-[14vw]">
+        <h2 id="proof-heading" aria-label="Proof, not promises." className="story-display story-head-gap font-display font-black uppercase leading-[0.85] text-[#ede9f7]">
+          <span aria-hidden="true" className="story-optical block whitespace-nowrap text-[17vw] md:text-[14vw]">
             {"Proof".split("").map((ch, i) => (
-              <span key={i} className="proj-head-letter inline-block">{ch}</span>
+              <span key={i} className="proj-head-letter relative inline-block">
+                {ch}
+                <span aria-hidden="true" className="proj-head-fill absolute left-0 top-0 text-[var(--story-accent)] opacity-0">{ch}</span>
+              </span>
             ))}
           </span>
-          <span aria-hidden="true" className="proj-head-sub block pl-[18vw] font-serif text-[8vw] font-normal normal-case italic leading-[1] text-[var(--story-accent)] md:text-[6.5vw]">
+          <span aria-hidden="true" className="proj-head-sub story-serif block pl-[18vw] text-[8vw] leading-[1] text-[var(--story-accent)] md:text-[6.5vw]">
             not promises.
           </span>
         </h2>
       </div>
 
-      <div className="mt-[4svh] flex flex-col gap-[8svh] md:mt-[3vh] md:gap-[9vh]">
+      {/* Editorial columns start at lg: at tablet widths the 9/3 split
+          squeezed text into a narrow tower, so media stacks full-width
+          there; the featured panel is 4/3 on phones so its meta/title/
+          data rows compose instead of cropping inside 16/10. */}
+      <div className="mt-[4svh] flex flex-col gap-[8svh] lg:mt-[3vh] lg:gap-[9vh]">
         {all.map((project, i) => {
           const accent = project.accent || ACCENTS[i % ACCENTS.length];
           const flip = i % 2 === 1;
@@ -144,7 +258,7 @@ export default function EditorialProjects({ featured, projects, count }) {
             ? `${rawOutcome.slice(0, 118).replace(/\s+\S*$/, "")}…`
             : rawOutcome;
           return (
-            <article key={project.id || project.title} className="proj relative flex min-h-[80svh] items-center md:min-h-[90vh]">
+            <article key={project.id || project.title} className="proj relative flex min-h-[80svh] items-center lg:min-h-[90vh]">
               <div
                 aria-hidden="true"
                 className="proj-glow pointer-events-none absolute top-[calc(50%-30vw)] h-[60vw] w-[60vw] rounded-full opacity-10"
@@ -155,85 +269,111 @@ export default function EditorialProjects({ featured, projects, count }) {
               />
               <span
                 aria-hidden="true"
-                className="proj-index text-outline pointer-events-none absolute -top-[0.05em] z-0 font-display text-[clamp(4.5rem,13vw,13rem)] font-black leading-none opacity-0"
+                className="proj-index story-display text-outline pointer-events-none absolute -top-[0.05em] z-0 font-display text-[clamp(4.5rem,13vw,13rem)] font-black leading-none opacity-0"
                 style={flip ? { right: "-1vw" } : { left: "-1vw" }}
               >
                 {String(i + 1).padStart(2, "0")}
+                <span
+                  aria-hidden="true"
+                  className="proj-index-fill absolute left-0 top-0 opacity-0"
+                  style={{ color: accent, WebkitTextStrokeWidth: 0 }}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </span>
 
-              <div className="relative z-10 grid w-full items-end gap-8 md:grid-cols-12">
+              <div className="relative z-10 grid w-full items-end gap-8 lg:grid-cols-12">
                 <a
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className={`proj-media group relative block overflow-hidden ring-1 ring-white/10 transition-[box-shadow] duration-500 hover:ring-[var(--story-accent)]/45 focus-visible:ring-[var(--story-accent)]/70 ${i === 0 ? "md:col-span-9" : "md:col-span-7"} ${flip ? "md:order-2 md:col-start-6" : ""}`}
-                  aria-label={`Visit ${project.title}`}
+                  className={`proj-media group relative block overflow-hidden ring-1 ring-white/10 hover:ring-[var(--story-accent)]/45 focus-visible:ring-[var(--story-accent)]/70 ${i === 0 ? "lg:col-span-9" : "lg:col-span-7"} ${flip ? "lg:order-2 lg:col-start-6" : ""}`}
+                  aria-label={`Visit ${project.title} (opens in a new tab)`}
                 >
                   {project.image ? (
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#171126]">
+                    // Hover zoom lives on this wrapper, not the image:
+                    // GSAP owns .proj-img's transform for parallax, so a
+                    // CSS scale there would be overridden. 1.02 only —
+                    // screenshots stay essentially uncropped.
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#171126] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02] motion-safe:group-focus-visible:scale-[1.02]">
                       <Image
                         src={project.image}
-                        alt={project.title}
+                        alt=""
                         fill
-                        sizes="(max-width: 768px) 92vw, 58vw"
-                        className="proj-img object-contain grayscale-[15%] transition-[filter] duration-700 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+                        sizes={i === 0 ? "(max-width: 1023px) 88vw, 68vw" : "(max-width: 1023px) 88vw, 53vw"}
+                        className="proj-img object-contain"
                       />
+                      {/* Violet wash lifts on hover/focus via opacity
+                          (compositor) instead of a filter transition
+                          repainting the full screenshot. */}
+                      <span aria-hidden="true" className="proj-wash pointer-events-none absolute inset-0 bg-[var(--story-accent-deep)]/15 opacity-100 transition-opacity duration-500 group-hover:opacity-0 group-focus-visible:opacity-0" />
                     </div>
                   ) : (
                     <div
-                      className="story-grid relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden p-[3.5vw]"
+                      className="story-grid relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden p-[3.5vw] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02] sm:aspect-[16/10] motion-safe:group-focus-visible:scale-[1.02]"
                       style={{ background: `linear-gradient(140deg, ${accent}30, #120d1f 62%)` }}
                     >
                       <span
                         aria-hidden="true"
-                        className="text-outline pointer-events-none absolute -right-[2%] top-[4%] font-display text-[11vw] font-black uppercase leading-none opacity-35"
+                        className="proj-panel-sn story-display text-outline pointer-events-none absolute -right-[2%] top-[4%] font-display text-[11vw] font-black uppercase leading-none opacity-35"
                       >
                         SN
                       </span>
-                      <div className="relative flex items-start justify-between gap-6">
+                      <div className="relative flex items-start justify-between gap-4 sm:gap-6">
                         <Meta items={[project.role, project.year]} />
-                        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/75">
+                        <p className="story-label text-[#ede9f7]/75">
                           <span className="pulse-dot mr-2.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: accent }} />
                           Live in production
                         </p>
                       </div>
-                      <p className="proj-panel-title relative font-display text-[clamp(2.4rem,6vw,5.5rem)] font-black uppercase leading-[0.9] text-[#ede9f7]">
+                      <p className="proj-panel-title story-display story-optical relative font-display text-[clamp(1.9rem,9vw,2.6rem)] font-black uppercase leading-[0.9] text-[#ede9f7] md:text-[clamp(2.4rem,6vw,5.5rem)]">
                         Shark
                         <br />
-                        <span className="font-serif font-normal normal-case italic" style={{ color: accent }}>
+                        <span className="story-serif story-serif-accent" style={{ color: accent }}>
                           Nutrition
                         </span>
                       </p>
                       <div className="relative">
-                        <ul className="grid grid-cols-3 gap-4 border-t border-[#ede9f7]/15 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#ede9f7]/75 md:text-[11px]">
-                          <li>Storefront<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/55">Next.js, live orders</span></li>
-                          <li>Admin<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/55">Its own Next.js server</span></li>
-                          <li>Email<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/55">Brevo confirmations</span></li>
+                        <ul className="proj-panel-data grid grid-cols-3 gap-3 border-t border-[#ede9f7]/15 pt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#ede9f7]/75 sm:gap-4 sm:pt-4 sm:text-[10px] sm:tracking-[0.2em] md:text-[11px]">
+                          <li>Storefront<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/65">Next.js, live orders</span></li>
+                          <li>Admin<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/65">Its own Next.js server</span></li>
+                          <li>Email<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/65">Brevo confirmations</span></li>
                         </ul>
-                        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-[#ede9f7]/70">
+                        <p className="proj-panel-url story-label mt-3 text-[#ede9f7]/70 sm:mt-4">
                           www.sharknutrition.pk
                         </p>
                       </div>
                     </div>
                   )}
+                  {/* Scroll-drawn developer frame (see GSAP above).
+                      Inset 8px phones / 12px up so it clears panel padding;
+                      gradient violet, transform/opacity only. */}
+                  <span aria-hidden="true" className="proj-frame-h pointer-events-none absolute left-2 right-2 top-2 sm:left-3 sm:right-3 sm:top-3 z-10 h-[2px] origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-[var(--story-accent-soft)] opacity-70" />
+                  <span aria-hidden="true" className="proj-frame-h pointer-events-none absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-10 h-[2px] origin-right bg-gradient-to-r from-[var(--story-accent-soft)] via-[var(--story-accent)] to-[var(--story-accent-deep)] opacity-70" />
+                  <span aria-hidden="true" className="proj-frame-v pointer-events-none absolute bottom-2 left-2 top-2 sm:bottom-3 sm:left-3 sm:top-3 z-10 w-[2px] origin-top bg-gradient-to-b from-[var(--story-accent-deep)] to-[var(--story-accent-soft)] opacity-70" />
+                  <span aria-hidden="true" className="proj-frame-v pointer-events-none absolute bottom-2 right-2 top-2 sm:bottom-3 sm:right-3 sm:top-3 z-10 w-[2px] origin-bottom bg-gradient-to-b from-[var(--story-accent-soft)] to-[var(--story-accent-deep)] opacity-70" />
+                  {/* Comet head on the frame perimeter (see GSAP above);
+                      offset half its size so it centres on each corner. */}
+                  <span aria-hidden="true" className="proj-comet pointer-events-none absolute left-1 top-1 sm:left-2 sm:top-2 z-10 h-2 w-2 rounded-full bg-[var(--story-accent-soft)] opacity-0 shadow-[0_0_12px_2px_var(--story-accent)]" />
                   <span
-                    className="absolute bottom-4 right-4 flex h-12 w-12 scale-75 items-center justify-center rounded-full text-lg text-[#0a0812] opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 max-md:scale-100 max-md:opacity-100"
+                    aria-hidden="true"
+                    className="proj-arrow absolute bottom-4 right-4 flex h-12 w-12 scale-75 items-center justify-center rounded-full text-lg text-[#0a0812] opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 max-md:scale-100 max-md:opacity-100"
                     style={{ background: accent }}
                   >
                     ↗
                   </span>
                 </a>
 
-                <div className={`proj-text ${i === 0 ? "md:col-span-3" : "md:col-span-4"} ${flip ? "md:order-1 md:col-start-1" : i === 0 ? "" : "md:col-start-9"}`}>
+                <div className={`proj-text ${i === 0 ? "lg:col-span-3" : "lg:col-span-4"} ${flip ? "lg:order-1 lg:col-start-1" : i === 0 ? "" : "lg:col-start-9"}`}>
                   <Meta items={[project.role || (project.category !== "Top" ? project.category : null), project.year]} />
-                  <h3 className="proj-title mt-4 font-display text-[clamp(2.1rem,4.2vw,4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
+                  <h3 className="proj-title story-display story-optical mt-4 font-display text-[clamp(2.1rem,4.2vw,4rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
                     {project.title}
                   </h3>
                   {outcome && (
                     <p className="mt-4 max-w-md leading-relaxed text-[#ede9f7]/80">{outcome}</p>
                   )}
                   {project.tech?.length > 0 && (
-                    <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ede9f7]/65">
+                    <p className="story-label mt-5 text-[#ede9f7]/65">
                       {project.tech.slice(0, 3).join(" · ")}
                     </p>
                   )}
@@ -242,10 +382,11 @@ export default function EditorialProjects({ featured, projects, count }) {
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="group mt-6 inline-block py-2 font-mono text-xs uppercase tracking-[0.3em] text-[#ede9f7]"
+                      aria-label={`Visit ${project.title} site (opens in a new tab)`}
+                      className="story-action group mt-6 inline-block py-2 text-[#ede9f7]"
                     >
-                      Visit site ↗
-                      <span className="mt-2 block h-px w-full origin-left transition-transform duration-500 group-hover:scale-x-50 group-focus-visible:scale-x-50" style={{ background: accent }} />
+                      Visit site <span aria-hidden="true">↗</span>
+                      <span className="story-action-rule" style={{ "--story-rule-accent": accent }} />
                     </a>
                   )}
                 </div>
@@ -254,6 +395,6 @@ export default function EditorialProjects({ featured, projects, count }) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

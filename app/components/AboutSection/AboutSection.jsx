@@ -45,6 +45,119 @@ export default function AboutSection() {
           scrollTrigger: { trigger: ".about-statement", start: "top 92%", end: "bottom 55%", scrub: 0.6 },
         }
       );
+      // Timeline ticks under each word draw in the exact same
+      // stagger, so a word and its marker compose together — the
+      // statement reads like keyframes landing on a GSAP timeline.
+      // Same trigger/duration/stagger as the word build above;
+      // scaleX only, reverses word by word on scroll up.
+      gsap.fromTo(
+        ".about-word-tick",
+        { scaleX: 0 },
+        {
+          scaleX: 1, ease: "none", stagger: 0.35,
+          scrollTrigger: { trigger: ".about-statement", start: "top 92%", end: "bottom 55%", scrub: 0.6 },
+        }
+      );
+      // Signature: a GSAP playhead scans the statement as the words
+      // compose — the timeline cursor made visible. It does not
+      // sweep the full width blindly: each segment lands the beam
+      // on a word's right edge at the exact fraction of the pass
+      // when that word finishes composing (word i ends at
+      // (i * 0.35 + 0.5) / 2.95 of the build), then carriage-
+      // returns to the next line, dipping in opacity on the way
+      // back. The beam is one line tall (36% of the statement),
+      // not the full height, so it reads as a cursor on the line
+      // being composed instead of a rule crossing unread lines;
+      // it steps down a line band on each carriage return
+      // (yPercent -4 / 88 / 181 of its own height puts its top
+      // ~1.5% of the statement above each line top). Same trigger
+      // as the word build; reverses exactly on scroll up.
+      // Transform/opacity only.
+      const statement = rootRef.current.querySelector(".about-statement");
+      const words = gsap.utils.toArray(".about-word");
+      const wordRight = (word) => () =>
+        statement.offsetLeft + word.offsetLeft + word.offsetWidth;
+      const playhead = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: ".about-statement", start: "top 92%", end: "bottom 55%",
+          scrub: 0.6, invalidateOnRefresh: true,
+        },
+      });
+      playhead.fromTo(".about-playhead",
+        { x: () => statement.offsetLeft + words[0].offsetLeft, yPercent: -4, opacity: 0 },
+        { opacity: 1, duration: 0.06 }, 0);
+      let prevEnd = 0;
+      let lineIndex = 0;
+      words.forEach((word, i) => {
+        const end = (i * 0.35 + 0.5) / 2.95;
+        playhead.to(".about-playhead",
+          { x: wordRight(word), duration: end - prevEnd }, prevEnd);
+        // Carriage return: the next word starts a new line lower
+        // down, so the beam dims while it travels back left and
+        // steps down into that line's band.
+        if (i < words.length - 1 && words[i + 1].offsetTop > word.offsetTop) {
+          const nextEnd = ((i + 1) * 0.35 + 0.5) / 2.95;
+          lineIndex += 1;
+          playhead
+            .to(".about-playhead",
+              { opacity: 0.25, yPercent: -4 + lineIndex * 92.5, duration: (nextEnd - end) / 2 }, end)
+            .to(".about-playhead",
+              { opacity: 1, duration: (nextEnd - end) / 2 }, (end + nextEnd) / 2);
+        }
+        prevEnd = end;
+      });
+      playhead.to(".about-playhead", { opacity: 0, duration: 0.06 }, 0.94);
+      // The beam's x above is a layout position, but the lines
+      // themselves travel (+-2.2vw, accent line also scales
+      // 0.99 -> 1.04 from its left edge) on a different trigger,
+      // so without compensation the beam would land up to ~42px
+      // away from the word edge it is meant to touch on desktop.
+      // A drift wrapper carries the current line's live transform
+      // (read from GSAP, so scrub lag is included) and blends
+      // between lines across each carriage return, when the beam
+      // is dimmed and travelling back. The vertical travel is
+      // yPercent, a separate GSAP transform component from y, so
+      // it must be converted through the line's own height —
+      // reading "y" alone returns 0 and left the beam up to
+      // ~14px off the accent line's band on desktop. Transform
+      // only.
+      const statementLines = gsap.utils.toArray(".about-line");
+      const beam = rootRef.current.querySelector(".about-playhead");
+      const drift = rootRef.current.querySelector(".about-playhead-drift");
+      const lineComp = (idx) => {
+        const line = statementLines[idx];
+        const scale = idx === 2 ? gsap.getProperty(line, "scaleX") : 1;
+        return {
+          x: gsap.getProperty(line, "x") +
+            (scale - 1) * (gsap.getProperty(beam, "x") - statement.offsetLeft),
+          y: gsap.getProperty(line, "y") +
+            (gsap.getProperty(line, "yPercent") / 100) * line.offsetHeight,
+        };
+      };
+      const syncPlayhead = () => {
+        const p = playhead.progress();
+        // Word-compose ends: line 1 at 1.2/2.95, line 2 at
+        // 1.9/2.95; carriage returns run to the next word's end
+        // (1.55/2.95 and 2.25/2.95).
+        let c;
+        if (p < 0.4068) c = lineComp(0);
+        else if (p < 0.5254) {
+          const a = lineComp(0), b = lineComp(1), t = (p - 0.4068) / 0.1186;
+          c = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        } else if (p < 0.6441) c = lineComp(1);
+        else if (p < 0.7627) {
+          const a = lineComp(1), b = lineComp(2), t = (p - 0.6441) / 0.1186;
+          c = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        } else c = lineComp(2);
+        gsap.set(drift, c);
+      };
+      playhead.eventCallback("onUpdate", syncPlayhead);
+      // A resize or late font load re-measures the beam's x
+      // (invalidateOnRefresh) without a scroll tick, so re-sync
+      // the drift there too or the beam sits misregistered
+      // until the next scroll.
+      playhead.scrollTrigger?.eventCallback("onRefresh", syncPlayhead);
       // Lines travel boldly against each other across the whole
       // pass; the accent line also grows — nearest layer.
       gsap.utils.toArray(".about-line").forEach((line, i) => {
@@ -85,18 +198,64 @@ export default function AboutSection() {
           scaleX: 1, ease: "none",
           scrollTrigger: { trigger: ".about-rule", start: "top bottom", end: "top 40%", scrub: 0.6 },
         });
+      // Comet head rides the rule's draw tip — same trigger/scrub
+      // as the rule, travel is the rule's own width, so it lands
+      // exactly on the transparent tip and fades there; scroll up
+      // rewinds it. Transform/opacity only.
+      const rule = rootRef.current.querySelector(".about-rule");
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: ".about-rule", start: "top bottom", end: "top 40%",
+          scrub: 0.6, invalidateOnRefresh: true,
+        },
+      })
+        .fromTo(".about-rule-comet",
+          { x: 0, yPercent: -50, opacity: 0 },
+          { opacity: 1, duration: 0.1 }, 0)
+        .to(".about-rule-comet",
+          { x: () => rule.offsetWidth, duration: 1 }, 0)
+        .to(".about-rule-comet", { opacity: 0, duration: 0.15 }, 0.85);
       // Giant rows cross the runway in opposite directions, each
-      // peaking in opacity mid-viewport.
+      // peaking in opacity mid-viewport. Letters ride a staggered
+      // wave into the composed word, then ripple out the other way
+      // — typography as motion. Letter tweens are sized
+      // (0.32 + 0.18 stagger amount = 0.5) so they end exactly with
+      // each half of the row pass and never stretch the timeline.
       gsap.utils.toArray(".about-row").forEach((row, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
+        const letters = row.querySelectorAll(".about-row-letter");
+        const fills = row.querySelectorAll(".about-row-fill");
         gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.7 },
         })
           .fromTo(row,
             { x: `${9 * dir}vw`, opacity: 0.25, rotate: 1 * dir },
-            { x: "0vw", opacity: 1, rotate: 0, duration: 0.5 })
-          .to(row, { x: `${-9 * dir}vw`, opacity: 0.3, rotate: -1 * dir, duration: 0.5 });
+            { x: "0vw", opacity: 1, rotate: 0, duration: 0.5 }, 0)
+          .fromTo(letters,
+            { yPercent: (j) => (j % 2 ? -16 : 16), rotate: (j) => (j % 2 ? 4 : -4) },
+            { yPercent: 0, rotate: 0, duration: 0.32, stagger: { amount: 0.18, from: "start" } }, 0)
+          .to(row, { x: `${-9 * dir}vw`, opacity: 0.3, rotate: -1 * dir, duration: 0.5 }, 0.5)
+          .to(letters,
+            { yPercent: (j) => (j % 2 ? 16 : -16), rotate: (j) => (j % 2 ? -4 : 4), duration: 0.32, stagger: { amount: 0.18, from: "start" } }, 0.5);
+        // Outlined rows (Storefronts / Motion) fill violet letter
+        // by letter on the same wave timing — the outline-to-solid
+        // resolve used across the story — peaking as the word
+        // composes at 0.5 and draining to a tint on exit; the
+        // solid Dashboards row has no fill copies. Scroll up
+        // reverses. Opacity only; overlay copies ride inside the
+        // letter spans so registration cannot drift.
+        if (fills.length) {
+          const tl = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.7 },
+          });
+          tl.fromTo(fills, { opacity: 0 },
+            { opacity: 0.55, duration: 0.32, stagger: { amount: 0.18, from: "start" } }, 0)
+            .to(fills,
+              { opacity: 0.15, duration: 0.32, stagger: { amount: 0.18, from: "start" } }, 0.5);
+        }
       });
     }, rootRef);
 
@@ -104,7 +263,7 @@ export default function AboutSection() {
   }, []);
 
   return (
-    <section ref={rootRef} id="about-section" className="relative w-full overflow-hidden bg-gradient-to-b from-[#0a0812] via-[#120d1f] to-[#0a0812] px-[var(--story-gutter)] py-[var(--story-section-y)]">
+    <section ref={rootRef} id="about-section" aria-labelledby="statement-heading" className="relative w-full overflow-hidden bg-gradient-to-b from-[#0a0812] via-[#120d1f] to-[#0a0812] px-[var(--story-gutter)] py-[var(--story-section-y)]">
       <div
         aria-hidden="true"
         className="about-glow pointer-events-none absolute inset-0"
@@ -114,32 +273,67 @@ export default function AboutSection() {
         <span className="text-[var(--story-accent)]">01</span> — What I build
       </p>
 
-      <h2 className="about-statement relative mt-10 font-display font-extrabold uppercase leading-[0.98] tracking-[-0.01em] text-[#ede9f7]" style={{ fontSize: "clamp(1.6rem, 6.8vw, 6.5rem)" }}>
+      <div className="relative">
+      {/* One line tall (36% of the 3-line statement); GSAP steps
+          it down a band per line as the words compose. */}
+      {/* Drift wrapper: GSAP moves it with the current line's
+          live travel/scale so the beam stays registered on the
+          visual word edge, not the layout position. */}
+      <div aria-hidden="true" className="about-playhead-drift pointer-events-none absolute inset-0 z-10">
+        <div className="about-playhead pointer-events-none absolute left-0 top-0 h-[36%] w-[2px] opacity-0" style={{ background: "linear-gradient(to bottom, transparent, var(--story-accent) 18%, var(--story-accent-soft, var(--story-accent)) 82%, transparent)" }}>
+          <span className="absolute -left-[3px] top-[14%] h-2 w-2 rounded-full bg-[var(--story-accent)]" />
+        </div>
+      </div>
+      {/* Floor is 1.2rem, not 1.6rem: the old floor overrode the vw
+          size on 320-360px phones and broke the authored lines
+          (line 1 ~324px in 282px of content at 320px). Now the vw
+          term scales the statement down there (~276px at 320px)
+          and 390px+ renders exactly as before. */}
+      <h2 id="statement-heading" className="about-statement story-display story-optical story-head-gap relative font-display font-extrabold uppercase leading-[0.98] text-[#ede9f7]" style={{ fontSize: "clamp(1.2rem, 6.8vw, 6.5rem)" }}>
         {LINES.map((line, i) => (
-          <span key={i} className={`about-line block ${i === 1 ? "pl-[6vw]" : ""} ${i === 2 ? "pl-[3vw] font-serif font-normal normal-case italic tracking-normal" : ""} ${line.accent ? "text-[var(--story-accent)]" : ""}`}>
+          <span key={i} className={`about-line block ${i === 1 ? "pl-[6vw]" : ""} ${i === 2 ? "pl-[3vw] story-serif story-serif-accent" : ""} ${line.accent ? "text-[var(--story-accent)]" : ""}`}>
             {line.words.map((word, j) => (
               <span key={j} className="about-word inline-block">
-                {word}
+                <span className="relative inline-block">
+                  {word}
+                  <span aria-hidden="true" className="about-word-tick absolute bottom-[0.16em] left-0 h-[2px] w-full origin-left scale-x-0 bg-[var(--story-accent)] opacity-55" />
+                </span>
                 {j < line.words.length - 1 ? "\u00A0" : ""}
               </span>
             ))}
           </span>
         ))}
       </h2>
+      </div>
 
-      <p className="about-beat relative mt-[6vh] font-serif text-[clamp(1.5rem,3.4vw,2.8rem)] italic text-[#ede9f7]/80">
+      <p className="about-beat story-serif relative mt-[6vh] text-[clamp(1.5rem,3.4vw,2.8rem)] text-[#ede9f7]/80">
         Database to <span className="text-[var(--story-accent)]">deployment.</span>
       </p>
-      <div aria-hidden="true" className="about-rule relative mt-8 h-[2px] origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-transparent" />
+      <div className="relative mt-8">
+        <div aria-hidden="true" className="about-rule relative h-[2px] origin-left bg-gradient-to-r from-[var(--story-accent-deep)] via-[var(--story-accent)] to-transparent" />
+        <span aria-hidden="true" className="about-rule-comet pointer-events-none absolute left-0 top-1/2 -ml-1 h-2 w-2 opacity-0">
+          <span className="absolute -inset-[6px] rounded-full bg-[var(--story-accent-dim)]" />
+          <span className="absolute inset-0 rounded-full bg-[var(--story-accent)]" />
+        </span>
+      </div>
 
       {/* Runway rows: what he builds, as travelling type, not prose */}
       <div aria-hidden="true" className="story-grid relative mt-[8vh] flex flex-col gap-[4vh] py-[3vh] md:gap-[5vh]">
         {ROWS.map((row) => (
           <p
             key={row.word}
-            className={`about-row whitespace-nowrap text-center font-display text-[12vw] font-black uppercase leading-[0.9] md:text-[9.5vw] ${row.outline ? "text-outline" : "text-[#ede9f7]"}`}
+            className={`about-row story-display whitespace-nowrap text-center font-display text-[12vw] font-black uppercase leading-[0.9] md:text-[9.5vw] ${row.outline ? "text-outline" : "text-[#ede9f7]"}`}
           >
-            {row.word}
+            {row.word.split("").map((letter, j) => (
+              <span key={j} className="about-row-letter relative inline-block">
+                {letter}
+                {row.outline ? (
+                  <span aria-hidden="true" className="about-row-fill pointer-events-none absolute left-0 top-0 opacity-0" style={{ color: "var(--story-accent)", WebkitTextStroke: "0px transparent" }}>
+                    {letter}
+                  </span>
+                ) : null}
+              </span>
+            ))}
           </p>
         ))}
       </div>

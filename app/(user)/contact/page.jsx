@@ -1,4 +1,5 @@
 import React from 'react'
+import { Toaster } from 'react-hot-toast'
 import ContactHero from '../../components/ContactHero/ContactHero'
 import ContactSection from '../../components/ContactSection/ContactSection'
 import NewsletterSection from '../../components/NewsletterSection/NewsletterSection'
@@ -8,6 +9,7 @@ import FAQSection from '../../components/FAQ/FAQsection'
 function Contact() {
     return (
         <div id='contact'>
+            <Toaster position="top-right" />
             <ContactHero />
             <ContactSection />
             <NewsletterSection />

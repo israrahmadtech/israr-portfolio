@@ -1,5 +1,8 @@
 @import "tailwindcss";
-@import "tw-animate-css";
+/* tw-animate-css dropped (round 60): no animate-in/out, fade/zoom/slide
+   utility is used anywhere in the repo, but its top-level @property
+   registrations were emitted into every page's CSS. Landing motion is
+   GSAP scrub; the few animate-pulse dots are Tailwind core. */
 
 body{
   /* color: #; */
@@ -173,10 +176,17 @@ button{
   --story-line-track:rgba(237,233,247,.14);
   /* Type + rhythm tokens: one eyebrow voice, one section breath */
   --story-eyebrow-tracking:.32em;
+  --story-label-tracking:.25em;
+  --story-action-tracking:.3em;
+  --story-display-tracking:-.015em;
+  --story-serif-tracking:.01em;
+  --story-serif-accent-size:1.06em;
+  --story-optical-indent:-.03em;
+  --story-head-gap:2.5rem;
   --story-section-y:11vh;
   --story-gutter:5vw;
 }
-.dark{--background:#0a0812;--foreground:#ede9f7}
+.dark{--background:#0a0812;--foreground:#ede9f7;color-scheme:dark}
 html{overflow-x:clip}
 body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font-display),system-ui,sans-serif;overflow-x:clip;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1}
@@ -184,7 +194,67 @@ body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font
 h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
 /* The one eyebrow voice across every act (was .25/.30/.35em ad hoc) */
-.story-eyebrow{font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking)}
+.story-eyebrow{--story-tracking-current:var(--story-eyebrow-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking);font-variant-numeric:tabular-nums}
+/* The other two mono voices: labels (meta/tech/footer) and actions
+   (links the user taps). One tracking each, tabular figures so act
+   numbers and years never jitter. Was .20/.25/.30em ad hoc per act. */
+.story-label{--story-tracking-current:var(--story-label-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:var(--story-label-tracking);font-variant-numeric:tabular-nums}
+.story-action{--story-tracking-current:var(--story-action-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:12px;text-transform:uppercase;letter-spacing:var(--story-action-tracking);font-variant-numeric:tabular-nums}
+/* Letter-spacing also adds space AFTER the last glyph, so tracked
+   mono type never truly sat flush: right-aligned labels stopped one
+   tracking unit short of the gutter and centred labels rested half a
+   unit left of centre. These two utilities cancel exactly that
+   trailing unit (each voice publishes its tracking above; ad-hoc
+   tracked spots set --story-tracking-current themselves). */
+.story-flush-end{margin-inline-end:calc(-1 * var(--story-tracking-current,0em))}
+/* Code annotations are one authored line each: at desktop tracking
+   they fit, but on phones the hero note wrapped into the giant
+   DEVELOPER word and the journey note wrapped under its headline.
+   Below sm they shrink just enough to stay on one line (44 glyphs
+   at 8.5px/.08em = ~254px, inside 320px content); desktop sizes
+   and tracking are untouched. */
+.story-code{white-space:nowrap}
+@media (max-width:640px){.story-code{--story-tracking-current:.08em;font-size:8.5px;letter-spacing:.08em}}
+.story-center-track{padding-inline-start:var(--story-tracking-current,0em)}
+/* Display headings and the giant scene words (DEVELOPER / beats /
+   rows / HELLO / index numerals) share one optical tracking, and
+   headings one eyebrow-to-headline gap, so every act's type sits on
+   the same rhythm. Tighter tracking
+   only shrinks nowrap lines — composed widths stay safe. */
+.story-display{letter-spacing:var(--story-display-tracking)}
+/* Optical left alignment: Archivo caps carry ~.03em of left side
+   bearing, so at display sizes the glyphs rested visibly inside the
+   gutter while the mono eyebrow above sat flush on it. Pulling the
+   sized element back by that bearing puts glyph edge and eyebrow on
+   one vertical. Applied only where the element itself carries the
+   font size (em must resolve against the glyphs, not a 16px parent);
+   centred footer name and the email/underline pair stay untouched. */
+.story-optical{margin-inline-start:var(--story-optical-indent)}
+/* The serif signature voice: every italic accent word (hello, clean,,
+   here., not promises., idea) is the same hand. Serif italics need a
+   touch of positive tracking where display caps need negative — was
+   ad hoc per act, some inheriting the display -.015em and crowding. */
+.story-serif{font-family:var(--font-serif),Georgia,serif;font-weight:400;font-style:italic;text-transform:none;letter-spacing:var(--story-serif-tracking)}
+/* Serif accents INSIDE display caps (here. / idea / Nutrition /
+   statement line 3) inherit the headline size, but Instrument
+   Serif's x-height is well under Archivo's cap height, so at the
+   same font-size the accent word reads a size smaller than the
+   caps around it. A 6% optical bump matches their visual height;
+   line-height .84 keeps the line box at the parent's leading so
+   headline rhythm and composed spacing do not move. Serif spots
+   with their own authored size (hello, tagline, beats, PROOF sub)
+   do not take this class. */
+.story-serif-accent{font-size:var(--story-serif-accent-size);line-height:.84}
+.story-head-gap{margin-top:var(--story-head-gap)}
+/* One underline for every action-voice link (See the work / All
+   projects / Visit site): same 2px gradient rule, same 8px drop,
+   same half-retract on hover/focus. Visit site used to carry a 1px
+   solid rule while the other two had the 2px gradient, so the same
+   voice read at two weights. A project may tint the rule's far end
+   via --story-rule-accent; the email underline stays 3px because it
+   underlines display type, not the 12px action voice. */
+.story-action-rule{display:block;width:100%;height:2px;margin-top:.5rem;transform-origin:left;background:linear-gradient(to right,var(--story-accent-deep),var(--story-rule-accent,var(--story-accent-soft)));transition:transform .5s}
+.group:hover .story-action-rule,.group:focus-visible .story-action-rule{transform:scaleX(.5)}
 ::selection{background:var(--story-accent-deep);color:#fff}
 /* Visible keyboard focus everywhere, in brand violet */
 :focus-visible{outline:2px solid var(--story-accent);outline-offset:3px;border-radius:2px}
@@ -196,12 +266,59 @@ p{text-wrap:pretty}
 .font-display{font-family:var(--font-display),system-ui,sans-serif}
 .font-serif{font-family:var(--font-serif),Georgia,serif}
 .font-mono{font-family:var(--font-mono),ui-monospace,monospace}
-/* Outlined display type — the signature device, violet-tinted stroke */
-.text-outline{color:transparent;-webkit-text-stroke:2px rgba(196,181,253,.8)}
-@media (max-width:768px){.text-outline{-webkit-text-stroke-width:1.2px}}
+/* Outlined display type — the signature device, violet-tinted stroke.
+   The stroke scales with the glyphs: a fixed 2px line disappeared on
+   13-19vw desktop words, while the 1.2px floor keeps phone type at
+   its previous weight and the 5px cap stops HELLO turning chunky. */
+.text-outline{color:transparent;-webkit-text-stroke:2px rgba(196,181,253,.8);-webkit-text-stroke-width:clamp(1.2px,.016em,5px)}
 /* Mobile breathes shorter: same tokens, tighter values — less empty
    scroll between acts, wider gutter, eyebrow tracking that fits 320px */
-@media (max-width:768px){:root{--story-section-y:8svh;--story-gutter:6vw;--story-eyebrow-tracking:.24em}}
+@media (max-width:768px){:root{--story-section-y:8svh;--story-gutter:6vw;--story-eyebrow-tracking:.24em;--story-label-tracking:.18em;--story-action-tracking:.22em;--story-head-gap:2rem}}
+/* Finale email is one unbreakable-feeling line: its 1.5rem floor fit
+   390px but wrapped mid-address on 320-360px phones (break-all), so
+   below 480px it scales with the viewport instead — same 24px at
+   390px, smaller only where the floor used to break the line.
+   Tablet/desktop keep the original clamp exactly. */
+.cta-email{font-size:clamp(1.5rem,5.2vw,5rem)}
+@media (max-width:480px){.cta-email{font-size:clamp(1.02rem,6.15vw,1.5rem)}}
+/* Journey proof facts stack on phones; the longest fact
+   ("1 year at Apptex Software Solutions", 35 glyphs) at the label
+   voice's 11px/.18em is ~300px and would overflow 320px content
+   (282px), so below sm it tightens to 10px/.12em (~252px).
+   Tablet/desktop keep the label voice exactly. */
+@media (max-width:640px){.journey-proof{--story-tracking-current:.12em;font-size:10px;letter-spacing:.12em}}
+/* Journey headline floor (2.2rem) held the size flat below 640px, so
+   "HOW I GOT here." (~280px at 35.2px) pressed the 282px content edge
+   at 320px and risked dropping "here." to its own line. Below 480px
+   it scales with the viewport instead — same 35.2px from 363px up
+   (390px byte-identical), ~31px at 320px (~247px line, clear). */
+@media (max-width:480px){.journey-headline{font-size:min(2.2rem,9.7vw)}}
+/* Touch has no hover at any width: the project arrow badge was
+   revealed by hover (always-on only below md, so touch tablets
+   768-1024px never saw the affordance) and the violet wash over
+   screenshots only lifted on hover, so touch devices kept every
+   screenshot tinted. Keyed to input capability, not width: on
+   hover-less pointers the badge rests visible and screenshots rest
+   in true colour; mouse/trackpad desktops are byte-identical.
+   Tailwind v4 scale-* is the standalone `scale` property, so that
+   is what gets reset here, not `transform`. */
+@media (hover:none) and (pointer:coarse){
+  .proj-arrow{opacity:1;scale:1}
+  .proj-wash{opacity:0}
+}
+/* Short screens (landscape phones, short desktop windows): hero type
+   is vw-sized, so at 844x390 the name alone pushed tagline + CTA
+   below the first viewport and "alive." overflowed the beats runway
+   into the marquee. Height-capped sizes keep the whole first scene
+   composed; portrait phones and normal desktop never see this. */
+@media (max-height:500px){
+  .hero-first{padding-top:3.5rem}
+  .hero-name>span{font-size:17svh}
+  .hero-portrait-wrap{top:15svh;width:52svh}
+  .hero-bottom{margin-top:1rem;padding-top:.75rem;padding-bottom:1rem}
+  .hero-beat{font-size:16svh}
+  .hero-bg-word{font-size:24svh}
+}
 /* Developer grid/ruler backdrop for runway scenes: faint violet
    columns like an editor canvas, static (motion comes from type) */
 .story-grid{background-image:linear-gradient(to right,rgba(167,120,255,.055) 1px,transparent 1px);background-size:12.5% 100%}
@@ -212,11 +329,12 @@ p{text-wrap:pretty}
    autoplay shift loop broke the scroll-based rule and kept a
    200%-of-viewport layer compositing forever; one viewport-sized
    static layer gives the same texture for free. */
-.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;contain:strict;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* Marquee + scroll cue move only with scroll (GSAP scrub in Hero.jsx).
    Reduced motion also stills the small hover transitions, not just
    the GSAP scenes (which already return early). */
+@media (max-width:768px){.grain{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}
   main#main{scroll-behavior:auto}

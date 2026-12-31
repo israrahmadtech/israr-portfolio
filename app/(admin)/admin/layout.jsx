@@ -1,3 +1,4 @@
+import { Toaster } from "react-hot-toast";
 import { AdminSidebar } from "@/app/components/AdminSidebar/AdminSidebar";
 import CursorEffect from "@/app/components/CursorEffect/CursorEffect";
 import DarkModeToggle from "@/app/components/DarkMode/DarkMode";
@@ -19,6 +20,7 @@ export default function AdminLayout({ children }) {
         </main>
       </div>
 
+      <Toaster position="top-right" />
       <DarkModeToggle />
       <CursorEffect />
     </>

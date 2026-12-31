@@ -1,9 +1,6 @@
-import { Toaster } from "react-hot-toast";
 import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./global.css";
 import { portfolioProfile } from "./data/portfolio";
-import SmoothScroll from "./components/scrolly/SmoothScroll";
-import ThroughLine from "./components/scrolly/ThroughLine";
 
 /**
  * Typography system: Archivo (monumental display), Instrument Serif
@@ -11,8 +8,13 @@ import ThroughLine from "./components/scrolly/ThroughLine";
  * The site commits to dark — no theme toggle competing with the work.
  */
 const display = Archivo({ subsets: ["latin"], weight: ["500", "700", "800", "900"], variable: "--font-display" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
+/* Only the faces the site actually renders: serif is always the italic
+   accent voice (.story-serif), mono always weight 400 (eyebrow/label/
+   action voices + header/readout). The serif normal and mono 500 files
+   were preloaded on every page and never used — dropped, zero visual
+   change, two fewer font downloads competing with the hero portrait. */
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-mono" });
 
 export const metadata = {
   title: `${portfolioProfile.name} — ${portfolioProfile.role}`,
@@ -23,13 +25,21 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${display.variable} ${serif.variable} ${mono.variable}`}>
       <head>
-        <link rel="icon" type="image/png" href="/israr7.png" />
+        {/* Favicon through the image optimizer at 64px: the raw
+            /israr7.png is a 1000x1000, ~880KB portrait — browsers
+            were downloading the whole file for a 16-32px tab icon,
+            competing with the hero portrait on first load. Same
+            image, resized by Next (w=64 is a default imageSize). */}
+        <link rel="icon" type="image/png" sizes="64x64" href="/_next/image?url=%2Fisrar7.png&w=64&q=75" />
       </head>
       <body>
-        <Toaster position="top-right" />
         <div aria-hidden="true" className="grain" />
-        <ThroughLine />
-        <SmoothScroll>{children}</SmoothScroll>
+        {/* The story through-line + developer readout live on the home
+            page only (see (user)/page.jsx), and smooth scroll lives in
+            the (user) layout: mounted here, GSAP + Lenis shipped to
+            every route — admin included, where the panel scrolls its
+            own inner container and neither library is ever used. */}
+        {children}
       </body>
     </html>
   );
