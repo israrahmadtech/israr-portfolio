@@ -10,9 +10,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * content hard — too much text was blocking the experience).
  *
  * One hairline wire across a pinned stage. Four chapters travel
- * along it like cards on a track: enter tilted and small from the
- * right, enlarge and straighten at centre while their one line of
- * copy resolves, exit tilted to the left. A large soft orb rides
+ * along it like cards on a track, each from a different direction
+ * (right, left, bottom, top diagonals) while the camera itself
+ * pans/scales/tilts per chapter — the screen keeps travelling in
+ * different directions (user 2026-12-31). A large soft orb rides
  * the wire and indexes the chapter list at the left. Huge type,
  * almost no copy, no glass boxes, no nodes/arrows/glow trail.
  * Scroll up reverses everything. Pin is used ONLY here, for the
@@ -90,7 +91,7 @@ export default function JourneyScene() {
 
         // The wire deepens its wave across the whole sequence and
         // the orb rides it from left edge to right.
-        tl.to(wire, { attr: { d: WIRE_B }, duration: 1 }, 0)
+        tl.to(wire, { attr: { d: WIRE_B }, duration: 0.5 }, 0)
           .to(
             { p: 0 },
             {
@@ -110,27 +111,72 @@ export default function JourneyScene() {
           )
           .to(orb, { scale: 0.8, opacity: 0.6, duration: 0.5 }, 0.5);
 
-        // Each chapter rides the wire: in from the right tilted,
-        // composed at centre, out to the left tilted the other way.
+        // The screen itself travels: camera pans, scales and
+        // tilts in a different direction for every chapter, the
+        // glow counter-moves, and the wire keeps morphing — the
+        // composition never sits still inside the pin.
+        const camera = rootRef.current.querySelector(".journey-camera");
+        const glowEl = rootRef.current.querySelector(".journey-glow");
+        gsap.set(glowEl, { xPercent: -50, yPercent: -50 });
+        const CAMERA = [
+          { x: "-3vw", y: "2vh", scale: 1.05, rotate: -1 },
+          { x: "3vw", y: "-2vh", scale: 1.08, rotate: 1 },
+          { x: "-2vw", y: "-3vh", scale: 1.04, rotate: -0.6 },
+          { x: "0vw", y: "0vh", scale: 1, rotate: 0 },
+        ];
+        CAMERA.forEach((cam, i) => {
+          tl.to(camera, { ...cam, duration: 0.25 }, i * 0.25);
+          tl.to(
+            glowEl,
+            { x: i % 2 === 0 ? "14vw" : "-14vw", y: i < 2 ? "-8vh" : "8vh", duration: 0.25 },
+            i * 0.25
+          );
+        });
+        tl.to(wire, { attr: { d: WIRE_A }, duration: 0.5 }, 0.5);
+
+        // Each chapter rides the wire from a DIFFERENT direction:
+        // 01 right-to-left, 02 left-to-right, 03 bottom-to-top,
+        // 04 top-right to bottom-left. Title letters stagger in
+        // as the chapter composes; copy blur-resolves at centre.
+        const ROUTES = [
+          { from: { x: "58vw", y: "10vh", rotate: -13 }, mid: { x: "26vw", y: "4vh", rotate: -8 }, out: { x: "-26vw", y: "-5vh", rotate: 5 }, end: { x: "-58vw", y: "-12vh", rotate: 12 } },
+          { from: { x: "-58vw", y: "16vh", rotate: 12 }, mid: { x: "-26vw", y: "6vh", rotate: 7 }, out: { x: "26vw", y: "-6vh", rotate: -6 }, end: { x: "58vw", y: "-16vh", rotate: -12 } },
+          { from: { x: "20vw", y: "58vh", rotate: 8 }, mid: { x: "9vw", y: "26vh", rotate: 4 }, out: { x: "-9vw", y: "-26vh", rotate: -4 }, end: { x: "-20vw", y: "-58vh", rotate: -9 } },
+          { from: { x: "58vw", y: "-20vh", rotate: -11 }, mid: { x: "26vw", y: "-8vh", rotate: -6 }, out: { x: "-26vw", y: "8vh", rotate: 6 }, end: { x: "-58vw", y: "20vh", rotate: 11 } },
+        ];
         panels.forEach((panel, i) => {
           const at = i * 0.25;
+          const route = ROUTES[i];
           const copy = panel.querySelector(".journey-panel-copy");
+          const chars = panel.querySelectorAll(".journey-title-char");
           tl.fromTo(
             panel,
-            { x: "58vw", rotate: -13, scale: 0.8, opacity: 0 },
-            { x: "26vw", rotate: -8, scale: 0.9, opacity: 0.85, duration: 0.06 },
+            { ...route.from, scale: 0.8, opacity: 0 },
+            { ...route.mid, scale: 0.9, opacity: 0.85, duration: 0.06 },
             at
           )
-            .to(panel, { x: 0, rotate: -2, scale: 1, opacity: 1, duration: 0.07 }, at + 0.06)
-            .fromTo(copy, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.04 }, at + 0.1)
-            .to(copy, { opacity: 0, y: -12, duration: 0.04 }, at + 0.17)
-            .to(panel, { x: "-26vw", rotate: 5, scale: 0.9, opacity: 0.85, duration: 0.06 }, at + 0.15)
-            .to(panel, { x: "-58vw", rotate: 12, scale: 0.8, opacity: 0, duration: 0.04 }, at + 0.21);
+            .to(panel, { x: 0, y: 0, rotate: -2, scale: 1, opacity: 1, duration: 0.07 }, at + 0.06)
+            .fromTo(
+              chars,
+              { yPercent: 45, rotate: 6, opacity: 0.25 },
+              { yPercent: 0, rotate: 0, opacity: 1, duration: 0.05, stagger: 0.0025 },
+              at + 0.07
+            )
+            .fromTo(
+              copy,
+              { opacity: 0, y: 16, filter: "blur(8px)" },
+              { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04 },
+              at + 0.1
+            )
+            .to(copy, { opacity: 0, y: -12, filter: "blur(8px)", duration: 0.04 }, at + 0.17)
+            .to(panel, { ...route.out, scale: 0.9, opacity: 0.85, duration: 0.06 }, at + 0.15)
+            .to(panel, { ...route.end, scale: 0.8, opacity: 0, duration: 0.04 }, at + 0.21);
 
-          // Index: only the chapter at centre is bright.
-          tl.to(indexItems[i], { opacity: 1, duration: 0.05 }, at + 0.08).to(
+          // Index: only the chapter at centre is bright, and the
+          // rail itself drifts against the camera.
+          tl.to(indexItems[i], { opacity: 1, x: 10, duration: 0.05 }, at + 0.08).to(
             indexItems[i],
-            { opacity: 0.32, duration: 0.05 },
+            { opacity: 0.32, x: 0, duration: 0.05 },
             at + 0.18
           );
         });
@@ -195,6 +241,15 @@ export default function JourneyScene() {
       {/* Pinned stage (desktop): wire, orb, index, travelling chapters.
           Without JS / reduced motion the chapters simply stack. */}
       <div className="journey-stage relative mt-[2vh]">
+        <div className="journey-camera relative h-full w-full">
+        <div
+          aria-hidden="true"
+          className="journey-glow pointer-events-none absolute left-1/2 top-1/2 hidden h-[70vmin] w-[70vmin] rounded-full lg:block"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(142,81,255,0.20) 0%, rgba(142,81,255,0.07) 45%, transparent 70%)",
+          }}
+        />
         <svg
           aria-hidden="true"
           viewBox="0 0 1600 900"
@@ -252,14 +307,22 @@ export default function JourneyScene() {
             >
               {chapter.n}
             </p>
-            <h3 className="relative font-display text-[clamp(2.6rem,6.5vw,6rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
-              {chapter.title}
+            <h3
+              aria-label={chapter.title}
+              className="relative font-display text-[clamp(2.6rem,6.5vw,6rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]"
+            >
+              {chapter.title.split("").map((ch, ci) => (
+                <span key={ci} aria-hidden="true" className="journey-title-char inline-block">
+                  {ch === " " ? "\u00A0" : ch}
+                </span>
+              ))}
             </h3>
             <p className="journey-panel-copy relative mx-auto mt-5 max-w-[46ch] text-[clamp(1rem,1.4vw,1.25rem)] leading-relaxed text-[#ede9f7]/70">
               {chapter.copy}
             </p>
           </article>
         ))}
+        </div>
       </div>
     </section>
   );
