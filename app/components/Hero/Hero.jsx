@@ -144,12 +144,40 @@ export default function Hero() {
         .to(".hero-portrait-wrap", { opacity: 0, duration: 0.18 }, 0.58);
 
       // Giant outlined DEVELOPER crosses the runway behind the beats.
-      gsap.fromTo(".hero-bg-word",
-        { xPercent: 3, opacity: 0.3 },
-        {
-          xPercent: -30, opacity: 0.3, ease: "none",
-          scrollTrigger: { trigger: ".hero-beats", start: "top bottom", end: "bottom top", scrub: 0.7 },
-        });
+      // It was the last giant word still crossing as a flat block:
+      // its letters now ride a staggered wave into the composed word
+      // at mid-pass and ripple out inverted on exit, filling violet
+      // as each letter lands (the outline-to-solid resolve HELLO and
+      // the statement rows already carry), then draining to a tint.
+      // Tween sizes include the stagger: 0.32 + 0.18 composes at
+      // 0.50, 0.50 + 0.32 + 0.18 ends the exit exactly at 1. The
+      // fill rides inside the word's own 0.3 opacity (peak effective
+      // ~0.26), a backdrop, never a solid block. Scroll up reverses
+      // it exactly; reduced-motion/no-JS: outline word static.
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: ".hero-beats", start: "top bottom", end: "bottom top", scrub: 0.7 },
+      })
+        .fromTo(".hero-bg-word",
+          { xPercent: 3, opacity: 0.3 },
+          { xPercent: -30, opacity: 0.3, duration: 1 }, 0)
+        .fromTo(".hero-bg-letter",
+          {
+            yPercent: (i) => (i % 2 === 0 ? -12 : 12),
+            rotate: (i) => (i % 2 === 0 ? -3 : 3),
+          },
+          { yPercent: 0, rotate: 0, duration: 0.32, stagger: { amount: 0.18 } }, 0)
+        .to(".hero-bg-letter", {
+          yPercent: (i) => (i % 2 === 0 ? 12 : -12),
+          rotate: (i) => (i % 2 === 0 ? 3 : -3),
+          duration: 0.32,
+          stagger: { amount: 0.18 },
+        }, 0.5)
+        .fromTo(".hero-bg-letter-fill",
+          { opacity: 0 },
+          { opacity: 0.85, duration: 0.32, stagger: { amount: 0.18 } }, 0)
+        .to(".hero-bg-letter-fill",
+          { opacity: 0.3, duration: 0.32, stagger: { amount: 0.18 } }, 0.5);
 
       // One-word beats travel through the runway, each peaking as it
       // crosses the middle of the viewport, reversing on scroll up.
@@ -490,7 +518,18 @@ export default function Hero() {
           aria-hidden="true"
           className="hero-bg-word story-display text-outline pointer-events-none absolute left-0 top-[2%] whitespace-nowrap font-display text-[13vw] font-black uppercase leading-none opacity-30"
         >
-          Developer
+          {"Developer".split("").map((letter, i) => (
+            <span key={i} className="hero-bg-letter relative inline-block">
+              {letter}
+              <span
+                aria-hidden="true"
+                className="hero-bg-letter-fill absolute left-0 top-0 opacity-0"
+                style={{ color: "var(--story-accent-soft)", WebkitTextStrokeWidth: 0 }}
+              >
+                {letter}
+              </span>
+            </span>
+          ))}
         </p>
         {/* Journey thread: faint route + glowing draw + beat nodes,
             behind the words so nothing collides with readable text. */}
