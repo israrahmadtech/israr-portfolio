@@ -5,11 +5,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Orb-rail act (reference study 2026-12-31): the thread turns down
- * into a vertical rail, a large orb travels it, the left list keeps
- * only the active role bright, and huge serif statements depth-
- * crossfade on the right. One idea per screen, almost no text.
- * Pinned like the reference's cards sequence; scrubbed both ways.
+ * Roles act: the ONE global thread (ThroughLine) passes down the
+ * 27% zone where this scene's own rail used to sit — that rail and
+ * its orb are subtracted (user verdict 2027-01-01: one continuous
+ * SVG, not three section-local ones). What remains here is the
+ * index list (only the active role bright) and huge serif
+ * statements depth-crossfading on the right. One idea per screen,
+ * almost no text. Pinned; scrubbed both ways.
  */
 const ROLES = [
   { label: "storefronts", line: "Production storefronts, live and taking orders." },
@@ -26,17 +28,15 @@ export default function RolesRail() {
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
       const stage = rootRef.current.querySelector(".rail-stage");
-      const orb = rootRef.current.querySelector(".rail-orb");
       const items = rootRef.current.querySelectorAll(".rail-item");
       const lines = rootRef.current.querySelectorAll(".rail-line");
       gsap.set(stage, { height: "100svh" });
-      // Scene chrome (rail, orb, index list) and the paired-label
+      // Scene chrome (index list) and the paired-label
       // suppression belong to the pinned scene only. They render
       // hidden so the reduced-motion / no-JS desktop fallback is a
       // clean stacked read — label + statement per role — instead
       // of the orb and absolute index list colliding with the
       // in-flow statements.
-      gsap.set(rootRef.current.querySelectorAll(".rail-chrome"), { display: "block" });
       gsap.set(rootRef.current.querySelector(".rail-index"), { display: "flex" });
       gsap.set(rootRef.current.querySelectorAll(".rail-paired-label"), { display: "none" });
       gsap.set(rootRef.current.querySelectorAll(".rail-block"), { marginBottom: 0 });
@@ -61,13 +61,12 @@ export default function RolesRail() {
       lines.forEach((line, i) => {
         gsap.set(line, {
           position: "absolute",
-          // Orb centre sits at 27% + 60px and swells to a ~35px
-          // radius; a flat 35% left let it (and its glow) cross
-          // the statement's first glyphs at lg widths (1024px:
-          // orb edge 371px vs text at 358px) while it passes the
-          // centred lines mid-pin. The max() floor keeps a 12px
-          // clear gap until 35% takes over above ~1350px, so wide
-          // desktop composition is unchanged.
+          // The global thread passes at 27% with its orb (radius
+          // ~32px); a flat 35% left let the orb cross the
+          // statement's first glyphs at lg widths (1024px: orb
+          // edge ~550px vs text at 358px is clear, but the max()
+          // floor keeps a 12px gap at every width). Wide desktop
+          // composition is unchanged.
           left: "max(35%, calc(27% + 108px))",
           right: "8%",
           top: "50%",
@@ -86,72 +85,59 @@ export default function RolesRail() {
           trigger: stage,
           start: "top top",
           end: "+=900",
-          scrub: 0.45,
+          // Same smoothing as the through-line (0.5) and the
+          // stacked band below: during the pin the orb travels
+          // down the 27% zone while statements hand over at
+          // authored quarters, and a faster 0.45 catch-up let
+          // the handover run ahead of the orb on a fast scroll
+          // — statement changed while the thread still rested
+          // at the previous quarter. One clock for the scene;
+          // at rest every handover lands at the same scroll
+          // position as before.
+          scrub: 0.5,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       });
-      // Orb travels the rail top to bottom, swelling as it goes.
-      // Travel is capped on short screens: a flat 32vh put the
-      // orb's top edge under the 57px solid nav on the pin's
-      // first composed screen below ~441px height (43px at
-      // 1024x360), so the one focal element rested clipped by
-      // the header. Capping travel at half the stage minus 96px
-      // keeps the orb top at ~74px there; above ~533px height
-      // the 32vh travel is smaller and wins, so normal desktop
-      // composition is unchanged. Function-based values +
-      // invalidateOnRefresh re-measure on resize/rotation.
-      const orbTravel = () =>
-        Math.min(stage.clientHeight * 0.32, stage.clientHeight / 2 - 96);
-      gsap.set(orb, { xPercent: -50, yPercent: -50 });
-      tl.fromTo(
-        orb,
-        { y: () => -orbTravel(), scale: 0.7, opacity: 0.9 },
-        { y: () => orbTravel(), scale: 1.1, opacity: 1, duration: 1 },
-        0
-      );
-      // The rail is a wavy curve, not a straight drop: its centre
-      // drifts -6.6px -> +6.8px -> -6.7px across the orb's travel
-      // band (curve sampled numerically; the 120px-wide SVG maps
-      // viewBox units at 0.6px each). A straight vertical orb sat
-      // up to ~7px off the line it rides, so x follows the curve
-      // in segments (within ~1.4px of the true centre throughout).
-      // x is the curve offset only; centring is xPercent/yPercent
-      // -50 set above. The old values folded in a -32px half-width
-      // for a Tailwind translate GSAP had already replaced, which
-      // parked the orb a full radius LEFT of the rail it rides.
-      [
-        [0, -6.6, -0.6, 0.25],
-        [0.25, -0.6, 6.2, 0.25],
-        [0.5, 6.2, 6.8, 0.125],
-        [0.625, 6.8, 4, 0.125],
-        [0.75, 4, -6.7, 0.25],
-      ].forEach(([at, from, to, duration]) => {
-        tl.fromTo(orb, { x: from }, { x: to, duration }, at);
-      });
       ROLES.forEach((_, i) => {
         const at = i * 0.25;
         if (i === 0) return;
         // Sequential handover, never two statements at once: the
-        // outgoing line fully leaves (0.04) before the next enters
-        // (0.05), so no screen rests with two half-faded statements
-        // overlapping. Labels move in the same windows — outgoing
-        // dims as its statement leaves, incoming brightens as its
-        // statement arrives — so exactly one label is bright and it
-        // always matches the statement on screen. Each statement
-        // then dwells composed until the next boundary (last one
-        // holds to pin end, label bright with it).
-        tl.to(lines[i - 1], { opacity: 0, scale: 1.015, y: -30, duration: 0.04 }, at)
-          .to(items[i - 1], { opacity: 0.5, duration: 0.04 }, at)
+        // outgoing line fully leaves (0.03) before the next enters
+        // (0.04), so no screen rests with two half-faded statements
+        // overlapping. The windows are kept tight — at the old
+        // 0.04 + 0.05 the pin spent 81px of its 900px scroll (three
+        // times over) with no composed statement on screen at all,
+        // only the index and the thread; 0.03 + 0.04 cuts that
+        // blank stretch to 63px and gives the saved scroll to the
+        // composed dwell instead. Labels move in the same windows —
+        // outgoing dims as its statement leaves, incoming brightens
+        // as its statement arrives — so exactly one label is bright
+        // and it always matches the statement on screen. Each
+        // statement then dwells composed until the next boundary
+        // (last one holds to pin end, label bright with it).
+        tl.to(lines[i - 1], { opacity: 0, scale: 1.015, y: -30, duration: 0.03 }, at)
+          .to(items[i - 1], { opacity: 0.5, duration: 0.03 }, at)
           .fromTo(
             lines[i],
             { opacity: 0, scale: 0.96, y: 30 },
-            { opacity: 1, scale: 1, y: 0, duration: 0.05 },
-            at + 0.04
+            { opacity: 1, scale: 1, y: 0, duration: 0.04 },
+            at + 0.03
           )
-          .to(items[i], { opacity: 1, duration: 0.05 }, at + 0.04);
+          .to(items[i], { opacity: 1, duration: 0.04 }, at + 0.03);
       });
+      // Pad to 1.00: scrub maps scroll progress onto the
+      // timeline's total duration, and the last handover ends at
+      // 0.82 — unpadded, the quarters stretched and the last
+      // statement only finished composing exactly as the pin
+      // released, with zero dwell, while the first rested composed
+      // for ~30% of the pin. Padded, every handover sits at its
+      // authored quarter and the last statement dwells composed
+      // for the final 18% (~162px of scroll), matching the middle
+      // statements' dwell (compose at quarter + 0.07, hold to the
+      // next quarter: 0.18).
+      tl.to({}, { duration: 0.18 }, 0.82);
       return () => {
         tl.scrollTrigger?.kill();
         tl.kill();
@@ -164,14 +150,12 @@ export default function RolesRail() {
     // each block brightens in a narrow band around the viewport
     // centre (progress 0.5 is exactly centre by construction of
     // the start/end), resting dim outside it. The band has a
-    // flat top, not a triangle peak: full opacity holds
-    // 0.45-0.55 so the centred statement dwells composed for
-    // ~10% of its pass (~80px of scroll on a phone) instead of
-    // touching full opacity for one instant and immediately
-    // dimming. Neighbours sit ~0.21 of a pass away (phones) to
-    // ~0.19 (tablet portrait), so through the whole plateau the
-    // blocks above and below are still at or below the rise
-    // threshold and rest dim — only the centred role reads.
+    // flat top, not a triangle peak: full opacity holds across
+    // a plateau around centre (0.45-0.55 on portrait screens,
+    // ~80px of scroll on a phone) instead of touching full
+    // opacity for one instant and immediately dimming, and the
+    // plateau widens on short screens (measured below) so the
+    // handover never leaves every statement dim at once.
     // Scroll up reverses exactly; reduced-motion/no-JS keeps
     // the full static stack. Opacity only, no layout change.
     // The dim floor is split per element, not one block opacity:
@@ -182,24 +166,122 @@ export default function RolesRail() {
     // floor and the label rests at 0.68 (5.36:1 on ink, 5.07:1
     // over the atmosphere glow) — same centre-bright hierarchy,
     // every resting label actually legible.
-    mm.add("(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)", () => {
-      gsap.utils.toArray(".rail-block").forEach((block) => {
-        const label = block.querySelector(".rail-paired-label");
-        const line = block.querySelector(".rail-line");
-        gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: block, start: "top 90%", end: "bottom 10%", scrub: 0.5 },
-        })
-          .fromTo(line, { opacity: 0.45 }, { opacity: 1, duration: 0.09 }, 0.36)
-          .fromTo(label, { opacity: 0.68 }, { opacity: 1, duration: 0.09 }, 0.36)
-          .to(line, { opacity: 0.45, duration: 0.09 }, 0.55)
-          .to(label, { opacity: 0.68, duration: 0.09 }, 0.55)
-          // Pad to 1.00: scrub maps scroll progress onto the
-          // timeline's total duration, so an unpadded timeline
-          // would shift the plateau off-centre.
-          .to({}, { duration: 0.36 }, 0.64);
-      });
-    });
+    // The plateau width is measured, not fixed: the fixed
+    // 0.45-0.55 band only hands over cleanly while the block
+    // pitch is under ~28% of a pass (portrait phones/tablets).
+    // On short or landscape screens the pitch reaches ~49% of
+    // the pass (844x390), so one statement reached its dim
+    // floor before the next even started rising and the screen
+    // rested with everything dim. Widening the half-plateau to
+    // offset/2 - rise makes the next rise start exactly as the
+    // current fall ends at any geometry; portrait measurements
+    // clamp to the original 0.05, so those screens are
+    // unchanged. Split by aspect ratio so rotating the device
+    // rebuilds the timelines with fresh measurements.
+    const stackedBand = () => {
+      const blocks = gsap.utils.toArray(
+        rootRef.current.querySelectorAll(".rail-block")
+      );
+      let timelines = [];
+      let signature = "";
+      // The fonts-ready promise below cannot be unsubscribed, and
+      // it can resolve after this band has been cleaned up (the
+      // visitor rotates/resizes across lg, or toggles reduced
+      // motion, before the serif swaps in). Without this guard the
+      // late schedule() rebuilt the stacked timelines outside the
+      // matchMedia context, and their opacity tweens then fought
+      // the pinned scene — statements resting dim under a second,
+      // invisible clock. Cleanup flips the flag; a late build is
+      // a no-op.
+      let disposed = false;
+      // The plateau maths above is baked into timeline positions
+      // at build time, but matchMedia only rebuilds on a
+      // breakpoint/aspect crossing. A same-aspect resize (split
+      // screen, foldable, dragged window) or the serif font
+      // swapping in after mount changes pitch/pass underneath
+      // the timelines: shrink a portrait phone from 844 to
+      // 500px tall and the stale 0.05 half-plateau leaves ~23px
+      // of scroll where the outgoing statement has dimmed and
+      // the next has not started rising — everything dim, the
+      // exact failure the measured plateau exists to prevent.
+      // Rebuild only when the measured geometry actually
+      // changes (signature), debounced; authored sizes measure
+      // the same signature and never rebuild.
+      const build = () => {
+        if (disposed) return;
+        const pitch =
+          blocks.length > 1 ? blocks[1].offsetTop - blocks[0].offsetTop : 0;
+        const next = [
+          window.innerHeight,
+          pitch,
+          ...blocks.map((block) => block.offsetHeight),
+        ].join("/");
+        if (next === signature) return;
+        signature = next;
+        timelines.forEach((tl) => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        });
+        timelines = blocks.map((block) => {
+          const label = block.querySelector(".rail-paired-label");
+          const line = block.querySelector(".rail-line");
+          const pass = window.innerHeight * 0.8 + block.offsetHeight;
+          const offset = pitch > 0 ? pitch / pass : 0;
+          const half = Math.min(0.2, Math.max(0.05, offset / 2 - 0.09));
+          const rise = 0.41 - half;
+          const fall = 0.5 + half;
+          return gsap
+            .timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: { trigger: block, start: "top 90%", end: "bottom 10%", scrub: 0.5 },
+            })
+            .fromTo(line, { opacity: 0.45 }, { opacity: 1, duration: 0.09 }, rise)
+            .fromTo(label, { opacity: 0.68 }, { opacity: 1, duration: 0.09 }, rise)
+            .to(line, { opacity: 0.45, duration: 0.09 }, fall)
+            .to(label, { opacity: 0.68, duration: 0.09 }, fall)
+            // Pad to 1.00: scrub maps scroll progress onto the
+            // timeline's total duration, so an unpadded timeline
+            // would shift the plateau off-centre.
+            .to({}, { duration: 0.41 - half }, fall + 0.09);
+        });
+      };
+      build();
+      let timer = 0;
+      const schedule = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(build, 150);
+      };
+      window.addEventListener("resize", schedule);
+      document.fonts?.ready.then(schedule);
+      return () => {
+        disposed = true;
+        window.removeEventListener("resize", schedule);
+        window.clearTimeout(timer);
+        timelines.forEach((tl) => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        });
+        // Rebuilt timelines were created outside the matchMedia
+        // context, so its revert cannot clear their inline
+        // opacity — clear it here or a switch to reduced motion
+        // could rest on a stale dim statement.
+        gsap.set(
+          blocks.flatMap((block) => [
+            block.querySelector(".rail-paired-label"),
+            block.querySelector(".rail-line"),
+          ]),
+          { clearProps: "opacity" }
+        );
+      };
+    };
+    mm.add(
+      "(max-width: 1023.98px) and (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)",
+      stackedBand
+    );
+    mm.add(
+      "(max-width: 1023.98px) and (min-aspect-ratio: 10001/10000) and (prefers-reduced-motion: no-preference)",
+      stackedBand
+    );
     return () => mm.revert();
   }, []);
 
@@ -218,42 +300,12 @@ export default function RolesRail() {
           reduced-motion / no-JS desktop fallback is a stacked read
           and rested with its first label flush against the hero and
           its last statement flush against the journey. Keeping the
-          10svh padding costs the pinned scene nothing — the orb,
-          rail and index centre on the padding box (still 50% of
-          100svh), and the lines container (height 100% of the
+          10svh padding costs the pinned scene nothing — the index
+          centres on the padding box (still 50% of 100svh), and the
+          lines container (height 100% of the
           content box, offset by the top padding) still centres at
           10svh + 40svh = 50svh. */}
       <div className="rail-stage relative px-[var(--story-gutter)] py-[10svh]">
-        {/* Rail the orb rides */}
-        <svg
-          viewBox="0 0 200 900"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="rail-chrome pointer-events-none absolute left-[27%] top-0 hidden h-full w-[120px]"
-        >
-          <path
-            d="M100 -20 C 60 220, 140 420, 100 640 C 78 760, 92 840, 100 920"
-            fill="none"
-            stroke="#ede9f7"
-            strokeOpacity="0.45"
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <div
-          aria-hidden="true"
-          className="rail-chrome rail-orb pointer-events-none absolute left-[calc(27%+60px)] top-1/2 hidden h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            // No box-shadow glow on top of the gradient (same
-            // subtraction as the journey orb): the radial
-            // already fades to transparent at its edge, so the
-            // shadow was a second glow system around the one
-            // orb, repainting a 40px-blur box on every scrub
-            // tick as the orb travels/scales the rail.
-            background:
-              "radial-gradient(circle at 35% 35%, #ffffff 0%, #e9e2ff 38%, #b79aff 68%, rgba(142,81,255,0) 100%)",
-          }}
-        />
         {/* The label list is the desktop rail's index. Below lg it
             would sit as a disconnected list above the statements,
             so each statement carries its own label instead (below)

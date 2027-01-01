@@ -7,7 +7,17 @@ import { portfolioProfile } from "./data/portfolio";
  * italic (the human accent word), JetBrains Mono (data/metadata).
  * The site commits to dark — no theme toggle competing with the work.
  */
-const display = Archivo({ subsets: ["latin"], weight: ["500", "700", "800", "900"], variable: "--font-display" });
+/* 600 is loaded because font-semibold is authored in 42 places
+   across the public pages (section headings, badges, buttons,
+   project cards): without a 600 face the browser's font matching
+   for a desired 600 checks heavier weights first, so every one of
+   those spots silently rendered at 700 — semibold and bold were
+   the same weight, and the heading/button hierarchy the classes
+   describe never existed. The landing uses no semibold (500 body,
+   700 pills, 800/900 display), so its composition is unchanged;
+   public-page semibold now renders at its authored weight and
+   only gets marginally narrower, never wider. */
+const display = Archivo({ subsets: ["latin"], weight: ["500", "600", "700", "800", "900"], variable: "--font-display" });
 /* Only the faces the site actually renders: serif is always the italic
    accent voice (.story-serif), mono always weight 400 (eyebrow/label/
    action voices + header/readout). The serif normal and mono 500 files

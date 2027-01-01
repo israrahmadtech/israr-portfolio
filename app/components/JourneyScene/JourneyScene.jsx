@@ -9,15 +9,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * 2026-12-31: apply whichever method gives good results, cut
  * content hard — too much text was blocking the experience).
  *
- * One hairline wire across a pinned stage. Four chapters travel
- * along it like cards on a track, each from a different direction
- * (right, left, bottom, top diagonals) while the camera itself
- * pans/scales/tilts per chapter — the screen keeps travelling in
- * different directions (user 2026-12-31). A large soft orb rides
- * the wire and indexes the chapter list at the left. Huge type,
- * almost no copy, no glass boxes, no nodes/arrows/glow trail.
- * Scroll up reverses everything. Pin is used ONLY here, for the
- * cards sequence (as on the reference); the rest of the page
+ * Four chapters travel across a pinned stage like cards on a
+ * track while the ONE global thread (ThroughLine) passes behind
+ * the card — this scene's own wire and orb are subtracted (user
+ * verdict 2027-01-01: one continuous SVG page start to end, not
+ * three section-local ones). Huge type, almost no copy.
+ * Scroll up reverses everything. Pin is used for the cards
+ * sequence and the roles statements only; the rest of the page
  * keeps moving. Mobile/reduced-motion/no-JS: chapters stacked,
  * static and readable.
  */
@@ -27,10 +25,6 @@ const CHAPTERS = [
   { n: "03", title: "The Creations", copy: "Ideas became real products, live in production." },
   { n: "04", title: "What's Next", copy: "Still building. Still evolving." },
 ];
-
-// The wire: shallow wave across the stage, and its deeper morph.
-const WIRE_A = "M-60 300 C320 300 470 540 800 480 C1130 420 1290 210 1660 235";
-const WIRE_B = "M-60 250 C320 360 470 590 800 520 C1130 450 1290 270 1660 300";
 
 export default function JourneyScene() {
   const rootRef = useRef(null);
@@ -50,41 +44,23 @@ export default function JourneyScene() {
     const ctx = gsap.context(() => {
       mm = gsap.matchMedia();
 
-      // Desktop: pinned cards-on-a-wire sequence.
+      // Desktop: pinned cards sequence, global thread behind.
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const stage = rootRef.current.querySelector(".journey-stage");
-        const wire = rootRef.current.querySelector(".journey-wire");
-        const orb = rootRef.current.querySelector(".journey-orb");
         const panels = gsap.utils.toArray(".journey-panel");
         const indexItems = gsap.utils.toArray(".journey-index-item");
-        const len = wire.getTotalLength();
 
         gsap.set(stage, { height: "100svh" });
-        // The orb belongs to the pinned scene only. It renders
-        // hidden, so the reduced-motion / no-JS desktop fallback
-        // is the clean stacked read — not a stray glowing orb
-        // parked at the stage's top-left corner (left-0/top-0)
-        // beside the first chapter. Same chrome pattern RolesRail
-        // uses for its rail/orb; mm.revert removes the inline
-        // display when the scene tears down live.
-        gsap.set(orb, { display: "block" });
-        // Same for the wire and the chapter index: they rendered
-        // lg:block / xl:flex, so the reduced-motion / no-JS desktop
-        // fallback stretched the wire over the whole stacked read
-        // (visible in the panel gaps and margins) and rested the
-        // index full-bright beside it, duplicating the chapter
-        // titles with no active state. Both are pinned-scene
-        // chrome; the fallback is the chapters alone. The index
-        // keeps its xl-only seat (below 1280 it would sit under
-        // the centred panel), re-checked on refresh so a resize
-        // across the breakpoint cannot strand it either way.
-        const wireSvg = rootRef.current.querySelector(".journey-wire-svg");
+        // Chapter index is pinned-scene chrome (xl only, below
+        // 1280 it would sit under the centred panel), re-checked
+        // on refresh so a resize across the breakpoint cannot
+        // strand it. The reduced-motion / no-JS fallback is the
+        // chapters alone.
         const indexRail = rootRef.current.querySelector(".journey-index");
         const showIndex = () =>
           gsap.set(indexRail, {
             display: window.innerWidth >= 1280 ? "flex" : "none",
           });
-        gsap.set(wireSvg, { display: "block" });
         showIndex();
         gsap.set(panels, {
           position: "absolute",
@@ -100,25 +76,6 @@ export default function JourneyScene() {
         gsap.set(indexItems, { opacity: 0.5 });
         gsap.set(indexItems[0], { opacity: 1 });
 
-        // Stage size cached: reading clientWidth/Height on every
-        // scrub tick is a layout read after transform writes.
-        // Re-measured on ScrollTrigger refresh (resize/font load).
-        let stageW = stage.clientWidth;
-        let stageH = stage.clientHeight;
-        const placeOrb = (p, remeasure) => {
-          if (remeasure) {
-            stageW = stage.clientWidth;
-            stageH = stage.clientHeight;
-          }
-          const pt = wire.getPointAtLength(len * p);
-          gsap.set(orb, {
-            x: (pt.x / 1600) * stageW,
-            y: (pt.y / 900) * stageH,
-            xPercent: -50,
-            yPercent: -50,
-          });
-        };
-        placeOrb(0);
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -126,42 +83,24 @@ export default function JourneyScene() {
             trigger: stage,
             start: "top top",
             end: "+=1000",
-            scrub: 0.45,
+            // Round 274: scrub 0.5, the through-line's clock (was
+            // 0.45). Hero/roles/projects/finale aligned in rounds
+            // 270-273; this pinned scene was the last mismatch, so
+            // on a fast scroll chapter handovers ran ahead of the
+            // orb threading behind the stage. Mobile panels already
+            // run 0.5. Keyed positions at rest are unchanged.
+            scrub: 0.5,
             pin: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: () => {
-              placeOrb(tl.progress(), true);
               showIndex();
             },
           },
         });
 
-        // The wire deepens its wave across the whole sequence and
-        // the orb rides it from left edge to right.
-        tl.to(wire, { attr: { d: WIRE_B }, duration: 0.5 }, 0)
-          .to(
-            { p: 0 },
-            {
-              p: 1,
-              duration: 1,
-              onUpdate() {
-                placeOrb(this.targets()[0].p);
-              },
-            },
-            0
-          )
-          .fromTo(
-            orb,
-            { scale: 0.75, opacity: 0.55 },
-            { scale: 1.12, opacity: 1, duration: 0.5 },
-            0
-          )
-          .to(orb, { scale: 0.8, opacity: 0.6, duration: 0.5 }, 0.5);
 
-        // Each chapter rides the wire from a DIFFERENT direction:
-        // 01 right-to-left, 02 left-to-right, 03 bottom-to-top,
-        // 04 top-right to bottom-left. Title letters stagger in
+        // Title letters stagger in
         // as the chapter composes; copy depth-resolves at centre
         // (scale, not an animated blur filter — compositor only).
         // Round 128 repair: one calm direction for every chapter
@@ -179,7 +118,14 @@ export default function JourneyScene() {
           { from: { x: "18vw", y: 0, rotate: 0 }, out: { x: 0, y: 0, rotate: 0 } },
         ];
         panels.forEach((panel, i) => {
-          const at = i * 0.25;
+          // Entry starts before the boundary so the incoming card
+          // overlaps the outgoing one's exit: the old timing
+          // (exit ends exactly at the boundary, entry starts
+          // there) rested a blank screen between cards — empty
+          // outline, no text, no active index (browser audit of
+          // 5569449). Now the handover crossfades and every
+          // resting screen carries a composed card.
+          const at = i * 0.25 - (i === 0 ? 0 : 0.035);
           const route = ROUTES[i];
           const copy = panel.querySelector(".journey-panel-copy");
           const chars = panel.querySelectorAll(".journey-title-char");
@@ -211,7 +157,7 @@ export default function JourneyScene() {
           // rail itself drifts against the camera.
           tl.to(indexItems[i], { opacity: 1, duration: 0.05 }, at + (i === 0 ? 0 : 0.04));
           if (i < panels.length - 1) {
-            tl.to(indexItems[i], { opacity: 0.5, duration: 0.05 }, at + 0.18);
+            tl.to(indexItems[i], { opacity: 0.5, duration: 0.05 }, at + 0.215);
           }
         });
       });
@@ -304,50 +250,10 @@ export default function JourneyScene() {
         <span className="whitespace-nowrap">SharkNutrition live</span>
       </p>
 
-      {/* Pinned stage (desktop): wire, orb, index, travelling chapters.
+      {/* Pinned stage (desktop): index, travelling chapters.
           Without JS / reduced motion the chapters simply stack. */}
       <div className="journey-stage relative mt-[2svh]">
         <div className="relative h-full w-full">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1600 900"
-          preserveAspectRatio="none"
-          className="journey-wire-svg pointer-events-none absolute inset-0 z-0 hidden h-full w-full"
-          fill="none"
-        >
-          <defs>
-            <linearGradient id="journey-wire-grad" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#ede9f7" stopOpacity="0.4" />
-              <stop offset="0.5" stopColor="#c4b5fd" stopOpacity="0.25" />
-              <stop offset="1" stopColor="#ede9f7" stopOpacity="0.4" />
-            </linearGradient>
-          </defs>
-          <path
-            className="journey-wire"
-            d={WIRE_A}
-            stroke="url(#journey-wire-grad)"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        {/* The orb riding the wire */}
-        <div
-          aria-hidden="true"
-          className="journey-orb pointer-events-none absolute left-0 top-0 z-[5] hidden h-10 w-10 rounded-full"
-          style={{
-            // No box-shadow glow on top of the gradient: the
-            // radial already fades to transparent at its edge,
-            // so the shadow was a second glow system around the
-            // one orb — and a 44px-blur shadow on an element
-            // that scales/travels every scrub tick repaints a
-            // ~150px box the gradient alone never touches.
-            background:
-              "radial-gradient(circle at 32% 32%, #ffffff 0%, #e9e2ff 26%, #b79aff 58%, rgba(142,81,255,0.25) 82%, transparent 100%)",
-          }}
-        />
-
         {/* Chapter index, left rail. text-left: the section is
             text-center for its headline stack, and the index
             inherited it — each item centred in the rail's width,

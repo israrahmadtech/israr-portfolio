@@ -14,10 +14,28 @@ export default function UserLayout({ children }) {
        unchanged, so DOM/layout are identical); the admin keeps native
        inner-container scrolling and no longer downloads GSAP/Lenis. */
     <SmoothScroll>
-      {/* Keyboard users skip the fixed header straight to the story */}
+      {/* Keyboard users skip the fixed header straight to the story.
+          Its focused position pays back the safe-area insets like
+          the header/gutter do (viewport-fit: cover): at a flat
+          1rem/1rem it rested under the landscape notch (left inset
+          ~47px) and inside the portrait status-bar band, so the
+          one cue keyboard users get could be partly obscured on
+          exactly the phones the insets exist for. Zero-inset
+          screens keep the same 1rem offset. */}
+      {/* Type is the shared action voice, not ad-hoc mono: it was
+          the last tracked spot off the token system (text-xs at
+          1rem leading, .2em tracking — neither label .25em nor
+          action .3em), so the one cue keyboard users get spoke a
+          fourth mono dialect and never tightened on phones like
+          every other voice. Same .75rem size; leading 1.45 and
+          the action tracking (phones .22em via the token) now
+          match See the work / Visit site. Left padding carries
+          the tracking unit that trails the last glyph, so the
+          words rest centred in the pill instead of half a unit
+          left (same cancel as the strand labels). */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-[var(--story-accent-deep)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.2em] focus:text-white"
+        className="story-action sr-only focus:not-sr-only focus:fixed focus:left-[calc(1rem_+_env(safe-area-inset-left))] focus:top-[calc(1rem_+_env(safe-area-inset-top))] focus:z-[70] focus:bg-[var(--story-accent-deep)] focus:py-2 focus:pl-[calc(1rem_+_var(--story-action-tracking))] focus:pr-4 focus:text-white"
       >
         Skip to content
       </a>
@@ -40,7 +58,13 @@ export default function UserLayout({ children }) {
           borrows from) is unchanged; the focus outline still lands
           3px inside the header edges. */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#ede9f7]/8 bg-[#0a0812] px-[var(--story-gutter)] pb-3 pt-[calc(0.75rem_+_env(safe-area-inset-top))]">
-        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#ede9f7] sm:text-[11px] sm:tracking-[0.3em]">
+        {/* Type in rem, not px (same 10/11px at the default root):
+            the mono voices and panel data already moved to rem so a
+            reader who raises their browser font size gets larger
+            labels; the header was the last px type on the landing,
+            so the one bar every visitor reads stayed 10px while
+            everything under it grew. */}
+        <div className="flex items-center justify-between font-mono text-[0.625rem] uppercase tracking-[0.18em] text-[#ede9f7] sm:text-[0.6875rem] sm:tracking-[0.3em]">
           <Link href="/" className="-my-[6px] py-[14px] transition-opacity hover:opacity-60">
             {portfolioProfile.name}
             <span className="text-[var(--story-accent)]">.</span>

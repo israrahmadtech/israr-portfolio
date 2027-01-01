@@ -48,7 +48,16 @@ export default function CallToAction() {
     // reformat a minute nobody sees is pure battery cost; on
     // return it ticks immediately, so the minute is never stale
     // on screen and the 30s cadence resumes from there.
+    // Round 289: same logic one step further — the finale sits
+    // at the very end of a long page, yet the interval ran (and
+    // re-rendered this subtree every minute) through the whole
+    // visit, hero to proof, where nobody can read it. It now
+    // also requires the finale near the viewport: the observer's
+    // half-viewport margin starts it before the meta row scrolls
+    // in and ticks on entry, so the minute on screen is never
+    // stale, while the rest of the page costs no wake-ups.
     let id = null;
+    let nearViewport = false;
     const start = () => {
       if (id === null) id = setInterval(tick, 30000);
     };
@@ -58,19 +67,36 @@ export default function CallToAction() {
         id = null;
       }
     };
-    const onVisibility = () => {
-      if (document.hidden) {
-        stop();
-      } else {
+    const sync = () => {
+      if (nearViewport && !document.hidden) {
         tick();
         start();
+      } else {
+        stop();
       }
     };
-    if (!document.hidden) start();
+    const onVisibility = sync;
     document.addEventListener("visibilitychange", onVisibility);
+    let observer = null;
+    if (typeof IntersectionObserver !== "undefined" && rootRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          nearViewport = entries[0].isIntersecting;
+          sync();
+        },
+        { rootMargin: "50% 0px" }
+      );
+      observer.observe(rootRef.current);
+    } else {
+      // No observer support: fall back to the round 225
+      // behaviour (visible tab only) rather than a frozen clock.
+      nearViewport = true;
+      sync();
+    }
     return () => {
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
+      if (observer) observer.disconnect();
     };
   }, []);
 
@@ -93,14 +119,17 @@ export default function CallToAction() {
         // now lives on one timeline with explicit 0-1 positions;
         // timings below are unchanged from the separate clocks.
         // invalidateOnRefresh on the master keeps positions
-        // exact after resize.
+        // exact after resize. Round 273: scrub 0.5, the
+        // through-line's clock (was 0.8) — on a fast scroll
+        // the orb reached the finale foot while the headline/
+        // email still rested half-composed, two ideas at once.
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: rootRef.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: 0.8,
+            scrub: 0.5,
             invalidateOnRefresh: true,
           },
         });
@@ -240,7 +269,11 @@ export default function CallToAction() {
           tall) while the composed layout does not move. */}
       <a
         href={socialLinks.email}
-        aria-label={`Email ${email}`}
+        // Label in name (WCAG 2.5.3): the accessible name starts
+        // with the visible address, so voice-control users can
+        // speak what they see; "Email <address>" put a word they
+        // never see in front of it.
+        aria-label={`${email} (send email)`}
         className="cta-email story-display group relative block w-fit py-2 max-w-full break-all font-display font-extrabold leading-none text-[#ede9f7] transition-colors hover:text-[var(--story-accent)] focus-visible:text-[var(--story-accent)]"
         style={{ marginTop: "calc(5svh - 0.5rem)", marginBottom: "-0.5rem" }}
       >

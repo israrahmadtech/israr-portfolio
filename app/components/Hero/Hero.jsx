@@ -19,10 +19,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Portrait `sizes` must mirror the authored widths below, or the
 // browser downloads for a slot that does not exist: short screens
 // cap the portrait at 40svh (global.css), phones at
-// min(54vw, 24svh) — the height cap binds once width/height passes
-// 24/54 = 4/9 — tablets at min(42vw, 38svh) (cap binds past
-// aspect 38/42 = 19/21), portrait-aspect desktop (global.css)
-// at the same min(42vw, 38svh) as tablets, and landscape desktop
+// min(58vw, 27svh) — the height cap binds once width/height passes
+// 27/58 — portrait-aspect screens from md up (global.css) at
+// min(52vw, 42svh) (cap binds past aspect 42/52 = 21/26),
+// landscape tablets at min(42vw, 38svh) (cap binds past
+// aspect 38/42 = 19/21), and landscape desktop
 // at min(25vw, 380px, 42svh) —
 // the height cap binds once width/height passes 42/25
 // (42svh < 25vw) and below 905px tall (42svh < 380px),
@@ -34,7 +35,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // this string so they pick the same srcset candidate and the
 // colour copy reuses the cached file.
 const PORTRAIT_SIZES =
-  "(max-height: 500px) 40vh, (max-width: 767px) and (min-aspect-ratio: 4/9) 24vh, (max-width: 767px) 54vw, (min-width: 768px) and (max-width: 1023px) and (min-aspect-ratio: 19/21) 38vh, (min-width: 768px) and (max-width: 1023px) 42vw, (min-width: 1024px) and (max-aspect-ratio: 1/1) and (min-aspect-ratio: 19/21) 38vh, (min-width: 1024px) and (max-aspect-ratio: 1/1) 42vw, (min-width: 1024px) and (min-aspect-ratio: 42/25) and (max-height: 904px) 42vh, (max-width: 1520px) 25vw, 380px";
+  "(max-height: 500px) 40vh, (max-width: 767px) and (min-aspect-ratio: 27/58) 27vh, (max-width: 767px) 58vw, (min-width: 768px) and (max-aspect-ratio: 1/1) and (min-aspect-ratio: 21/26) 42vh, (min-width: 768px) and (max-aspect-ratio: 1/1) 52vw, (min-width: 768px) and (max-width: 1023px) and (min-aspect-ratio: 19/21) 38vh, (min-width: 768px) and (max-width: 1023px) 42vw, (min-width: 1024px) and (min-aspect-ratio: 42/25) and (max-height: 904px) 42vh, (max-width: 1520px) 25vw, 380px";
 
 const BEATS = [
   { word: "Fast.", serif: false },
@@ -83,7 +84,15 @@ export default function Hero() {
         const exit = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
-            trigger: rootRef.current, start: "top top", end: "bottom top", scrub: 0.6,
+            // Scrub matches the beats timeline and the through-line
+            // (both 0.5): the exit and the beats overlap for most
+            // of the pass, and with the exit smoothing at 0.6 the
+            // two halves of Act 1 drifted apart on a fast scroll —
+            // the beats composed while the name/portrait still
+            // rested more opaque than their keyed positions, two
+            // ideas readable at once. One smoothing, one clock;
+            // at rest every keyed moment is unchanged.
+            trigger: rootRef.current, start: "top top", end: "bottom top", scrub: 0.5,
           },
         });
         exit
@@ -236,12 +245,14 @@ export default function Hero() {
             it runs larger (top 11svh): at 34vw the upper-left field
             sat empty and a ~196px dead gap separated portrait from
             name on the first screen (390x844). Width is capped by
-            height as well as viewport width — min(54vw, 24svh) — so
-            the portrait bottom always rests at 41svh (11svh top +
-            1.25 x 24svh): at 390x844 it is 203px with its bottom
-            ~137px above "hello", and on short phones (390x667,
+            height as well as viewport width — min(58vw, 27svh) — so
+            on tall phones the portrait bottom rests at 44.75svh
+            (11svh top + 1.25 x 27svh): at 390x844 it is 226px with its bottom
+            ~113px above "hello" (the old 24svh cap left a ~141px
+            dead band mid-screen), and on short phones (390x667,
             360x640, 320x568) it shrinks instead of crossing into
-            the name, which a flat 54vw did by up to ~37px there.
+            the name — bottom still clears the name line at
+            320x568, the tightest case.
             Desktop size/position unchanged. Tablets take the same
             diagonal composition instead of the desktop one: the
             desktop 25vw portrait (192px at 768px) plus vertically
@@ -249,10 +260,12 @@ export default function Hero() {
             screen empty (content ended ~717px of 1024px, ~770px of
             1180px at 820px wide). Below lg the copy now anchors to
             the bottom like phones and the portrait fills the upper
-            field at min(42vw, 38svh) — bottom rests at 50-58svh,
-            clear of the name below it and of AHMAD's right edge
-            where they share a band (1023x768: portrait from x670,
-            name ends ~640px). */}
+            field at min(42vw, 38svh) in landscape — clear of
+            AHMAD's right edge where they share a band (1023x768:
+            portrait from x670, name ends ~640px). Portrait-aspect
+            screens from md up override to min(52vw, 42svh) in
+            global.css, closing the dead band tall tablets rested
+            with between portrait bottom and copy. */}
         {/* Right edge reads the gutter token, not a flat 6vw: the
             copy and hero-bottom hairline end on the gutter (5vw
             desktop/tablet, 6vw phones), so a 6vw portrait rested
@@ -260,7 +273,7 @@ export default function Hero() {
             landscape-notch phones the gutter grows past 6vw with
             the safe-area inset while the portrait stayed under
             the cutout. One edge for the whole first screen. */}
-        <div className="hero-portrait-wrap pointer-events-none absolute right-[var(--story-gutter)] top-[12svh] z-0 w-[min(25vw,380px,42svh)] max-md:top-[max(11svh,calc(73px_+_env(safe-area-inset-top)))] max-md:w-[min(54vw,24svh)] md:max-lg:top-[11svh] md:max-lg:w-[min(42vw,38svh)]">
+        <div className="hero-portrait-wrap pointer-events-none absolute right-[var(--story-gutter)] top-[12svh] z-0 w-[min(25vw,380px,42svh)] max-md:top-[max(11svh,calc(73px_+_env(safe-area-inset-top)))] max-md:w-[min(58vw,27svh)] md:max-lg:top-[11svh] md:max-lg:w-[min(42vw,38svh)]">
           <div className="hero-portrait relative overflow-hidden rounded-t-[999px] ring-1 ring-[var(--story-accent)]/35">
             <Image
               src="/israr7.png"
@@ -318,20 +331,20 @@ export default function Hero() {
                 <Letters text="Israr" className="hero-letter-1-fill opacity-0" />
               </span>
             </span>
-            <span className="story-optical text-outline relative block whitespace-nowrap pl-[9vw] text-[min(15vw,35.6svh)] max-md:pl-[6vw] max-md:text-[16.5vw]">
+            <span className="story-optical text-outline relative block whitespace-nowrap pl-[6vw] text-[min(14vw,35.6svh)] max-md:pl-[6vw] max-md:text-[16.5vw]">
               <Letters text="Ahmad" className="hero-letter-2" />
               {/* Solid violet copies over the outline glyphs, filled
                   by scroll (see exit timeline). Same indent/size so
                   registration cannot drift; hidden without JS /
                   under reduced-motion. */}
-              <span aria-hidden="true" style={{ WebkitTextStroke: "0px" }} className="pointer-events-none absolute inset-0 whitespace-nowrap pl-[9vw] text-[var(--story-accent-soft)] max-md:pl-[6vw]">
+              <span aria-hidden="true" style={{ WebkitTextStroke: "0px" }} className="pointer-events-none absolute inset-0 whitespace-nowrap pl-[6vw] text-[var(--story-accent-soft)] max-md:pl-[6vw]">
                 <Letters text="Ahmad" className="hero-letter-2-fill opacity-0" />
               </span>
             </span>
           </h1>
 
           <div className="hero-bottom mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-[#ede9f7]/15 pb-6 pt-5">
-            <div>
+            <div className="hero-bottom-copy">
               <p className="story-label mb-2 text-[var(--story-accent-soft)]">
                 MERN · Next.js · GSAP developer
               </p>
@@ -339,7 +352,7 @@ export default function Hero() {
                 Production web apps, alive with motion.
               </p>
             </div>
-            <div className="flex items-center gap-10">
+            <div className="hero-bottom-actions flex items-center gap-10">
               <Link
                 href="/projects"
                 className="story-action group py-3 text-[#ede9f7]"
@@ -348,7 +361,7 @@ export default function Hero() {
                 <span aria-hidden="true" className="inline-block text-[var(--story-accent)] transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1">→</span>
                 <span className="story-action-rule" />
               </Link>
-              <p className="story-label story-flush-end text-[#ede9f7]/60">
+              <p className="hero-scroll-cue story-label story-flush-end text-[#ede9f7]/60">
                 Scroll{" "}
                 <span aria-hidden="true" className="scroll-cue-arrow inline-block text-[var(--story-accent)]">↓</span>
               </p>

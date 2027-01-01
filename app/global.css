@@ -4,13 +4,12 @@
    registrations were emitted into every page's CSS. Landing motion is
    GSAP scrub; the few animate-pulse dots are Tailwind core. */
 
-body{
-  /* color: #; */
-}
-main#main {
-  scroll-behavior: smooth;
-}
-
+/* No scroll-behavior:smooth on main#main: main is not the scroll
+   container (the document scrolls), so the rule never applied —
+   anchor jumps (skip link, back-to-top) already land instantly,
+   which is what Lenis' anchors:{immediate:true} and reduced-motion
+   readers both want. The dead rule only claimed a glide that
+   never happened. */
 button{
   cursor: pointer;
 }
@@ -18,6 +17,16 @@ button{
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* text-md is authored in 18 places (text-sm -> sm:text-md ->
+     2xl:text-lg progressions on admin/public buttons and labels),
+     but Tailwind's type scale has no md step, so the utility was
+     never generated: those spots rested at text-sm from sm all
+     the way to 2xl, then jumped. Defining the missing step (same
+     size/leading as text-base) makes the authored progression
+     real; plain text-md spots already inherited 16px/1.5 and do
+     not move. The landing uses no text-md — byte-identical. */
+  --text-md: 1rem;
+  --text-md--line-height: calc(1.5 / 1);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -136,13 +145,6 @@ button{
   }
 }
 
-@media (max-width: 1654px) {
-    #root{
-        display: block;
-    }
-}
-
-
 /* Infinite Horizontal Scroll */
 @theme inline {
   --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
@@ -154,12 +156,6 @@ button{
   }
 }
 
-@layer utilities {
-  .bg-primary-gradient {
-    @apply bg-gradient-to-b from-[#8e51ff26] to-[#8e51ff0d] dark:from-[#8e51ff33] dark:to-[#8e51ff1a];
-  }
-}
-
 /* ===== Scrollytelling design system (one token home) =====
    Brand colour is the user's violet, refined: violet-black ink,
    lavender-bone paper, deep violet + bright violet accent, soft lilac
@@ -167,13 +163,11 @@ button{
    per-project accents still vary inside Act 3. */
 :root{
   --story-ink:#0a0812;
-  --story-ink-2:#120d1f;
   --story-paper:#ede9f7;
   --story-accent:#a678ff;
   --story-accent-deep:#8e51ff;
   --story-accent-soft:#c4b5fd;
   --story-accent-dim:rgba(142,81,255,.16);
-  --story-line-track:rgba(237,233,247,.14);
   /* Type + rhythm tokens: one eyebrow voice, one section breath */
   --story-eyebrow-tracking:.32em;
   --story-label-tracking:.25em;
@@ -205,17 +199,23 @@ body{background:var(--story-ink);color:var(--story-paper);font-family:var(--font
 /* Display lines balance, body copy avoids orphans */
 h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
+/* Mono voice sizes are rem, not px: at the default 16px root they are
+   the same 11/12px as before, but a reader who raises their browser
+   font size now gets larger labels too — in px the mono voices stayed
+   11px while every rem-sized line around them (tagline, copy, head
+   gap) grew, inverting the hierarchy for exactly the readers who
+   asked for bigger type. The journey-proof small sizes below follow. */
 /* The one eyebrow voice across every act (was .25/.30/.35em ad hoc).
    All three mono voices share one leading too: they inherited the
    document 1.5, except hero corner meta (relaxed 1.625) and the
    journey proof (loose 2), so the same voice sat on three different
    line rhythms. 1.45 keeps two-line meta readable without floating. */
-.story-eyebrow{--story-tracking-current:var(--story-eyebrow-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking);font-variant-numeric:tabular-nums}
+.story-eyebrow{--story-tracking-current:var(--story-eyebrow-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:.6875rem;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-eyebrow-tracking);font-variant-numeric:tabular-nums}
 /* The other two mono voices: labels (meta/tech/footer) and actions
    (links the user taps). One tracking each, tabular figures so act
    numbers and years never jitter. Was .20/.25/.30em ad hoc per act. */
-.story-label{--story-tracking-current:var(--story-label-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-label-tracking);font-variant-numeric:tabular-nums}
-.story-action{--story-tracking-current:var(--story-action-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:12px;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-action-tracking);font-variant-numeric:tabular-nums}
+.story-label{--story-tracking-current:var(--story-label-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:.6875rem;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-label-tracking);font-variant-numeric:tabular-nums}
+.story-action{--story-tracking-current:var(--story-action-tracking);font-family:var(--font-mono),ui-monospace,monospace;font-size:.75rem;line-height:var(--story-mono-leading);text-transform:uppercase;letter-spacing:var(--story-action-tracking);font-variant-numeric:tabular-nums}
 /* Letter-spacing also adds space AFTER the last glyph, so tracked
    mono type never truly sat flush: right-aligned labels stopped one
    tracking unit short of the gutter and centred labels rested half a
@@ -270,13 +270,20 @@ p{text-wrap:pretty}
    visibly away from the display type they introduce. 1.08 seats
    them against the headline; accent words inside caps keep .84
    above, and the beats/PROOF sub keep their authored leading. */
-.story-serif-line{line-height:var(--story-serif-leading);text-wrap:balance}
+/* overflow-wrap on both paragraph voices: project outcomes come
+   from the DB, and one long unbroken token (a URL, a compound tech
+   name) wider than the 36ch/34ch measure had nowhere to break —
+   it overflowed the column and the section's overflow-hidden
+   clipped it mid-glyph on phones. break-word only breaks a word
+   that would otherwise overflow, so authored copy (tagline, rail
+   statements, journey panels) renders byte-identical. */
+.story-serif-line{line-height:var(--story-serif-leading);text-wrap:balance;overflow-wrap:break-word}
 /* The paragraph voice (journey panel copy + project outcomes):
    leading-relaxed (1.625) floated the journey copy away from its
    headline, and pretty-wrap left the centred lines ragged. 1.55 +
    balance seats each as one composed block; the outcome was the
    last landing paragraph still on the document 1.5/pretty. */
-.story-copy{line-height:var(--story-copy-leading);text-wrap:balance}
+.story-copy{line-height:var(--story-copy-leading);text-wrap:balance;overflow-wrap:break-word}
 /* Rail role labels inherited the document 1.5 leading, so the four
    24px labels sat 36px apart in line box alone on top of gap-3 — a
    loose list where every other voice is tight. 1.15 composes them. */
@@ -293,7 +300,16 @@ p{text-wrap:pretty}
    the last glyph (the arrow), so a 100% rule overshot it by 3.6px
    desktop / 2.6px mobile instead of ending at the glyph edge. */
 .story-action-rule{display:block;width:calc(100% - var(--story-tracking-current,0em));height:2px;margin-top:.5rem;transform-origin:left;background:linear-gradient(to right,var(--story-accent-deep),var(--story-rule-accent,var(--story-accent-soft)));transition:transform .5s}
-.group:hover .story-action-rule,.group:focus-visible .story-action-rule{transform:scaleX(.5)}
+/* Hover half of the retract is hover-capable pointers only: this
+   custom rule was the one hover effect Tailwind does not guard
+   (its own hover: utilities compile inside @media (hover:hover)),
+   so on touch a tap fired :hover and the browser kept it stuck —
+   returning from Visit site's new tab, or back from See the
+   work / All projects, the underline rested half-retracted until
+   the next tap elsewhere. Keyboard focus keeps the retract at
+   every input type; mouse hover is unchanged. */
+@media (hover:hover){.group:hover .story-action-rule{transform:scaleX(.5)}}
+.group:focus-visible .story-action-rule{transform:scaleX(.5)}
 ::selection{background:var(--story-accent-deep);color:#fff}
 /* Visible keyboard focus everywhere, in brand violet */
 :focus-visible{outline:2px solid var(--story-accent);outline-offset:3px;border-radius:2px}
@@ -303,7 +319,6 @@ p{text-wrap:pretty}
 ::-webkit-scrollbar-thumb{background:#2c2145;border-radius:8px;border:2px solid var(--story-ink)}
 ::-webkit-scrollbar-thumb:hover{background:var(--story-accent-deep)}
 .font-display{font-family:var(--font-display),system-ui,sans-serif}
-.font-serif{font-family:var(--font-serif),Georgia,serif}
 .font-mono{font-family:var(--font-mono),ui-monospace,monospace}
 /* Outlined display type — the signature device, violet-tinted stroke.
    The stroke scales with the glyphs: a fixed 2px line disappeared on
@@ -325,7 +340,39 @@ p{text-wrap:pretty}
    voice's 11px/.18em is ~300px and would overflow 320px content
    (282px), so below sm it tightens to 10px/.12em (~252px).
    Tablet/desktop keep the label voice exactly. */
-@media (max-width:640px){.journey-proof{--story-tracking-current:.12em;font-size:10px;letter-spacing:.12em}}
+@media (max-width:640px){.journey-proof{--story-tracking-current:.12em;font-size:.625rem;letter-spacing:.12em}}
+/* Fold-width screens (280px) break even that: content is 246px
+   (6vw gutters) against the 252px nowrap fact, so the section's
+   overflow-hidden clipped both ends of "1 year at Apptex Software
+   Solutions". Below 300px it tightens once more to 9px/.08em
+   (~214px, clear); 320px phones and up are byte-identical. */
+@media (max-width:300px){.journey-proof{--story-tracking-current:.08em;font-size:.5625rem;letter-spacing:.08em}}
+/* Fold-width header: at 280px the content box is 246px (6vw
+   gutters) but the mono bar needs ~249px — name "ISRAR AHMAD."
+   (12 glyphs at 10px/.18em = ~94px) plus Work/About/Contact
+   (16 glyphs ~123px after the flush-end cancel) plus two 16px
+   gaps — so the name wrapped to two lines and the solid nav
+   grew over the hero. Below 300px tracking tightens to .10em
+   and the nav gap to 12px (~219px total, clear with margin);
+   320px phones and up are byte-identical. Selectors carry the
+   extra class so they outrank the Tailwind tracking/gap
+   utilities without !important. */
+@media (max-width:300px){
+  header>div.font-mono{letter-spacing:.10em}
+  header nav.story-flush-end{--story-tracking-current:.10em;gap:.75rem}
+}
+/* Fold/narrow footer row: copyright (18 glyphs) + Back to top
+   (13 glyphs) at the label voice (11px, .18em tracking on phones,
+   8.58px advance) plus the 12px column gap need ~276px, but the
+   content box is 246px at 280px fold width and 264px at 300px —
+   Back to top wrapped onto its own row and the footer grew a
+   row taller on the final screen (the same defect round 281
+   fixed at 320px). Below 340px the row tightens to 10px/.08em
+   (6.8px advance, ~222px total, clear at 280px with fallback
+   glyph slack); 340px and up keep the label voice exactly.
+   --story-tracking-current follows so the flush-end cancel on
+   Back to top still lands glyph-flush with the gutter. */
+@media (max-width:340px){.footer-meta{--story-tracking-current:.08em;font-size:.625rem;letter-spacing:.08em}}
 /* Journey headline floor (2.2rem) held the size flat below 640px, so
    "HOW I GOT here." (~280px at 35.2px) pressed the 282px content edge
    at 320px and risked dropping "here." to its own line. Below 480px
@@ -366,6 +413,25 @@ p{text-wrap:pretty}
 @media (max-width:1023.98px) and (max-height:700px){
   #finale{min-height:58svh}
 }
+/* Short-but-not-landscape screens (501-700px tall: landscape
+   tablets, split-screen windows) fell between the two rules
+   around this one: the finale already shrinks there, but project
+   media is width-sized, so the stacked screenshot outgrew the
+   screen it must compose on — 810x506 at 900x540 and 921x575 at
+   1023x600, neither fitting whole under the 57px nav, and the
+   wide-short desktop frame likewise (995x622 screenshot at
+   1920x600). The cap is the tallest frame that rests whole
+   below the nav with the same ~29px breathing the 78svh phone
+   cap leaves at 390px tall (390 - 57 - 304); screenshots
+   letterbox via object-contain and the featured panel's stack
+   (~248px of content) still fits the capped inner height at
+   844x501 / 1023x600 / 1920x540. Placed before the
+   max-height:500px block so landscape phones keep their 78svh
+   proportion; normal desktop (1920x959) and portrait phones
+   (390x844) never match. */
+@media (max-height:700px){
+  .proj-media-inner{max-height:calc(100svh - 86px)}
+}
 /* Short screens (landscape phones, short desktop windows): hero type
    is vw-sized, so at 844x390 the name alone pushed tagline + CTA
    below the first viewport and "alive." overflowed the beats runway
@@ -379,8 +445,22 @@ p{text-wrap:pretty}
      at 844x390, 400 vs 335 at 1024x500) — the action labels sat
      on the photograph. 40svh is the widest that clears the row
      at every short size (8-32px clearance); name and tagline
-     were already clear on the left. */
-  .hero-portrait-wrap{top:15svh;width:40svh}
+     were already clear on the left.
+     But top:15svh alone slid the arch under the solid nav on
+     landscape phones: the header rests 57.5px tall (56px below
+     sm) while 15svh is 56.25px at 667x375, 54px at 740x360 and
+     48px at 568x320, so the portrait's top 1-8px hid behind the
+     bar on the first screen. Top now clamps to 65px + safe-area
+     (nav + ~8px breathing, the same clearance the phone rule's
+     73px floor gives portrait phones), and the width shrinks by
+     exactly the clamp amount (0.8 x the top shift, for the 4/5
+     aspect) so the bottom edge stays at 65svh and the CTA
+     clearance above is unchanged. From ~433px tall up the clamp
+     stops binding and top/width are the authored 15svh/40svh;
+     normal desktop and portrait phones never match this query.
+     Portrait `sizes` still asks 40vh here — a touch oversized
+     on the shortest screens, never undersized. */
+  .hero-portrait-wrap{top:max(15svh,calc(65px + env(safe-area-inset-top)));width:min(40svh,calc(52svh - 52px - env(safe-area-inset-top)*0.8))}
   /* The bottom row's hairline crosses the portrait on short
      screens: the portrait bottom rests at 65svh (15svh top +
      1.25 x 40svh width) while the border sits higher — ~213px
@@ -394,14 +474,11 @@ p{text-wrap:pretty}
      not removed, so the row geometry is byte-identical. */
   .hero-bottom{margin-top:1rem;padding-top:.75rem;padding-bottom:1rem;border-top-color:transparent}
   .hero-beats-line{font-size:15svh}
-  /* Strands fan: label pills are a fixed 36px, but strand pitch is
-     7.2svh, so below ~500px height the pitch (28px at 390px) drops
-     under the pill: labels drifted up to ~24px off their strands at
-     the fan ends. Pinning
-     the stage to 340px restores a 39.5px pitch (340 x 72/620) and
-     the list gap re-derives from it, so every label centres on its
-     strand again; the section simply scrolls a little taller. */
-  .strand-stage{height:340px}
+  /* Tool pills are a fixed 36px, but their pitch is 7.2svh, so
+     below ~500px height the pitch (28px at 390px) drops under the
+     pill and the stack overlaps itself. The gap re-derives from a
+     340px stage (39.5px pitch) so pills stay clear; the section
+     simply scrolls a little taller. */
   .strand-list{gap:calc(340px*72/620 - 2.25rem)}
   /* Project media is width-sized (16/10 screenshot, 2/1 featured
      panel), so on landscape phones it outgrew the screen it must
@@ -430,6 +507,46 @@ p{text-wrap:pretty}
   #finale{min-height:0}
   .footer-name{font-size:min(9.5vw,16svh) !important}
 }
+/* Wide-but-short desktop windows (501-600px tall) fell between the
+   short-screen rule above and normal desktop: the name's svh caps
+   keep it monumental, but pt-24 + copy + pb-8 outgrew the screen
+   and the tagline rested below the first viewport (bottom ~537px
+   at 1920x501, ~559px at 1920x540, ~581px at 1920x580) — the CTA
+   at the fold edge, breaking the first-viewport guardrail the
+   <=500px rule exists to keep. Only the breathing room tightens
+   here (top padding still clears the 57px nav, bottom padding
+   still pays back the safe-area inset); name, portrait and beats
+   keep their authored sizes, so the scene stays monumental and
+   the tagline lands inside at every height in the band (~493px
+   at 501px tall, ~515px at 540px). Normal desktop (1920x959),
+   tablets and phones never match. */
+@media (min-width:1024px) and (min-height:501px) and (max-height:600px){
+  .hero-first{padding-top:4rem;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+  .hero-hello{margin-bottom:.5rem}
+  .hero-bottom{margin-top:1rem;padding-bottom:1rem}
+}
+/* Narrow landscape phones (<=760px wide, <=500px tall) fell out of
+   the short-screen composition above: the bottom row needs ~645px
+   (tagline block ~400px + See the work / Scroll ~221px + gap) but
+   the content box is 587px at 667x375 and 500px at 568x320, so the
+   actions wrapped under the tagline, the copy outgrew the svh and
+   the CTA rested below the first viewport (~38px past it at
+   667x375). Subtract the Scroll cue here — the one element this
+   screen can spare — keep the row on one line with the tagline a
+   step smaller and allowed to shrink/wrap inside its column, and
+   the whole first scene fits again (scene ~319px of 375px at
+   667x375, ~316px of 320px at 568x320/480x320 with the tagline
+   wrapped). Wider short screens (844x390, 1920x500) already fit
+   unwrapped and keep the cue; portrait phones and normal desktop
+   never match. */
+@media (max-width:760px) and (max-height:500px){
+  .hero-hello{margin-bottom:.5rem}
+  .hero-bottom{flex-wrap:nowrap;gap:1rem;margin-top:.75rem}
+  .hero-bottom-copy{min-width:0}
+  .hero-bottom .story-serif-line{font-size:1.25rem}
+  .hero-bottom-actions{flex-shrink:0}
+  .hero-scroll-cue{display:none}
+}
 /* Portrait-aspect large screens (iPad Pro 1024x1366, square/tall
    windows) fell off a breakpoint cliff: at 1023px wide the hero
    takes the tablet composition (portrait min(42vw,38svh), copy
@@ -439,16 +556,46 @@ p{text-wrap:pretty}
    the first screen. Portrait-aspect lg screens now keep the
    tablet composition, so the scene is continuous across the
    breakpoint; landscape desktop (1920x959) and phones never
-   match. Portrait sizes in Hero.jsx mirror this width. */
-@media (min-width:1024px) and (max-aspect-ratio:1/1){
+   match. Portrait sizes in Hero.jsx mirror this width.
+   The tablet width itself left a dead band on tall portrait
+   screens: at 820x1180 the portrait bottom rested at 560px
+   with the copy starting at ~815px — ~254px of blank between
+   the two halves of the scene (768x1024: ~156px, 1024x1366:
+   ~260px). Portrait-aspect screens from md up now size the
+   portrait min(52vw,42svh): bottoms land at 612/663/816px and
+   the band shrinks to ~60-152px. Near-square screens overlap
+   the hello band, but the name line ends clear of the portrait
+   horizontally (900x1000: Israr ends ~417px, portrait from
+   435px) and AHMAD starts ~50-120px below its bottom edge.
+   Landscape tablets keep min(42vw,38svh) — there the copy
+   already shares the portrait's band. */
+@media (min-width:768px) and (max-aspect-ratio:1/1){
   .hero-first{justify-content:flex-end}
-  .hero-portrait-wrap{top:11svh;width:min(42vw,38svh)}
+  .hero-portrait-wrap{top:11svh;width:min(52vw,42svh)}
 }
 /* Developer grid/ruler backdrop for runway scenes: faint violet
    columns like an editor canvas, static (motion comes from type) */
 .story-atmosphere{background:radial-gradient(60% 50% at 72% 38%,rgba(142,81,255,.14),transparent 70%),radial-gradient(45% 40% at 18% 78%,rgba(166,120,255,.08),transparent 70%)}
 .story-grid{background-image:linear-gradient(to right,rgba(167,120,255,.055) 1px,transparent 1px);background-size:12.5% 100%}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}
-  main#main{scroll-behavior:auto}
+  /* Delays zeroed with durations: a delayed transition/animation
+     otherwise still waited out its delay before the .01ms jump,
+     so the change arrived late instead of instantly. No
+     scroll-behavior override needed — anchors already jump
+     instantly (see the note at the top of this file). */
+  *,*::before,*::after{transition-duration:.01ms !important;transition-delay:0ms !important;animation-duration:.01ms !important;animation-delay:0ms !important;animation-iteration-count:1 !important}
+}
+/* Forced-colors (Windows High Contrast): the outlined signature type
+   is transparent fill + violet stroke, and forced-colors strips the
+   stroke colour while keeping the transparent fill — AHMAD in the
+   hero and the footer name simply vanished for those readers. Solid
+   CanvasText with no stroke restores them; the focus ring and
+   selection take the system Highlight pair instead of brand violet,
+   which forced-colors would override unpredictably anyway. Normal
+   rendering never matches this query, so composed screens are
+   byte-identical. */
+@media (forced-colors:active){
+  .text-outline{color:CanvasText;-webkit-text-stroke-width:0}
+  :focus-visible{outline-color:Highlight}
+  ::selection{background:Highlight;color:HighlightText}
 }

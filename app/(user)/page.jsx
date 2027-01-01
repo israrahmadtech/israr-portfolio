@@ -4,6 +4,7 @@ import Hero from "../components/Hero/Hero";
 import JourneyScene from "../components/JourneyScene/JourneyScene";
 import ProjectSection from "../components/ProjectSection/ProjectSection";
 import Strands from "../components/scrolly/Strands";
+import ThroughLine from "../components/scrolly/ThroughLine";
 
 /* ISR, not per-request rendering: the only server data on this page
    is the two proof projects, yet the Supabase fetch (uncached by
@@ -24,11 +25,13 @@ export const revalidate = 300;
  */
 function Home() {
   return (
-    <div>
-      {/* No global fixed hairline: on the 070fd3f preview it read as a
-          stray artefact crossing text at the bottom of every screen.
-          The motif lives scene-locally only (roles rail, journey
-          wire, strands fan) — one line system per screen. */}
+    <div className="relative">
+      {/* ONE continuous SVG thread, page start to end (user verdict
+          2027-01-01 on 5569449: three small section-local SVGs were
+          not continuous — the visitor must follow one SVG the whole
+          way). It replaces the roles rail, journey wire and strands
+          fan; those systems are subtracted, not layered under it. */}
+      <ThroughLine />
       <Hero />
       <RolesRail />
       <JourneyScene />

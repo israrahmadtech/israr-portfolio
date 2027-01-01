@@ -55,9 +55,17 @@ export default function EditorialProjects({ featured, projects, count }) {
         // in as its letter lands (opacity only, overlay registered on
         // the glyph), peaking through the dwell, then settling to a
         // tint on exit; white heading without JS / reduced motion.
+        // Scrub 0.5, the through-line's smoothing: heading and
+        // project scenes ran 0.7, so on a fast scroll the thread
+        // orb (0.5) travelled ahead of the scene it threads
+        // behind — orb at the next project while the current one
+        // still rested half-composed, two ideas readable at once.
+        // One clock for scene + thread; at rest every keyed
+        // moment (compose 0.46, dwell to 0.54) lands at the
+        // identical scroll position as before.
         gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: ".proj-head", start: "top bottom", end: "bottom top", scrub: 0.7 },
+          scrollTrigger: { trigger: ".proj-head", start: "top bottom", end: "bottom top", scrub: 0.5 },
         })
           .fromTo(".proj-head-letter",
             { xPercent: (i) => (2 - i) * 13, yPercent: 34, rotate: (i) => (i - 2) * 3, opacity: 0.3 },
@@ -104,7 +112,7 @@ export default function EditorialProjects({ featured, projects, count }) {
 
         gsap.utils.toArray(".proj").forEach((el, i) => {
           const dir = i % 2 === 1 ? 1 : -1;
-          const pass = { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.7 };
+          const pass = { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.5 };
           // One scrub clock for the whole project scene. Media
           // and text used to run as eight separate
           // ScrollTriggers (ten on the featured panel) with the same
@@ -168,20 +176,29 @@ export default function EditorialProjects({ featured, projects, count }) {
             .fromTo(el.querySelector(".proj-text"),
               { y: 36 },
               { y: 0, duration: 0.46 }, 0)
-            .to(el.querySelector(".proj-text"), { y: -24, duration: 0.46 }, 0.54)
-            .fromTo(textLines,
+            .to(el.querySelector(".proj-text"), { y: -24, duration: 0.46 }, 0.54);
+          // Guarded: an imageless project with no outcome and no
+          // link now has an empty text column (its title lives in
+          // the panel), and a tween on zero targets would warn and
+          // size itself past the compose moment for nothing.
+          if (textLines.length) {
+            scene.fromTo(textLines,
               { x: (i) => (i === 0 ? 34 : -34) * dir, y: 26, autoAlpha: 0 },
               { x: 0, y: 0, autoAlpha: 1, duration: 0.46 - (textLines.length - 1) * 0.09, stagger: 0.09 }, 0);
+          }
           // Title settles at its authored size by the compose moment
           // and holds. It used to scale 0.96 -> 1.02 across the whole
           // pass, so the text column never rested at its real size
           // during the dwell — one more thing moving on the screen.
-          scene.fromTo(el.querySelector(".proj-title"),
-            { scale: 0.96, transformOrigin: "left bottom" },
-            { scale: 1, duration: 0.46 }, 0);
+          const textTitle = el.querySelector(".proj-title");
+          if (textTitle) {
+            scene.fromTo(textTitle,
+              { scale: 0.96, transformOrigin: "left bottom" },
+              { scale: 1, duration: 0.46 }, 0);
+          }
           // Featured typographic panel: title scales inside the frame
-          // and the data rows compose in reading order, landing full
-          // opacity with the media at 0.46 (0.28 + 3 x 0.06).
+          // and every panel line composes in reading order, landing
+          // full opacity with the media at 0.46.
           // Row rise is 12px so it stays inside the panel's 3.5vw
           // phone padding (13.65px at 390px) and never clips.
           const panelTitle = el.querySelector(".proj-panel-title");
@@ -191,11 +208,22 @@ export default function EditorialProjects({ featured, projects, count }) {
             scene.fromTo(panelTitle,
               { yPercent: 7, scale: 0.98 },
               { yPercent: 0, scale: 1, duration: 0.46 }, 0);
-            // No exit tween: rows hold at opacity 1 through the dwell
-            // and exit (a former .to opacity 1 at 0.54 was a no-op).
-            scene.fromTo(el.querySelectorAll(".proj-panel-data > *, .proj-panel-url"),
+            // No exit tween: lines hold at opacity 1 through the
+            // dwell and exit. Meta and outcome ride the same
+            // stagger as the data rows: they used to rest at full
+            // opacity from the first frame while title/data were
+            // still composing, so the panel entered half-finished
+            // — two lines done, the rest invisible. Duration is
+            // sized from the line count (featured: meta + outcome
+            // + 3 data + url = 6, so 0.16 + 5 x 0.06 = 0.46;
+            // imageless others have meta/outcome only) so the
+            // last line lands exactly at the compose moment.
+            const panelLines = el.querySelectorAll(
+              ".proj-panel-meta, .proj-panel-outcome, .proj-panel-data > *, .proj-panel-url"
+            );
+            scene.fromTo(panelLines,
               { y: 12, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.28, stagger: 0.06 }, 0);
+              { y: 0, opacity: 1, duration: 0.46 - (panelLines.length - 1) * 0.06, stagger: 0.06 }, 0);
           }
         });
       }, rootRef);
@@ -235,7 +263,14 @@ export default function EditorialProjects({ featured, projects, count }) {
             href="/projects"
             className="proj-head-all story-action story-flush-end group py-2 text-[#ede9f7]"
           >
-            All projects ({count}) <span aria-hidden="true">→</span>
+            {/* No "(0)": count is the DB row count, and a failed
+                fetch rests it at 0 — the heading then read "All
+                projects (0)" directly above the featured project
+                proving otherwise. The parenthetical only renders
+                when it has a real number to say; dropping it also
+                lets the eyebrow/link row fit one line at 320px in
+                that state instead of wrapping. */}
+            All projects{count > 0 ? ` (${count})` : ""} <span aria-hidden="true">→</span>
             <span className="story-action-rule" />
           </Link>
         </div>
@@ -354,8 +389,17 @@ export default function EditorialProjects({ featured, projects, count }) {
                           and badge. */}
                     </div>
                   ) : (
+                    // lg keeps 16/10, 2/1 only from xl: at 1024px the
+                    // 8-col panel is ~604px wide, so 2/1 gave a 302px
+                    // frame with ~230px inside the 3.5vw padding, but
+                    // meta + 2-line outcome + 2-line title + data/url
+                    // need ~248px — overflow-hidden cropped the stack
+                    // exactly at the composed dwell. 16/10 (the
+                    // screenshot ratio) gives ~306px inside; at xl
+                    // 1280px the wider panel fits 2/1 with slack, so
+                    // desktop composition is unchanged there.
                     <div
-                      className={`proj-media-inner story-grid relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden p-[3.5vw] transition-transform duration-700 ease-out sm:aspect-[2/1] ${href ? "motion-safe:group-hover/proj:scale-[1.02] motion-safe:group-has-[:focus-visible]/proj:scale-[1.02]" : ""}`}
+                      className={`proj-media-inner story-grid relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden p-[3.5vw] transition-transform duration-700 ease-out sm:aspect-[2/1] lg:aspect-[16/10] xl:aspect-[2/1] ${href ? "motion-safe:group-hover/proj:scale-[1.02] motion-safe:group-has-[:focus-visible]/proj:scale-[1.02]" : ""}`}
                       style={{ background: `linear-gradient(140deg, ${accent}30, #120d1f 62%)` }}
                     >
                       {/* No "Live in production" label here: the
@@ -370,7 +414,7 @@ export default function EditorialProjects({ featured, projects, count }) {
                           this corner (see badge note below), so a
                           long role/year meta wraps clear of it
                           instead of running underneath. */}
-                      <div className="relative flex items-start max-lg:pr-16">
+                      <div className="proj-panel-meta relative flex items-start max-lg:pr-16">
                         <Meta items={[project.role, project.year]} />
                       </div>
                       {/* Outcome line hidden on phones: at 360px and
@@ -390,13 +434,25 @@ export default function EditorialProjects({ featured, projects, count }) {
                           other imageless projects get their own
                           title/outcome and no invented data rows. */}
                       {(i === 0 || project.outcome) && (
-                        <p className="story-serif story-serif-line relative hidden max-w-[34ch] text-lg text-[#ede9f7]/85 sm:block sm:text-xl">
+                        <p className="proj-panel-outcome story-serif story-serif-line relative hidden max-w-[34ch] text-lg text-[#ede9f7]/85 sm:block sm:text-xl">
                           {i === 0
                             ? "Live ecommerce with its own admin — orders, coupons, blog, email."
                             : project.outcome}
                         </p>
                       )}
-                      <p className="proj-panel-title story-display story-optical relative font-display text-[clamp(1.7rem,9vw,2.6rem)] font-black uppercase leading-[0.9] text-[#ede9f7] md:text-[clamp(2.6rem,5vw,4.8rem)]">
+                      {/* Imageless non-featured: this panel title
+                          IS the project title, so it carries the
+                          heading semantics and the text column
+                          drops its copy (below) — the scene was
+                          saying the same title twice on one screen,
+                          big in the panel and again beside it, the
+                          same duplication the outcome line lost.
+                          Featured keeps a plain p: its heading is
+                          "Live in production" in the text column. */}
+                      {(() => {
+                        const PanelTitleTag = i === 0 ? "p" : "h3";
+                        return (
+                      <PanelTitleTag className="proj-panel-title story-display story-optical relative font-display text-[clamp(1.7rem,9vw,2.6rem)] font-black uppercase leading-[0.9] text-[#ede9f7] md:text-[clamp(2.6rem,5vw,4.8rem)]">
                         {i === 0 ? (
                           <>
                             Shark
@@ -408,10 +464,12 @@ export default function EditorialProjects({ featured, projects, count }) {
                         ) : (
                           project.title.split("|")[0].trim()
                         )}
-                      </p>
+                      </PanelTitleTag>
+                        );
+                      })()}
                       {i === 0 && (
                       <div className="relative">
-                        <ul className="proj-panel-data grid grid-cols-3 gap-3 border-t border-[#ede9f7]/15 pt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#ede9f7]/75 sm:gap-4 sm:pt-4 sm:text-[10px] sm:tracking-[0.2em] md:text-[11px]">
+                        <ul className="proj-panel-data grid grid-cols-3 gap-3 border-t border-[#ede9f7]/15 pt-3 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-[#ede9f7]/75 sm:gap-4 sm:pt-4 sm:text-[0.625rem] sm:tracking-[0.2em] md:text-[0.6875rem]">
                           <li>Storefront<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/65">Next.js, live orders</span></li>
                           <li>Admin<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/65">Its own Next.js server</span></li>
                           <li>Email<span className="mt-1 block normal-case tracking-normal text-[#ede9f7]/65">Brevo confirmations</span></li>
@@ -457,9 +515,16 @@ export default function EditorialProjects({ featured, projects, count }) {
                       the column is bottom-aligned (items-end), so the
                       margin only padded the column's height: removing
                       it leaves every glyph exactly where it rested. */}
+                  {/* No second title beside an imageless panel:
+                      the panel already carries it as the h3.
+                      Screenshot projects keep theirs here (the
+                      image says no title), featured keeps its
+                      "Live in production" heading. */}
+                  {(i === 0 || project.image) && (
                   <h3 className="proj-title story-display story-optical font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-extrabold uppercase leading-[0.95] text-[#ede9f7]">
                     {i === 0 ? "Live in production" : project.title.split("|")[0].trim()}
                   </h3>
+                  )}
                   {project.outcome && i !== 0 && (
                     /* story-copy: this was the only landing paragraph
                        with no voice class, resting at the document
@@ -467,16 +532,30 @@ export default function EditorialProjects({ featured, projects, count }) {
                        copy sits at 1.55 balanced — same paragraph
                        job, two rhythms. Now both read as one voice;
                        balance also keeps a short outcome from
-                       dropping an orphan word onto its last line. */
-                    <p className="story-copy mt-3 max-w-[36ch] text-[#ede9f7]/75">{project.outcome}</p>
+                       dropping an orphan word onto its last line.
+                       Imageless projects hide this copy from sm up:
+                       the typographic panel already carries the same
+                       outcome line there (sm:block), so the scene
+                       was saying it twice on one screen. Below sm
+                       the panel line is hidden, so this copy is the
+                       only one and stays. The hidden line still
+                       rides the text stagger, so the Visit link
+                       lands at the compose moment either way.
+                       mt-3 only under a title: imageless, this
+                       line leads the text column on phones, and
+                       the margin would stack on the grid gap. */
+                    <p className={`story-copy max-w-[36ch] text-[#ede9f7]/75 ${project.image ? "mt-3" : "sm:hidden"}`}>{project.outcome}</p>
                   )}
                   {href && (
                     <a
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label={`Visit ${project.title} site (opens in a new tab)`}
-                      className="story-action group mt-6 inline-block py-2 text-[#ede9f7]"
+                      // Label in name: visible "Visit site" leads the
+                      // accessible name verbatim (was "Visit <title>
+                      // site", which voice control cannot match).
+                      aria-label={`Visit site: ${project.title} (opens in a new tab)`}
+                      className={`story-action group inline-block py-2 text-[#ede9f7] ${project.image || project.outcome ? "mt-6" : ""}`}
                     >
                       Visit site <span aria-hidden="true">↗</span>
                       <span className="story-action-rule" style={{ "--story-rule-accent": accent }} />

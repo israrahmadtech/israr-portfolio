@@ -29,7 +29,17 @@ export default function FooterV2() {
     // Strands already use. Static authored layout either way.
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    // Round 265: the lg condition rides along so crossing the
+    // breakpoint rebuilds the scene — the links stagger below is
+    // keyed to the visual row order, which flips at lg (see the
+    // orderedLinks note). Reduced-motion still gates the build.
+    mm.add(
+      {
+        isLg: "(min-width: 1024px)",
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        if (!context.conditions.motion) return;
       const ctx = gsap.context(() => {
         // One scrub clock for the whole footer (round 96): the
         // name, links, letter fill and closing rule previously ran
@@ -39,14 +49,17 @@ export default function FooterV2() {
         // only approximately shared. Every tween now lives on one
         // timeline with explicit 0-1 positions; timings below are
         // unchanged from the separate clocks. invalidateOnRefresh
-        // keeps positions exact after resize.
+        // keeps positions exact after resize. Round 273:
+        // scrub 0.5, the through-line's clock (was 0.8), so
+        // the name fill/rule complete with the orb at max
+        // scroll instead of trailing it half-composed.
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: rootRef.current,
             start: "top bottom",
             end: "bottom bottom",
-            scrub: 0.8,
+            scrub: 0.5,
             invalidateOnRefresh: true,
           },
         });
@@ -66,8 +79,25 @@ export default function FooterV2() {
         // un-composes them in reverse. autoAlpha, not opacity:
         // six of the seven items are links, and invisible links
         // must not rest in the keyboard tab order.
-        tl.fromTo(
+        // Round 265: stagger in VISUAL reading order, not DOM
+        // order. Below lg the row reorders (copyright + Back to
+        // top on the first row, social nav under them), but the
+        // DOM keeps Back to top last — so it composed last
+        // (0.30 -> 0.48) while the row beneath it filled in
+        // first, leaving the top-right corner empty on a
+        // half-finished screen. Below lg Back to top takes its
+        // visual second slot; at lg the DOM order already is
+        // the visual order and nothing changes. Same 7 items,
+        // same 0.05 stagger, last item still lands at 0.48.
+        const linkItems = gsap.utils.toArray(
           ".footer-link-item",
+          rootRef.current
+        );
+        const orderedLinks = context.conditions.isLg
+          ? linkItems
+          : [linkItems[0], linkItems[linkItems.length - 1], ...linkItems.slice(1, -1)];
+        tl.fromTo(
+          orderedLinks,
           { y: 26, autoAlpha: 0 },
           { y: 0, autoAlpha: 1, duration: 0.18, stagger: 0.05 },
           0
@@ -76,35 +106,50 @@ export default function FooterV2() {
         // the page reaches its end — the story's last resolve.
         // Solid copies sit exactly over the outline glyphs, so
         // each letter lands registered on its outline. Fill runs
-        // 0.50 -> 0.78 of the pass (11 letters, 0.02 stagger +
-        // 0.08 duration) and holds composed to max scroll;
+        // 0.60 -> 0.88 of the pass (10 glyphs, 0.02 stagger +
+        // 0.10 duration) and holds composed to max scroll.
+        // Round 305: it used to start at 0.50, but on phones the
+        // name's top only crosses the fold at ~0.59 of the pass
+        // (footer ~216px, name top 128px into it, 390x844), so
+        // the first letters filled below the fold unseen and the
+        // resolve read as already half-done when the name
+        // arrived. Starting at 0.60 the first letter fills as
+        // the name enters on mobile and with ~91px of glyph
+        // showing on desktop; ending at 0.88 the whole name is
+        // inside the viewport on both (desktop name bottom
+        // crosses the fold at ~0.81, mobile ~0.74).
+        // Round 297: the space between the names is not a fill
+        // target — it used to take a stagger slot, so the fill
+        // paused invisibly mid-name and "Ahmad" started a beat
+        // late for no visible reason.
         // scrolling up drains it letter by letter in reverse.
         tl.fromTo(
           ".footer-name-fill",
           { opacity: 0 },
-          { opacity: 0.95, stagger: 0.02, duration: 0.08 },
-          0.5
+          { opacity: 0.95, stagger: 0.02, duration: 0.1 },
+          0.6
         );
         // The story's closing line: a violet gradient rule draws
         // itself over the footer's top border as the page ends.
-        // Round 185: it now completes WITH the name fill at 0.78,
+        // Round 185: it completes WITH the name fill (0.88 since
+        // round 305),
         // as its comment always claimed — keyed 0.10 -> 0.97 it
         // kept drawing for a fifth of the pass after the name had
         // already resolved, so the final screen never rested
-        // composed until max scroll. Keyed 0.10 -> 0.78 (pass
+        // composed until max scroll. Keyed 0.10 -> 0.88 (pass
         // distance = footer height, so at 0.10 the border is
         // already ~42px desktop / ~29px mobile above the
         // viewport's bottom edge and the draw is watched, not
-        // missed below the fold; at 0.78 the border rests
-        // ~729px desktop / ~665px mobile, fully on screen).
+        // missed below the fold; at 0.88 the border rests
+        // ~696px desktop / ~654px mobile, fully on screen).
         // Rule and fill land together, then hold composed to max
         // scroll. Scrolling up undraws it exactly.
-        tl.fromTo(".footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.68 }, 0.1);
+        tl.fromTo(".footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.78 }, 0.1);
         // Round 169: pad to a full 1.0 (same fix as the finale) so
         // timeline time equals pass progress exactly instead of
         // stretching the timeline over the whole pass. The pad is
-        // the composed dwell after rule + fill land at 0.78.
-        tl.to({}, { duration: 0.22 }, 0.78);
+        // the composed dwell after rule + fill land at 0.88.
+        tl.to({}, { duration: 0.12 }, 0.88);
       }, rootRef);
       return () => ctx.revert();
     });
@@ -112,7 +157,7 @@ export default function FooterV2() {
   }, []);
 
   return (
-    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pb-[calc(2rem_+_env(safe-area-inset-bottom))] pt-10">
+    <footer ref={rootRef} className="relative w-full overflow-hidden border-t border-[#ede9f7]/12 px-[var(--story-gutter)] pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] pt-10">
       {/* Closing rule over the top border. Static full line
           under reduced-motion/no-JS; with motion it draws with
           scroll (see timeline above). */}
@@ -130,7 +175,23 @@ export default function FooterV2() {
           row under them. Same labels, one row shorter on phones, and
           the final screen gains that height back. lg restores the
           single authored row exactly. */}
-      <div className="story-label flex flex-wrap items-center justify-between gap-6 text-[#ede9f7]/75">
+      {/* Round 281: column gap is 12px below lg, not 24px. The
+          first row (copyright 18 glyphs + Back to top 13 glyphs
+          at the label voice's 8.58px advance, flush-end cancel
+          applied) needs ~264px of type; with a 24px gap that is
+          ~288px, wider than the 282px content box on a 320px
+          phone, so Back to top wrapped onto its own row and the
+          footer grew a row taller on the final screen. At 12px
+          the row is ~276px and fits with slack for fallback
+          ©/↑ glyphs. justify-between distributes any extra
+          space, so wider phones render identically; the 24px
+          row gap and the lg authored row are unchanged.
+          Round 308: below ~340px even that row outgrows the
+          content box (276px of type+gap vs 246px at 280px fold
+          width, 264px at 300px), so Back to top still wrapped
+          and the footer grew a row on exactly the narrowest
+          screens; .footer-meta tightens in global.css there. */}
+      <div className="footer-meta story-label flex flex-wrap items-center justify-between gap-x-3 gap-y-6 text-[#ede9f7]/75 lg:gap-x-6">
         <p className="footer-link-item">© {new Date().getFullYear()} {portfolioProfile.name}</p>
         <nav aria-label="Social and resume" className="order-3 flex w-full flex-wrap gap-x-7 gap-y-1 lg:order-none lg:w-auto">
           {socials.map((social) => {
@@ -181,9 +242,14 @@ export default function FooterV2() {
         {portfolioProfile.name.split("").map((letter, index) => (
           <span key={index} className="relative inline-block">
             <span className="text-outline opacity-40">{letter === " " ? "\u00A0" : letter}</span>
-            <span className="footer-name-fill absolute left-0 top-0 text-[var(--story-accent-soft)] opacity-0">
-              {letter === " " ? "\u00A0" : letter}
-            </span>
+            {/* Round 297: no fill copy for the space — nothing
+                to fill, and it must not take a stagger slot
+                (see the timeline note above). */}
+            {letter !== " " && (
+              <span className="footer-name-fill absolute left-0 top-0 text-[var(--story-accent-soft)] opacity-0">
+                {letter}
+              </span>
+            )}
           </span>
         ))}
       </p>
