@@ -6,6 +6,12 @@ import AchievmentsSection from "../../components/AchievmentsSection/AchievmentsS
 import CallToAction from "../../components/CTA/CTA";
 import StrengthsSection from "@/app/components/StrengthsSection/StrengthsSection";
 
+export const metadata = {
+  title: "About",
+  description:
+    "About Israr Ahmad — MERN Stack and Next.js developer building production web apps with GSAP motion.",
+};
+
 function About() {
   return (
     <div id="about">
@@ -22,7 +28,7 @@ function About() {
       <div className="container 2xl:py-10">
         <StrengthsSection/>
       </div>
-      <CallToAction largeText />
+      <CallToAction />
     </div>
   );
 }

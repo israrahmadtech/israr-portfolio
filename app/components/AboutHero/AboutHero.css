@@ -10,7 +10,15 @@
 }
 @media (max-width: 900px) {
     #about-hero{
-        height: 100vh;
+        /* Fixed 100vh + overflow-hidden clipped the stacked copy on
+           short screens (landscape phones, small phones): centred
+           content taller than the section lost its top and bottom
+           with no way to scroll to them. Grow instead — min-height
+           keeps the full-screen hero when it fits, padding clears
+           the fixed header above and the stack strip below. */
+        height: auto;
+        min-height: 100svh;
+        padding: 6.5rem 0 7rem;
     }
 }
 .hello{

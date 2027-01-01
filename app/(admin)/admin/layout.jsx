@@ -4,6 +4,8 @@ import CursorEffect from "@/app/components/CursorEffect/CursorEffect";
 import DarkModeToggle from "@/app/components/DarkMode/DarkMode";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Admin" };
+
 export default function AdminLayout({ children }) {
   return (
     <>

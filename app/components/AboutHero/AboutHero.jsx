@@ -79,7 +79,7 @@ function AboutHero() {
                     <div className="flex flex-wrap items-center gap-5 pt-6">
                         <Link
                             href="/contact"
-                            className="inline-flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-xl bg-violet-500 px-4 sm:px-6 py-3 text-white font-medium
+                            className="inline-flex items-center gap-2 text-sm sm:text-base 2xl:text-lg rounded-xl bg-violet-500 px-4 sm:px-6 py-3 text-white font-medium
                             hover:bg-violet-600 transition"
                         >
                             Hire Me
@@ -87,7 +87,7 @@ function AboutHero() {
 
                         <Link
                             href="/resume"
-                            className="px-4 sm:px-6 py-3 flex items-center gap-2 text-sm sm:text-md 2xl:text-lg rounded-xl border border-violet-500/40
+                            className="px-4 sm:px-6 py-3 flex items-center gap-2 text-sm sm:text-base 2xl:text-lg rounded-xl border border-violet-500/40
                  text-violet-500 dark:text-violet-400
                  bg-violet-500/10 transition"
                         >

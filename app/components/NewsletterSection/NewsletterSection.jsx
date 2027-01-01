@@ -9,6 +9,7 @@ export default function NewsletterSection() {
 
     async function handleSubmit(e) {
         e.preventDefault()
+        if (isLoading) return
 
         const email = e.target.email.value
         if (!email) {
@@ -57,15 +58,20 @@ export default function NewsletterSection() {
                     </p>
 
                     <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4 w-full">
+                        <label htmlFor="newsletter-email" className="sr-only">Your email</label>
                         <input
+                            id="newsletter-email"
                             name="email"
                             type="email"
+                            autoComplete="email"
+                            required
                             placeholder="Your Email"
-                            className="flex-1 p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                            className="flex-1 p-3 rounded-lg outline-none text-base sm:text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                         />
                         <button
                             type="submit"
-                            className="w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                            aria-disabled={isLoading}
+                            className={`w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300 ${isLoading ? "opacity-60" : ""}`}
                         >
                             {isLoading ? "Subscribing..." : "Subscribe"}
                         </button>
@@ -86,21 +92,21 @@ export default function NewsletterSection() {
                             Follow me on my social media accounts to stay updated.
                         </p>
                         <div className="flex gap-4 mt-4">
-                            <a href="https://wa.me/+923558335803" target="_blank" rel="noreferrer"
+                            <a href="https://wa.me/+923558335803" target="_blank" rel="noreferrer" aria-label="WhatsApp (opens in a new tab)"
                                 className="p-3 rounded-lg bg-gradient-to-br from-green-400 to-green-600 text-white hover:scale-110 transition-transform">
-                                <FaWhatsapp size={20} />
+                                <FaWhatsapp size={20} aria-hidden="true" />
                             </a>
-                            <a href="https://linkedin.com/in/israrahmadtech" target="_blank" rel="noreferrer"
+                            <a href="https://linkedin.com/in/israrahmadtech" target="_blank" rel="noreferrer" aria-label="LinkedIn (opens in a new tab)"
                                 className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 text-white hover:scale-110 transition-transform">
-                                <FaLinkedin size={20} />
+                                <FaLinkedin size={20} aria-hidden="true" />
                             </a>
-                            <a href="https://github.com/israrahmadtech" target="_blank" rel="noreferrer"
+                            <a href="https://github.com/israrahmadtech" target="_blank" rel="noreferrer" aria-label="GitHub (opens in a new tab)"
                                 className="p-3 rounded-lg bg-gradient-to-br from-gray-700 to-gray-900 text-white hover:scale-110 transition-transform">
-                                <FaGithub size={20} />
+                                <FaGithub size={20} aria-hidden="true" />
                             </a>
-                            <a href="mailto:israrahmadtech@gmail.com" rel="noreferrer"
+                            <a href="mailto:israrahmadtech@gmail.com" aria-label="Email Israr Ahmad"
                                 className="p-3 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 text-white hover:scale-110 transition-transform">
-                                <IconMail size={20} />
+                                <IconMail size={20} aria-hidden="true" />
                             </a>
                         </div>
                     </div>

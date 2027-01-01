@@ -13,13 +13,13 @@ export default function DocsPage() {
       className="w-full py-16 px-4 sm:px-8 flex flex-col items-center gap-6 min-h-[70vh]"
     >
       <div className="text-center space-y-2 max-w-3xl">
-        <h2 className="text-3xl md:text-4xl 2xl:text-5xl font-bold text-zinc-900 dark:text-white">
+        <h1 className="text-3xl md:text-4xl 2xl:text-5xl font-bold text-zinc-900 dark:text-white">
           My{" "}
           <span className="relative inline-block text-violet-500">
             Documents & Certificates
             <span className="absolute left-0 -bottom-1 w-full h-[3px] bg-violet-500/40 rounded-full" />
           </span>
-        </h2>
+        </h1>
         <p className="text-zinc-600 dark:text-violet-300 text-sm md:text-base 2xl:text-lg">
           Explore my updated professional resume and official SMIT Peshawar Web Development Certificate.
         </p>
@@ -28,6 +28,8 @@ export default function DocsPage() {
       {/* Tab Switcher Buttons */}
       <div className="flex items-center gap-3 p-1.5 bg-zinc-200 dark:bg-zinc-800/80 rounded-2xl border border-violet-500/20 shadow-md">
         <button
+          type="button"
+          aria-pressed={activeTab === "resume"}
           onClick={() => setActiveTab("resume")}
           className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-300 ${
             activeTab === "resume"
@@ -40,6 +42,8 @@ export default function DocsPage() {
         </button>
 
         <button
+          type="button"
+          aria-pressed={activeTab === "certificate"}
           onClick={() => setActiveTab("certificate")}
           className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-300 ${
             activeTab === "certificate"
@@ -95,10 +99,10 @@ export default function DocsPage() {
             <Image
               src="/IsrarAhmadResumeImage.jpg"
               alt="Israr Ahmad Resume"
-              width={1200}
-              height={1700}
+              width={1275}
+              height={1650}
               sizes="(max-width: 1024px) 95vw, 70vw"
-              className="bg-white w-[95%] lg:w-[70%] border border-zinc-200 dark:border-zinc-800 shadow-2xl"
+              className="bg-white w-[95%] lg:w-[70%] h-auto border border-zinc-200 dark:border-zinc-800 shadow-2xl"
               priority
             />
           </div>
@@ -108,8 +112,8 @@ export default function DocsPage() {
               <Image
                 src="/web-certificate.jpeg"
                 alt="SMIT Web Certificate - Israr Ahmad"
-                width={1600}
-                height={1130}
+                width={3648}
+                height={2624}
                 sizes="(max-width: 1024px) 95vw, 75vw"
                 className="w-full h-auto object-contain"
                 priority

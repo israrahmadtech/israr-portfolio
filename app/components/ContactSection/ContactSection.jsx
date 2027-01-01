@@ -8,6 +8,7 @@ export default function ContactSection() {
 
     async function handleSubmit(e) {
         e.preventDefault();
+        if (isLoading) return
 
         const { name, email, message } = e.target
         if (!email.value || !message.value) return toast.error("Email & Message is required!")
@@ -48,27 +49,38 @@ export default function ContactSection() {
                     </p>
 
                     <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+                        <label htmlFor="contact-name" className="sr-only">Your name</label>
                         <input
+                            id="contact-name"
                             name="name"
                             type="text"
+                            autoComplete="name"
                             placeholder="Your Name"
-                            className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                            className="w-full p-3 rounded-lg outline-none text-base sm:text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                         />
+                        <label htmlFor="contact-email" className="sr-only">Your email</label>
                         <input
+                            id="contact-email"
                             name="email"
                             type="email"
+                            autoComplete="email"
+                            required
                             placeholder="Your Email"
-                            className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
+                            className="w-full p-3 rounded-lg outline-none text-base sm:text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70"
                         />
+                        <label htmlFor="contact-message" className="sr-only">Your message</label>
                         <textarea
+                            id="contact-message"
                             name="message"
                             rows={5}
+                            required
                             placeholder="Your Message"
-                            className="w-full p-3 rounded-lg outline-none text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70 resize-none"
+                            className="w-full p-3 rounded-lg outline-none text-base sm:text-sm 2xl:text-lg bg-gradient-to-br from-violet-500/20 to-transparent border border-violet-500/30 backdrop-blur-sm focus:border-violet-500/70 resize-none"
                         ></textarea>
                         <button
                             type="submit"
-                            className="w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-md 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300"
+                            aria-disabled={isLoading}
+                            className={`w-fit ms-auto px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base 2xl:text-lg rounded-lg bg-violet-500 text-white font-semibold transition-transform duration-300 ${isLoading ? "opacity-60" : ""}`}
                         >
                             {isLoading ? "Sending..." : "Send Message"}
                         </button>
@@ -97,49 +109,49 @@ export default function ContactSection() {
                         {/* Contact Details */}
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
-                                <span className="text-xl">📧</span>
+                                <span aria-hidden="true" className="text-xl">📧</span>
                                 <div>
                                     <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         Email
                                     </p>
-                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
+                                    <p className="text-base 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         israrahmadtech@gmail.com
                                     </p>
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <span className="text-xl">📞</span>
+                                <span aria-hidden="true" className="text-xl">📞</span>
                                 <div>
                                     <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         Phone
                                     </p>
-                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
+                                    <p className="text-base 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         +92 335 8335803
                                     </p>
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <span className="text-xl">📍</span>
+                                <span aria-hidden="true" className="text-xl">📍</span>
                                 <div>
                                     <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         Location
                                     </p>
-                                    <p className="text-md 2xl:text-xl text-zinc-600 dark:text-gray-400">
+                                    <p className="text-base 2xl:text-xl text-zinc-600 dark:text-gray-400">
                                         Peshawar, Pakistan
                                     </p>
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <span className="text-xl">💼</span>
+                                <span aria-hidden="true" className="text-xl">💼</span>
                                 <div>
                                     <p className="text-sm 2xl:text-lg font-medium text-zinc-800 dark:text-zinc-200">
                                         LinkedIn
                                     </p>
-                                    <p className="text-md 2xl:text-xl text-blue-500 dark:text-blue-300/70">
-                                        <a href="https://linkedin.com/in/israrahmadtech" target="_blank">
+                                    <p className="text-base 2xl:text-xl text-blue-500 dark:text-blue-300/70">
+                                        <a href="https://linkedin.com/in/israrahmadtech" target="_blank" rel="noreferrer" aria-label="linkedin.com/in/israrahmadtech (opens in a new tab)">
                                         linkedin.com/in/israrahmadtech
                                         </a>
                                     </p>

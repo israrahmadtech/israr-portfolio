@@ -1,4 +1,3 @@
-export const dynamic = "force-dynamic";
 import EditorialProjects from "./EditorialProjects";
 import { getProjects } from "@/services/projects.js";
 
@@ -13,7 +12,6 @@ const FEATURED = {
   title: "Shark Nutrition",
   role: "Full-stack build",
   year: "2026",
-  accent: "#a678ff",
   preview: "https://www.sharknutrition.pk",
   outcome: "Live ecommerce + its own admin. Orders, coupons, blog, email.",
   tech: ["Next.js", "MongoDB", "Brevo"],
@@ -27,7 +25,20 @@ async function ProjectSection() {
     projects = [];
   }
   const top = projects.filter((p) => p.category === "Top");
-  const rest = (top.length ? top : projects).slice(0, 2);
+  /* Only the fields EditorialProjects actually reads cross into the
+     client component: full DB rows (description, tech, timestamps…)
+     were serialised into every home page payload for two projects
+     that render a title, an image and a link. */
+  const rest = (top.length ? top : projects).slice(0, 2).map((p) => ({
+    id: p.id,
+    title: p.title,
+    image: p.image,
+    preview: p.preview,
+    github: p.github,
+    role: p.role,
+    year: p.year,
+    outcome: p.outcome,
+  }));
 
   return (
     <section id="projects" className="relative w-full overflow-hidden px-[var(--story-gutter)] py-[var(--story-section-y)]">

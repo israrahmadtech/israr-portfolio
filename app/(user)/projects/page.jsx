@@ -2,6 +2,12 @@ export const dynamic = "force-dynamic";
 import { ProjectCard } from '../../components/ProjectCard/ProjectCard';
 import { getProjects } from '@/services/projects';
 
+export const metadata = {
+  title: "Projects",
+  description:
+    "Projects by Israr Ahmad — personal and collaborative builds with the MERN stack and Next.js.",
+};
+
 async function Projects() {
   const projects = await getProjects();
 

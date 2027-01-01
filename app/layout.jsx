@@ -16,8 +16,15 @@ const display = Archivo({ subsets: ["latin"], weight: ["500", "700", "800", "900
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif" });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-mono" });
 
+/* Title template: every route used to inherit the home title, so
+   tab/ history / screen-reader page announcements named About,
+   Projects, Contact etc. as the home page (WCAG 2.4.2 Page Titled).
+   Home keeps the default; child pages supply only their own name. */
 export const metadata = {
-  title: `${portfolioProfile.name} — ${portfolioProfile.role}`,
+  title: {
+    default: `${portfolioProfile.name} — ${portfolioProfile.role}`,
+    template: `%s — ${portfolioProfile.name}`,
+  },
   description: portfolioProfile.footerDescription,
 };
 
@@ -28,6 +35,13 @@ export const metadata = {
 export const viewport = {
   themeColor: "#0a0812",
   colorScheme: "dark",
+  // Full-bleed under the notch / home indicator instead of the
+  // browser reserving bars around the ink page. The safe-area
+  // insets this exposes are paid back where content could collide:
+  // header top padding, the gutter token, hero/footer bottom
+  // padding and scroll-padding-top (global.css). Devices without
+  // insets report 0 and render byte-identical.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }) {
@@ -42,12 +56,15 @@ export default function RootLayout({ children }) {
         <link rel="icon" type="image/png" sizes="64x64" href="/_next/image?url=%2Fisrar7.png&w=64&q=75" />
       </head>
       <body>
-        <div aria-hidden="true" className="grain" />
-        {/* The story through-line + developer readout live on the home
-            page only (see (user)/page.jsx), and smooth scroll lives in
-            the (user) layout: mounted here, GSAP + Lenis shipped to
-            every route — admin included, where the panel scrolls its
-            own inner container and neither library is ever used. */}
+        {/* No fixed film-grain overlay: a full-viewport noise layer
+            sat above the header (z-60) compositing on every scroll
+            frame and muddying type; the ink + atmosphere is the
+            texture now. Subtract, don't add. */}
+        {/* Smooth scroll lives in the (user) layout only: mounted
+            here, GSAP + Lenis shipped to every route — admin
+            included, where the panel scrolls its own inner
+            container and neither library is ever used. No global
+            through-line either: the motif is scene-local only. */}
         {children}
       </body>
     </html>
